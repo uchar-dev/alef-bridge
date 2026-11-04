@@ -131,15 +131,17 @@ def main():
         for (case, month, mode, route), (val, detail) in sorted(readings.items()):
             f.write("\t".join([case, month, route, mode, val, detail]) + "\n")
     # The table of the card: per case and month, the generated code lazy and eager, the
-    # interpreter lazy and eager, and the report's columns.
-    print("| geval | maand | gegenereerd lazy | gegenereerd eager | interpreter lazy | interpreter eager "
-          "| verslag ALEF lazy | verslag ALEF eager | verslag ref |")
-    print("|---|---|---|---|---|---|---|---|---|")
-    for (case, month), (rl, re_, rr) in REPORT.items():
-        cells = [readings.get((case, month, mode, route), ("?", ""))[0]
-                 for route, mode in (("generated", "lazy"), ("generated", "eager"),
-                                     ("interpreter", "lazy"), ("interpreter", "eager"))]
-        print("| %s | %s | %s | %s | %s | %s |" % (case, month or "—", " | ".join(cells), rl, re_, rr))
+    # interpreter lazy and eager, and for the writers-and-input cases the report's columns.
+    routes = (("generated", "lazy"), ("generated", "eager"), ("interpreter", "lazy"), ("interpreter", "eager"))
+    keys = sorted({(case, month) for (case, month, _, _) in readings})
+    with_report = all(k in REPORT for k in keys)
+    print("| geval | maand | gegenereerd lazy | gegenereerd eager | interpreter lazy | interpreter eager |"
+          + (" verslag ALEF lazy | verslag ALEF eager | verslag ref |" if with_report else ""))
+    print("|---|---|---|---|---|---|" + ("---|---|---|" if with_report else ""))
+    for case, month in (REPORT if with_report else keys):
+        cells = [readings.get((case, month, mode, route), ("?", ""))[0] for route, mode in routes]
+        extra = " %s | %s | %s |" % REPORT[(case, month)] if with_report else ""
+        print("| %s | %s | %s |%s" % (case, month or "—", " | ".join(cells), extra))
     if expected is not None:
         compare(readings, expected)
 

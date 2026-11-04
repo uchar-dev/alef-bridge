@@ -1,0 +1,93 @@
+case	month	route	mode	reading
+e1a		generated	eager	leeg
+e1a		interpreter	eager	40
+e1a		generated	lazy	40
+e1a		interpreter	lazy	40
+e1b		generated	eager	leeg
+e1b		interpreter	eager	leeg
+e1b		generated	lazy	leeg
+e1b		interpreter	lazy	leeg
+e2a		generated	eager	50
+e2a		interpreter	eager	50
+e2a		generated	lazy	50
+e2a		interpreter	lazy	50
+e2b		generated	eager	50
+e2b		interpreter	eager	50
+e2b		generated	lazy	50
+e2b		interpreter	lazy	50
+e2c		generated	eager	leeg
+e2c		interpreter	eager	40
+e2c		generated	lazy	40
+e2c		interpreter	lazy	40
+e2ra		generated	eager	leeg
+e2ra		interpreter	eager	50
+e2ra		generated	lazy	50
+e2ra		interpreter	lazy	50
+e2rb		generated	eager	leeg
+e2rb		interpreter	eager	50
+e2rb		generated	lazy	50
+e2rb		interpreter	lazy	50
+e2rc		generated	eager	leeg
+e2rc		interpreter	eager	40
+e2rc		generated	lazy	40
+e2rc		interpreter	lazy	40
+e3a	apr	generated	eager	10
+e3a	apr	interpreter	eager	10
+e3a	apr	generated	lazy	10
+e3a	apr	interpreter	lazy	10
+e3a	jan	generated	eager	10
+e3a	jan	interpreter	eager	10
+e3a	jan	generated	lazy	10
+e3a	jan	interpreter	lazy	10
+e3a	jul	generated	eager	10
+e3a	jul	interpreter	eager	10
+e3a	jul	generated	lazy	10
+e3a	jul	interpreter	lazy	10
+e3b	apr	generated	eager	leeg
+e3b	apr	interpreter	eager	leeg
+e3b	apr	generated	lazy	leeg
+e3b	apr	interpreter	lazy	leeg
+e3b	jan	generated	eager	leeg
+e3b	jan	interpreter	eager	leeg
+e3b	jan	generated	lazy	leeg
+e3b	jan	interpreter	lazy	leeg
+e3b	jul	generated	eager	leeg
+e3b	jul	interpreter	eager	leeg
+e3b	jul	generated	lazy	leeg
+e3b	jul	interpreter	lazy	leeg
+e4la		generated	eager	leeg
+e4la		interpreter	eager	leeg
+e4la		generated	lazy	leeg
+e4la		interpreter	lazy	leeg
+e4lb		generated	eager	1
+e4lb		interpreter	eager	1
+e4lb		generated	lazy	1
+e4lb		interpreter	lazy	1
+e4lc		generated	eager	1
+e4lc		interpreter	eager	1
+e4lc		generated	lazy	1
+e4lc		interpreter	lazy	1
+e4oa		generated	eager	1
+e4oa		interpreter	eager	1
+e4oa		generated	lazy	1
+e4oa		interpreter	lazy	1
+e4ob		generated	eager	1
+e4ob		interpreter	eager	1
+e4ob		generated	lazy	1
+e4ob		interpreter	lazy	1
+e4oc		generated	eager	leeg
+e4oc		interpreter	eager	leeg
+e4oc		generated	lazy	leeg
+e4oc		interpreter	lazy	leeg
+e4wa		generated	eager	leeg
+e4wa		interpreter	eager	leeg
+e4wa		generated	lazy	leeg
+e4wa		interpreter	lazy	leeg
+e4wb		generated	eager	leeg
+e4wb		interpreter	eager	leeg
+e4wb		generated	lazy	leeg
+e4wb		interpreter	lazy	leeg
+e4wc		generated	eager	leeg
+e4wc		interpreter	eager	leeg
+e4wc		generated	lazy	leeg
+e4wc		interpreter	lazy	leeg

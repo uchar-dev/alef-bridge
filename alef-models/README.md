@@ -26,3 +26,17 @@ De meting van invoer naast één en twee schrijvers (kaart `backlog/done/2026110
 zeven documenten van het verslag van 2026-11-04 (`g1`, `g1d`, `g2a`, `g2b`, `g3a`, `g3b`, `g4`), elk als model
 `lazy` (de testset test de regelgroep) en `eager` (de regelgroep is `imperatief` en de testset test een flow
 met die regelgroep als stap). `probes.tsv` noemt per testgeval het geval, de maand, de probe en de route.
+
+## EmptyKinds
+
+De meting van leeg als waarde van een regel en van een Boolean-attribuut met drie standen (kaart
+`backlog/doing/20261104-empty-kinds-in-alef.md`): vijf documenten (`e1`, `e2`, `e2r`, `e3`, `e4`), elk als model
+`lazy` en `eager` zoals bij `WritersInput`. Geschreven door `measure/write_empty_kinds.py`:
+
+```
+scripts/run.sh write-models python3 -I /bridge/measure/write_empty_kinds.py /alef /bridge/alef-models/EmptyKinds
+scripts/run.sh measure /bridge/scripts/container/measure.sh EmptyKinds
+python3 -I measure/read_results.py alef-models/EmptyKinds/probes.tsv work/measure-EmptyKinds/reports \
+  work/measure-EmptyKinds/generated-tests.txt work/measure-EmptyKinds/readings.tsv \
+  --expected alef-models/EmptyKinds/expected.tsv
+```
