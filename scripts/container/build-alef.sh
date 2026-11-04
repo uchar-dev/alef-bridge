@@ -10,5 +10,10 @@ export BRANCH_NAME=alef-bridge BUILD_NUMBER=0
 export VERSION_NUMBER=0.0.0 VERSION_NUMBER_MAJOR=0 VERSION_NUMBER_MINOR=0 VERSION_NUMBER_BUGFIXNR=0
 export PATH="/opt/alef-bridge/bin:$PATH"
 export MAVEN_OPTS="${MAVEN_OPTS:--Xmx1g}"
+# Testrapporten van een vorige build weg, zodat de telling (measure/count_tests.py) alleen deze
+# build ziet; ALEF's build overschrijft ze, maar laat ze staan als een teststap niet draait.
+mkdir -p /alef/build/test-resultaten
+find /alef/build/test-resultaten -mindepth 1 -delete
+find /alef/plugins -maxdepth 2 -name 'TEST-*.xml' -delete
 echo "build-alef: MPS_HOME=$MPS_HOME MPS_JDK=$MPS_JDK uname -m=$(uname -m)"
 exec xvfb-run -a -s "-screen 0 1920x1080x24" bash scripts/build-plain.sh

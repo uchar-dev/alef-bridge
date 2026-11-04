@@ -1,0 +1,85 @@
+case	month	route	mode	reading
+1a		generated	eager	40
+1a		interpreter	eager	40
+1a		generated	lazy	40
+1a		interpreter	lazy	40
+1b		generated	eager	50
+1b		interpreter	eager	50
+1b		generated	lazy	50
+1b		interpreter	lazy	50
+1c		generated	eager	leeg
+1c		interpreter	eager	40
+1c		generated	lazy	40
+1c		interpreter	lazy	40
+1d		generated	eager	leeg
+1d		interpreter	eager	40
+1d		generated	lazy	40
+1d		interpreter	lazy	40
+2a	apr	generated	eager	10
+2a	apr	interpreter	eager	10
+2a	apr	generated	lazy	10
+2a	apr	interpreter	lazy	10
+2a	jan	generated	eager	10
+2a	jan	interpreter	eager	10
+2a	jan	generated	lazy	10
+2a	jan	interpreter	lazy	10
+2a	jul	generated	eager	10
+2a	jul	interpreter	eager	10
+2a	jul	generated	lazy	10
+2a	jul	interpreter	lazy	10
+2b	apr	generated	eager	20
+2b	apr	interpreter	eager	leeg
+2b	apr	generated	lazy	leeg
+2b	apr	interpreter	lazy	fout
+2b	jan	generated	eager	10
+2b	jan	interpreter	eager	10
+2b	jan	generated	lazy	10
+2b	jan	interpreter	lazy	fout
+2b	jul	generated	eager	10
+2b	jul	interpreter	eager	10
+2b	jul	generated	lazy	10
+2b	jul	interpreter	lazy	fout
+3a	apr	generated	eager	10
+3a	apr	interpreter	eager	10
+3a	apr	generated	lazy	10
+3a	apr	interpreter	lazy	10
+3a	jan	generated	eager	10
+3a	jan	interpreter	eager	10
+3a	jan	generated	lazy	10
+3a	jan	interpreter	lazy	10
+3a	jul	generated	eager	10
+3a	jul	interpreter	eager	10
+3a	jul	generated	lazy	10
+3a	jul	interpreter	lazy	10
+3a	sep	generated	eager	10
+3a	sep	interpreter	eager	10
+3a	sep	generated	lazy	10
+3a	sep	interpreter	lazy	10
+3b	apr	generated	eager	20
+3b	apr	interpreter	eager	leeg
+3b	apr	generated	lazy	leeg
+3b	apr	interpreter	lazy	fout
+3b	jan	generated	eager	10
+3b	jan	interpreter	eager	10
+3b	jan	generated	lazy	10
+3b	jan	interpreter	lazy	fout
+3b	jul	generated	eager	10
+3b	jul	interpreter	eager	10
+3b	jul	generated	lazy	10
+3b	jul	interpreter	lazy	fout
+3b	sep	generated	eager	30
+3b	sep	interpreter	eager	leeg
+3b	sep	generated	lazy	leeg
+3b	sep	interpreter	lazy	fout
+4	apr	generated	eager	20
+4	apr	interpreter	eager	20
+4	apr	generated	lazy	20
+4	apr	interpreter	lazy	20
+4	jan	generated	eager	leeg
+4	jan	interpreter	eager	leeg
+4	jan	generated	lazy	leeg
+4	jan	interpreter	lazy	leeg
+4	jul	generated	eager	leeg
+4	jul	interpreter	eager	leeg
+4	jul	generated	lazy	leeg
+4	jul	interpreter	lazy	leeg
