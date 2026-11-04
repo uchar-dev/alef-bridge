@@ -48,7 +48,7 @@ op deze machine 2 van de 4 keer rood in een plugin-testbuild (`CLAUDE.md`, "Buil
 ```
 scripts/build-image.sh                                  # image alef-bridge:mps-2025.1
 scripts/fetch-alef.sh                                   # ALEF van GitHub in het volume alef-bridge-alef
-scripts/fetch-alef.sh /Users/yeb/Developer/uwv/ALEF     # of uit een lokale checkout (alleen gelezen)
+scripts/fetch-alef.sh /pad/naar/ALEF                    # of uit een lokale checkout (alleen gelezen)
 scripts/run.sh install-deps /bridge/scripts/container/install-deps.sh   # mvn -B -U -Pinstall-deps package
 scripts/run.sh build-alef   /bridge/scripts/container/build-alef.sh     # ALEF's eigen build, met alle tests
 scripts/run.sh measure      /bridge/scripts/container/measure.sh        # de meetgevallen door ALEF
@@ -108,9 +108,9 @@ accepteren van de JetBrains Community Edition Terms; dat doet geen script, dat i
 
 ## Licentie
 
-De eigen code van deze repository heeft nog geen licentie; daarover beslist de eigenaar. De modellen in
-`alef-models/` zijn afgeleid van ALEF's testmodellen en vallen onder de EUPL-1.2, de licentie van ALEF
-(`alef-models/README.md`). ALEF zelf staat niet in deze repository.
+De hele repository valt onder de European Union Public Licence v. 1.2 (EUPL-1.2), de licentie van ALEF
+(`LICENSE`, een kopie van ALEF's `LICENSE.txt`). De modellen in `alef-models/` zijn afgeleid van ALEF's
+testmodellen (`alef-models/README.md`). ALEF zelf staat niet in deze repository.
 
 ## Open
 
