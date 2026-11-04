@@ -1,0 +1,9 @@
+#!/bin/sh
+# ALEF's scripts/doAnt.sh (r. 19-24) kiest de JNA-bibliotheken van MPS met `uname -m` en kent
+# alleen de macOS-naam arm64; op Linux heet dezelfde architectuur aarch64 en kiest het script
+# amd64. Deze shim staat alleen in PATH tijdens ALEF's build (scripts/container/build-alef.sh).
+if [ "$#" -eq 1 ] && [ "$1" = "-m" ] && [ "$(/usr/bin/uname -m)" = "aarch64" ]; then
+  echo arm64
+  exit 0
+fi
+exec /usr/bin/uname "$@"
