@@ -40,3 +40,26 @@ python3 -I measure/read_results.py alef-models/EmptyKinds/probes.tsv work/measur
   work/measure-EmptyKinds/generated-tests.txt work/measure-EmptyKinds/readings.tsv \
   --expected alef-models/EmptyKinds/expected.tsv
 ```
+
+## TimelineWriters
+
+De meting van een initialisatie, een verdeling en de waarde die een creatie bij het maken zet, op een
+attribuut per maand (kaart `backlog/doing/20261105-timeline-writers-in-alef.md`): twaalf documenten (`i1`,
+`i2`, `i2r`, `i3`, `i4`, `i4r`, `v1`, `v2`, `c1` tot en met `c4`). Elk document heeft een model
+`<doc>.typesystem@tests` met een NodesTestCase die ALEF's typesystem over de regelgroep laat lopen; de
+documenten `i*` hebben daarnaast een model `lazy` en `eager` zoals bij `WritersInput`. De documenten `v*` en
+`c*` stoppen ALEF's generatie of de compilatie van de gegenereerde Java en hebben daarom alleen hun
+typesystem-model (`NOT_GENERATED` in de schrijver; `--only <doc>` in een lege `models/` schrijft ze heel,
+om de fout te zien; de schrijver weigert een `models/` met een model dat hij niet schrijft).
+Geschreven door `measure/write_timeline_writers.py`:
+
+```
+scripts/run.sh write-models python3 -I /bridge/measure/write_timeline_writers.py /alef /bridge/alef-models/TimelineWriters
+scripts/run.sh measure /bridge/scripts/container/measure.sh TimelineWriters
+python3 -I measure/read_results.py alef-models/TimelineWriters/probes.tsv work/measure-TimelineWriters/reports \
+  work/measure-TimelineWriters/generated-tests.txt work/measure-TimelineWriters/readings.tsv \
+  --expected alef-models/TimelineWriters/expected.tsv
+```
+
+De uitslag van de typesystem-modellen staat in het JUnit-rapport onder `work/measure-TimelineWriters/reports`
+(klasse `AlefBridge_TimelineWriters.<doc>.typesystem.typesystem_<doc>_Test`), niet in `expected.tsv`.
