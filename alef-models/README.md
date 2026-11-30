@@ -96,3 +96,37 @@ java -jar translator/target/alef-translator-shaded.jar verify \
   work/measure-IrGoldenSlice/generated-tests.txt work/measure-IrGoldenSlice/readings.tsv \
   --expected alef-models/IrGoldenSlice/expected.tsv
 ```
+
+## IrSlice2 en IrSlice2Models
+
+De tweede snede van de vertaler (`translator/`, kaart `backlog/done/20261130-ir-to-alef-expressions-units.md`):
+expressies, afronden (`Afronden`), begrenzen (`BegrensdeExpressie`), machten/wortels/absolute waarde,
+`VerminderdMet`, eenheidssystemen (`EenheidSysteem`/`Omrekenfactor`), percentages, tekstsamenstelling
+(`TekstExpressie`), contextwaarden (`Rekendatum`/`Rekenjaar`), datumfuncties (`EerstePaasdag`,
+`DatumElementUit`, `DatumMetJaarMaandEnDag`, `DatumTijdVerschil`), `IsNumeriekMetLengte` en lokale
+variabelen (`Variabele`/`VariabeleRef`). Beide solutions vallen onder EUPL-1.2.
+
+- `IrSlice2` (`--profile oracle --mode both`): 32 modellen (`lazy` en `eager` via `Flow`) uit 15 echte
+  uchar-goldens (`jutterswet-grensbedrag`, `jutterswet-kistinhoud`, `jutterswet-precisiepoort`,
+  `jutterswet-meldloon`, `jutterswet-oppervlak`, `jutterswet-sleeptarief`, `jutterswet-loopgrens`,
+  `jutterswet-kinderweging`, `jutterswet-paasvondst`, `jutterswet-rekenjaar`,
+  `context-value-behind-a-failing-condition`, `jutterswet-registratienummer`, `jutterswet-vervaltermijn`,
+  `jutterswet-fout-op-tussenstand`, `synth3-barrierebezit`) plus de Jutterswet-fixture
+  `jutterswet-snede2-functies` (alle 5 afrondingsmodi, `Worteltrekken`, `AbsoluteWaarde`, `VerminderdMet`,
+  `TekstExpressie`/`concatenation`, `cm`↔`m`↔`km`, `DatumTijdVerschil` op `year`/`month`/`week`/`day` en
+  `absoluut`). 6744 probes (`probes.tsv`) en 848 vastgelegde lezingen (`expected.tsv`, 829/848 gelijk aan
+  uchar; de 19 verschillen zijn drie gemeten ALEF-divergenties: `leeg == leeg` in `jutterswet-paasvondst`
+  `case5-leeg`, afronden vs. afkappen van `1,9 maanden` in `jutterswet-vervaltermijn`, en het ontbreken van
+  de `Let`-leeg-barrière in `synth3-barrierebezit`).
+- `IrSlice2Models` (`--profile model --mode lazy`): 12 schone, leesbare ALEF-modellen met directe
+  `TestGeval`len (30 testgevallen, 30/30 geslaagd in zowel MPS `launchtests` als `RunJUnit`, zonder de vier
+  documenten die op een gemeten ALEF-divergentie of interpreter-NPE op leeg `Clamp`-argument stuiten).
+
+```
+scripts/run.sh measure /bridge/scripts/container/measure.sh IrSlice2
+java -jar translator/target/alef-translator-shaded.jar verify \
+  alef-models/IrSlice2/probes.tsv work/measure-IrSlice2/reports \
+  work/measure-IrSlice2/generated-tests.txt work/measure-IrSlice2/readings.tsv \
+  --expected alef-models/IrSlice2/expected.tsv
+scripts/run.sh measure /bridge/scripts/container/measure.sh IrSlice2Models
+```

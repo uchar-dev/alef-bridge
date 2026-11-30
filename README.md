@@ -18,7 +18,10 @@ De repository heeft twee rollen:
    reden en JSON-pointer; tweede stap schrijft met deterministische semantische node-ID's een schoon
    `model`-profiel of een `oracle`-profiel (met probes voor `measure.sh`), met expliciete routekeuze (`lazy`
    of `eager` via `Flow`) en zichtbare meldingen bij de gemeten divergentieklassen (`WritersInput`,
-   `EmptyKinds`, `TimelineWriters`).
+   `EmptyKinds`, `TimelineWriters`, plus de in snede 2 gemeten `Let`-leeg-barrière, fractionele kalenderduur
+   en leeg `Clamp`-argument). Snede 1 + 2 dekken objecttypen, attributen/kenmerken, domeinen, parameters,
+   enkele tijdlijnen, rekenen/afronden/begrenzen, eenheidssystemen/percentages, tekstsamenstelling,
+   datumfuncties, contextwaarden (`Rekendatum`/`Rekenjaar`), `IsNumeriekMetLengte` en lokale regelvariabelen.
 
 alef-bridge heeft geen semantiek van zichzelf: een vraag over wat een regel betekent, is een kaart in uchar.
 
@@ -139,5 +142,6 @@ testmodellen (`alef-models/README.md`). ALEF zelf staat niet in deze repository.
 
 ## Open
 
-Zie het `Result:` van `backlog/done/20261104-alef-in-a-container.md` en
-`backlog/done/20261104-ir-to-alef-model.md`.
+Zie het `Result:` van `backlog/done/20261104-alef-in-a-container.md`,
+`backlog/done/20261104-ir-to-alef-model.md` en `backlog/done/20261130-ir-to-alef-expressions-units.md`.
+Vervolgsneden van de vertaler staan in `backlog/new/` (relaties/regelvormen, volledige tijdspraak, dimensies).
