@@ -81,6 +81,8 @@ public final class DivergenceDetector {
           scanBooleanComparisons(
               v.path("condition"), vPtr + "/condition", attrs, booleanComparedAttrs, findings, mode);
         }
+        // Check value expression for Snede 2 measured divergences (Let leeg-barrier, fractional date duration)
+        scanExprDivergences(v.path("value"), vPtr + "/value", findings, mode);
       }
     }
 
@@ -289,6 +291,106 @@ public final class DivergenceDetector {
                   + "' (route="
                   + routeLabel
                   + "): in ALEF (all four routes, EmptyKinds e4), '!= true' holds on empty as well as false, while '= false' is false on empty."));
+    }
+  }
+
+  private static void scanExprDivergences(
+      JsonNode expr, String ptr, List<Finding> findings, RouteMode mode) {
+    if (expr == null || expr.isNull() || expr.isMissingNode() || !expr.isObject()) {
+      return;
+    }
+    String routeLabel =
+        mode == null ? "unspecified (lazy/eager)" : (mode == RouteMode.EAGER ? "eager (via Flow)" : "lazy");
+    String node = expr.path("node").asText("");
+    switch (node) {
+      case "Let" -> {
+        findings.add(
+            new Finding(
+                Finding.Severity.WARNING,
+                "ALF-DIV-LET-LEEG-BARRIER",
+                ptr,
+                expr.path("source").path("snippet").asText(null),
+                null,
+                "Let binding '"
+                    + expr.path("binder").asText("")
+                    + "' lowered to ALEF Variabele (route="
+                    + routeLabel
+                    + "): ALEF's MLocalVar has no leeg-barrier (an empty variable read inside '+' coalesces to 0 in ALEF instead of making the enclosing Let empty, as measured on synth3-barrierebezit)."));
+        scanExprDivergences(expr.path("value"), ptr + "/value", findings, mode);
+        scanExprDivergences(expr.path("body"), ptr + "/body", findings, mode);
+      }
+      case "Binary" -> {
+        String op = expr.path("op").asText("");
+        if (("plus".equals(op) || "minus".equals(op))
+            && "Date".equals(expr.path("type").path("node").asText(""))) {
+          JsonNode right = expr.path("right");
+          if ("Literal".equals(right.path("node").asText("")) && right.path("value").has("number")) {
+            String raw = right.path("value").get("number").asText("");
+            if (isFractionalDecimal(raw)) {
+              findings.add(
+                  new Finding(
+                      Finding.Severity.WARNING,
+                      "ALF-DIV-FRAC-DURATION",
+                      ptr + "/right",
+                      expr.path("source").path("snippet").asText(null),
+                      null,
+                      "Fractional calendar duration '"
+                          + raw
+                          + "' on Date "
+                          + op
+                          + " duration (route="
+                          + routeLabel
+                          + "): uchar truncates fractional durations toward zero, whereas ALEF rounds half-up (as measured on jutterswet-vervaltermijn)."));
+            }
+          }
+        }
+        scanExprDivergences(expr.path("left"), ptr + "/left", findings, mode);
+        scanExprDivergences(expr.path("right"), ptr + "/right", findings, mode);
+      }
+      case "Rounding" -> scanExprDivergences(expr.path("base"), ptr + "/base", findings, mode);
+      case "Clamp" -> {
+        findings.add(
+            new Finding(
+                Finding.Severity.WARNING,
+                "ALF-DIV-CLAMP-EMPTY",
+                ptr,
+                expr.path("source").path("snippet").asText(null),
+                null,
+                "Clamp expression lowered to ALEF BegrensdeExpressie (route="
+                    + routeLabel
+                    + "): when the clamped argument evaluates to empty, ALEF's MPS interpreter throws NullPointerException in RegelspraakInterpreter.mapping_nodeBegrensdeExpressie, whereas ALEF's generated Java returns empty (as measured on jutterswet-grensbedrag)."));
+        scanExprDivergences(expr.path("base"), ptr + "/base", findings, mode);
+        if (expr.hasNonNull("minimum")) {
+          scanExprDivergences(expr.get("minimum"), ptr + "/minimum", findings, mode);
+        }
+        if (expr.hasNonNull("maximum")) {
+          scanExprDivergences(expr.get("maximum"), ptr + "/maximum", findings, mode);
+        }
+      }
+      case "TextComposition" -> {
+        JsonNode parts = expr.path("parts");
+        for (int i = 0; i < parts.size(); i++) {
+          if ("EmbeddedExpression".equals(parts.get(i).path("node").asText(""))) {
+            scanExprDivergences(parts.get(i).path("expr"), ptr + "/parts/" + i + "/expr", findings, mode);
+          }
+        }
+      }
+      case "BuiltinCall" -> {
+        JsonNode args = expr.path("arguments");
+        for (int i = 0; i < args.size(); i++) {
+          scanExprDivergences(args.get(i), ptr + "/arguments/" + i, findings, mode);
+        }
+      }
+      default -> {}
+    }
+  }
+
+  private static boolean isFractionalDecimal(String raw) {
+    try {
+      java.math.BigDecimal bd = new java.math.BigDecimal(raw).stripTrailingZeros();
+      return bd.scale() > 0;
+    } catch (NumberFormatException e) {
+      return false;
     }
   }
 

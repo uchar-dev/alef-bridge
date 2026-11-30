@@ -165,6 +165,80 @@ final class DeterministicIdsTest {
     }
   }
 
+  @Test
+  void slice2UnitsExpressionsAndVariablesKeepDeterministicNodeIdsAndByteIdenticalXml() throws Exception {
+    MpsRegistry reg = localRegistry();
+    IrToAlefTranslator translator = new IrToAlefTranslator(reg);
+
+    Path fixtureDir = Path.of("src/test/resources/fixtures/jutterswet-snede2-functies");
+    JsonNode baseIr = MAPPER.readTree(fixtureDir.resolve("ir.json").toFile());
+    List<NamedCase> cases =
+        List.of(
+            new NamedCase(
+                "case1-positief.json",
+                MAPPER.readTree(fixtureDir.resolve("case1-positief.json").toFile())));
+
+    // Exact byte-for-byte determinism across repeated translations
+    TranslatedModel run1 =
+        translator.translate("AlefBridge_S2Test", "peiling", baseIr, cases, RouteMode.LAZY, OutputProfile.MODEL);
+    TranslatedModel run2 =
+        translator.translate("AlefBridge_S2Test", "peiling", baseIr, cases, RouteMode.LAZY, OutputProfile.MODEL);
+    assertEquals(run1.xml(), run2.xml(), "Repeated exports must be byte-for-byte identical");
+
+    // Insert a new unit (mm = 1/1000 m), a new attribute, and a new Let/Variabele rule at index 0
+    ObjectNode extended = (ObjectNode) MAPPER.readTree(fixtureDir.resolve("ir.json").toFile());
+    ((ArrayNode) extended.path("model").path("unitSystems").get(0).path("units"))
+        .insert(
+            0,
+            MAPPER.readTree(
+                """
+                {"node": "Unit", "abbreviation": "mm", "system": "Peilmaat", "canonical": "m", "factorToCanonical": {"num": 1, "den": 1000}, "spellings": ["millimeter"]}
+                """));
+    ((ArrayNode) extended.path("model").path("objectTypes").get(0).path("attributes"))
+        .insert(
+            0,
+            MAPPER.readTree(
+                """
+                {"node": "Attribute", "name": "extra_vooraf", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
+                """));
+    ((ArrayNode) extended.path("rules").path("rules"))
+        .insert(
+            0,
+            MAPPER.readTree(
+                """
+                {
+                  "node": "Rule",
+                  "name": "extra met variabele",
+                  "versions": [{
+                    "validity": {"node": "Validity"},
+                    "target": {"node": "AttributeReference", "attribute": "extra_vooraf", "subjectType": "Strandpeiling"},
+                    "value": {
+                      "node": "Let",
+                      "binder": "tussen",
+                      "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"},
+                      "value": {"node": "AttributeReference", "attribute": "opbrengst", "subjectType": "Strandpeiling"},
+                      "body": {"node": "BinderRef", "name": "tussen"}
+                    },
+                    "initialisation": false
+                  }]
+                }
+                """));
+
+    TranslatedModel runExt =
+        translator.translate("AlefBridge_S2Test", "peiling", extended, cases, RouteMode.LAZY, OutputProfile.MODEL);
+
+    Map<String, String> allIds1 = allNodeIdsByConcept(run1.xml());
+    Map<String, String> allIds2 = allNodeIdsByConcept(runExt.xml());
+    for (Map.Entry<String, String> e : allIds1.entrySet()) {
+      assertEquals(
+          e.getValue(),
+          allIds2.get(e.getKey()),
+          "Pre-existing Snede 2 node id=" + e.getKey() + " changed or disappeared after adding unit/attr/rule");
+    }
+    assertTrue(runExt.xml().contains("regelspraak.structure.Variabele"));
+    assertTrue(runExt.xml().contains("regelspraak.structure.VariabeleRef"));
+  }
+
   private static Map<String, String> namedNodeIds(String xml) throws Exception {
     Document doc = parseXml(xml);
     String nameRole = findFeatureIndex(doc, "INamedConcept", "property", "name");

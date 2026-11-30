@@ -1,0 +1,50 @@
+{
+  "format": "uchar-case-v0",
+  "asOfDate": "2026-02-15",
+  "input": {
+    "instances": [
+      {
+        "label": "P2",
+        "objectType": "Strandpeiling",
+        "attributes": {
+          "opbrengst": {"number": "-7"},
+          "kavels": {"number": "3"},
+          "afwijking": {"number": "12"},
+          "vakoppervlak": {"number": "16"},
+          "strookbreedte": {"number": "2"},
+          "begindatum": {"date": "2025-06-15"},
+          "einddatum": {"date": "2025-06-01"},
+          "code": {"text": "JW2"},
+          "plaats": {"text": "Vlieland"}
+        },
+        "roles": {},
+        "characteristics": []
+      }
+    ],
+    "parameters": {}
+  },
+  "expected": [
+    {"kind": "attributeValue", "label": "P2", "attribute": "afgerondBeneden", "value": {"number": "-3"}},
+    {"kind": "attributeValue", "label": "P2", "attribute": "afgerondBoven", "value": {"number": "-2"}},
+    {"kind": "attributeValue", "label": "P2", "attribute": "afgerondRekenkundig", "value": {"number": "-2"}},
+    {"kind": "attributeValue", "label": "P2", "attribute": "afgerondNaarNul", "value": {"number": "-2"}},
+    {"kind": "attributeValue", "label": "P2", "attribute": "afgerondVanNul", "value": {"number": "-3"}},
+    {"kind": "attributeValue", "label": "P2", "attribute": "afgerondFijn", "value": {"number": "-2.3"}},
+    {"kind": "attributeValue", "label": "P2", "attribute": "zijde", "value": {"number": "4"}},
+    {"kind": "attributeValue", "label": "P2", "attribute": "absoluteAfwijking", "value": {"number": "12"}},
+    {"kind": "attributeValue", "label": "P2", "attribute": "nettoOpbrengst", "value": {"number": "-7"}},
+    {"kind": "attributeValue", "label": "P2", "attribute": "totaleBreedte", "value": {"number": "1002.50"}},
+    {"kind": "attributeValue", "label": "P2", "attribute": "duurJaren", "value": {"number": "0"}},
+    {"kind": "attributeValue", "label": "P2", "attribute": "duurMaanden", "value": {"number": "0"}},
+    {"kind": "attributeValue", "label": "P2", "attribute": "duurWeken", "value": {"number": "-2"}},
+    {"kind": "attributeValue", "label": "P2", "attribute": "duurDagen", "value": {"number": "-14"}},
+    {"kind": "attributeValue", "label": "P2", "attribute": "absDuurDagen", "value": {"number": "14"}},
+    {"kind": "attributeValue", "label": "P2", "attribute": "paasdatum", "value": {"date": "2025-04-20"}},
+    {"kind": "attributeValue", "label": "P2", "attribute": "volgendeMaand", "value": {"date": "2025-07-15"}},
+    {"kind": "attributeValue", "label": "P2", "attribute": "peilLabel", "value": {"text": "Peiling JW2 - Vlieland"}},
+    {"kind": "attributeValue", "label": "P2", "attribute": "samengevoegd", "value": {"text": "JW2:Vlieland"}},
+    {"kind": "attributeValue", "label": "P2", "attribute": "actueelJaar", "value": {"number": "2026"}},
+    {"kind": "attributeValue", "label": "P2", "attribute": "actueleDatum", "value": {"date": "2026-02-15"}},
+    {"kind": "attributeValue", "label": "P2", "attribute": "begrensdeOpbrengst", "value": {"number": "0"}}
+  ]
+}

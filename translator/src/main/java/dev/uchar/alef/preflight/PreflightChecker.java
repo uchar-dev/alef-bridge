@@ -1,12 +1,16 @@
 package dev.uchar.alef.preflight;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import dev.uchar.alef.mps.MpsModelBuilder;
 import dev.uchar.alef.preflight.DivergenceDetector.NamedCase;
 import dev.uchar.alef.preflight.Finding.Severity;
 import dev.uchar.alef.translate.AlefProfiles.RouteMode;
+import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -33,12 +37,35 @@ public final class PreflightChecker {
           "Fold",
           "MapList",
           "FilterList",
-          "ListLength",
-          "Let",
-          "BinderRef");
+          "ListLength");
 
   private static final Set<String> SUPPORTED_BINARY_OPS =
-      Set.of("plus", "minus", "reducedBy", "times", "dividedBy");
+      Set.of("plus", "minus", "reducedBy", "times", "dividedBy", "power", "percentageOf");
+
+  private static final Set<String> SUPPORTED_ROUNDING_MODES =
+      Set.of("floor", "ceiling", "halfAwayFromZero", "towardZero", "awayFromZero");
+
+  private static final Set<String> SUPPORTED_BUILTINS =
+      Set.of(
+          "squareRoot",
+          "absoluteValue",
+          "concatenation",
+          "duration",
+          "absoluteDuration",
+          "easterSunday",
+          "yearOf",
+          "monthOf",
+          "dayOf",
+          "dateWith");
+
+  private static final Set<String> SUPPORTED_DURATION_GRANULARITIES =
+      Set.of("day", "week", "month", "year");
+
+  private static final Set<String> SUPPORTED_CONTEXT_VALUES =
+      Set.of("evaluationDate", "evaluationYear");
+
+  private static final Set<String> SUPPORTED_PREDICATE_KINDS =
+      Set.of("empty", "filled", "exactDigits");
 
   private static final Set<String> SUPPORTED_COMPARISON_OPS =
       Set.of(
@@ -139,6 +166,7 @@ public final class PreflightChecker {
 
     Set<String> timelinesSeen = new LinkedHashSet<>();
     Set<String> timelineAttrKeys = new LinkedHashSet<>();
+    Map<String, Set<String>> declaredUnits = new LinkedHashMap<>();
 
     JsonNode model = ir.path("model");
     if (!model.isObject()) {
@@ -153,7 +181,7 @@ public final class PreflightChecker {
       return new Result(findings);
     }
 
-    checkModel(model, timelinesSeen, timelineAttrKeys, findings);
+    checkModel(model, timelinesSeen, timelineAttrKeys, declaredUnits, findings);
 
     JsonNode rules = ir.path("rules");
     if (!rules.isObject()) {
@@ -168,7 +196,7 @@ public final class PreflightChecker {
       return new Result(findings);
     }
 
-    checkRules(rules, timelineAttrKeys, findings);
+    checkRules(rules, timelineAttrKeys, declaredUnits, findings);
 
     if (timelinesSeen.size() > 1) {
       findings.add(
@@ -202,6 +230,7 @@ public final class PreflightChecker {
       JsonNode model,
       Set<String> timelinesSeen,
       Set<String> timelineAttrKeys,
+      Map<String, Set<String>> declaredUnits,
       List<Finding> findings) {
     // Hard refusal: functionDefs (functional/Catala core)
     JsonNode fnDefs = model.path("functionDefs");
@@ -217,6 +246,12 @@ public final class PreflightChecker {
                     + fn.path("name").asText("")
                     + "' is outside ALEF's RegelSpraak v2.3.0 core."));
       }
+    }
+
+    // UnitSystems (validated first so attribute/parameter/domain datatypes can resolve units)
+    JsonNode unitSystems = model.path("unitSystems");
+    for (int i = 0; i < unitSystems.size(); i++) {
+      checkUnitSystem(unitSystems.get(i), "/model/unitSystems/" + i, declaredUnits, findings);
     }
 
     // ObjectTypes
@@ -272,10 +307,10 @@ public final class PreflightChecker {
                       + otName
                       + "."
                       + aName
-                      + "' is outside the first translator slice."));
+                      + "' is outside this translator slice."));
         }
         if (a.hasNonNull("datatype")) {
-          checkDatatype(a.get("datatype"), aPtr + "/datatype", findings);
+          checkDatatype(a.get("datatype"), aPtr + "/datatype", declaredUnits, findings);
         }
         if (a.hasNonNull("timeline")) {
           checkTimelineFacet(a.get("timeline"), aPtr + "/timeline", timelinesSeen, findings);
@@ -342,7 +377,7 @@ public final class PreflightChecker {
               null,
               "FactType '"
                   + ft.path("name").asText("")
-                  + "' (relations/roles) is outside the first translator slice."));
+                  + "' (relations/roles) is outside this translator slice."));
     }
 
     // Parameters
@@ -351,7 +386,7 @@ public final class PreflightChecker {
       JsonNode p = params.get(i);
       String pPtr = "/model/parameters/" + i;
       if (p.hasNonNull("datatype")) {
-        checkDatatype(p.get("datatype"), pPtr + "/datatype", findings);
+        checkDatatype(p.get("datatype"), pPtr + "/datatype", declaredUnits, findings);
       }
       if (p.hasNonNull("timeline")) {
         findings.add(
@@ -363,7 +398,7 @@ public final class PreflightChecker {
                 null,
                 "Temporal parameter '"
                     + p.path("name").asText("")
-                    + "' is outside the first translator slice."));
+                    + "' is outside this translator slice."));
       }
       notePresentationSkip(p, pPtr, findings);
     }
@@ -375,7 +410,7 @@ public final class PreflightChecker {
       String dPtr = "/model/domains/" + i;
       if (d.hasNonNull("datatype")) {
         JsonNode dt = d.get("datatype");
-        checkDatatype(dt, dPtr + "/datatype", findings);
+        checkDatatype(dt, dPtr + "/datatype", declaredUnits, findings);
         if (dt.has("valueDesignations") && !dt.get("valueDesignations").isEmpty()) {
           findings.add(
               new Finding(
@@ -391,21 +426,6 @@ public final class PreflightChecker {
       }
     }
 
-    // UnitSystems
-    JsonNode unitSystems = model.path("unitSystems");
-    for (int i = 0; i < unitSystems.size(); i++) {
-      findings.add(
-          new Finding(
-              Severity.ERROR,
-              "ALF-SLICE-UNIT",
-              "/model/unitSystems/" + i,
-              null,
-              null,
-              "UnitSystem '"
-                  + unitSystems.get(i).path("name").asText("")
-                  + "' is outside the first translator slice."));
-    }
-
     // Dimensions
     JsonNode dimensions = model.path("dimensions");
     for (int i = 0; i < dimensions.size(); i++) {
@@ -418,7 +438,7 @@ public final class PreflightChecker {
               null,
               "Dimension '"
                   + dimensions.get(i).path("name").asText("")
-                  + "' is outside the first translator slice."));
+                  + "' is outside this translator slice."));
     }
 
     // Named Timelines
@@ -436,7 +456,7 @@ public final class PreflightChecker {
                 null,
                 "Timeline '"
                     + tl.path("name").asText("")
-                    + "' with variableStart/fixedStart is outside the first translator slice."));
+                    + "' with variableStart/fixedStart is outside this translator slice."));
       }
       checkTimelineFacet(tl, tlPtr, timelinesSeen, findings);
     }
@@ -453,8 +473,154 @@ public final class PreflightChecker {
               null,
               "DayKind '"
                   + dayKinds.get(i).path("name").asText("")
-                  + "' is outside the first translator slice."));
+                  + "' is outside this translator slice."));
     }
+  }
+
+  private void checkUnitSystem(
+      JsonNode us,
+      String ptr,
+      Map<String, Set<String>> declaredUnits,
+      List<Finding> findings) {
+    String sysName = us.path("name").asText("");
+    JsonNode units = us.path("units");
+    if (!units.isArray() || units.isEmpty()) {
+      findings.add(
+          new Finding(
+              Severity.ERROR,
+              "ALF-SLICE-UNIT",
+              ptr + "/units",
+              null,
+              null,
+              "UnitSystem '" + sysName + "' declares no units."));
+      return;
+    }
+    Set<String> abbrs = new LinkedHashSet<>();
+    String canonicalAbbr = null;
+    int canonicalCount = 0;
+    for (int i = 0; i < units.size(); i++) {
+      JsonNode u = units.get(i);
+      String uPtr = ptr + "/units/" + i;
+      String abbr = u.path("abbreviation").asText("");
+      if (abbr.isEmpty()) {
+        findings.add(
+            new Finding(
+                Severity.ERROR,
+                "ALF-SLICE-UNIT",
+                uPtr + "/abbreviation",
+                null,
+                null,
+                "Unit in UnitSystem '" + sysName + "' has empty abbreviation."));
+        continue;
+      }
+      abbrs.add(abbr);
+      JsonNode f = u.path("factorToCanonical");
+      boolean isCanonical;
+      if (f.isMissingNode() || f.isNull()) {
+        isCanonical = true;
+      } else {
+        long num = f.path("num").asLong(0);
+        long den = f.path("den").asLong(0);
+        if (num < 1 || den < 1) {
+          findings.add(
+              new Finding(
+                  Severity.ERROR,
+                  "ALF-SLICE-UNIT",
+                  uPtr + "/factorToCanonical",
+                  null,
+                  null,
+                  "Unit '" + abbr + "' in UnitSystem '" + sysName + "' has non-positive conversion factor."));
+          continue;
+        }
+        isCanonical = (num == den);
+      }
+      if (isCanonical) {
+        canonicalCount++;
+        canonicalAbbr = abbr;
+      }
+    }
+    if (canonicalCount != 1) {
+      findings.add(
+          new Finding(
+              Severity.ERROR,
+              "ALF-SLICE-UNIT",
+              ptr + "/units",
+              null,
+              null,
+              "UnitSystem '"
+                  + sysName
+                  + "' must declare exactly one canonical unit (found "
+                  + canonicalCount
+                  + ")."));
+      return;
+    }
+    for (int i = 0; i < units.size(); i++) {
+      JsonNode u = units.get(i);
+      String uPtr = ptr + "/units/" + i;
+      String abbr = u.path("abbreviation").asText("");
+      if (abbr.equals(canonicalAbbr)) {
+        continue;
+      }
+      if (u.hasNonNull("canonical") && !canonicalAbbr.equals(u.get("canonical").asText())) {
+        findings.add(
+            new Finding(
+                Severity.ERROR,
+                "ALF-SLICE-UNIT",
+                uPtr + "/canonical",
+                null,
+                null,
+                "Unit '"
+                    + abbr
+                    + "' in UnitSystem '"
+                    + sysName
+                    + "' references canonical '"
+                    + u.get("canonical").asText()
+                    + "' instead of '"
+                    + canonicalAbbr
+                    + "'."));
+        continue;
+      }
+      JsonNode f = u.path("factorToCanonical");
+      BigInteger num = BigInteger.valueOf(f.path("num").asLong(1));
+      BigInteger den = BigInteger.valueOf(f.path("den").asLong(1));
+      BigInteger alefNum = num.compareTo(den) < 0 ? den : num;
+      BigInteger alefDen = num.compareTo(den) < 0 ? num : den;
+      if (!isTerminatingDecimal(alefNum, alefDen)) {
+        findings.add(
+            new Finding(
+                Severity.ERROR,
+                "ALF-SLICE-UNIT",
+                uPtr + "/factorToCanonical",
+                null,
+                null,
+                "Unit '"
+                    + abbr
+                    + "' in UnitSystem '"
+                    + sysName
+                    + "' has non-terminating decimal Omrekenfactor ("
+                    + alefNum
+                    + "/"
+                    + alefDen
+                    + "), which ALEF cannot represent exactly."));
+      }
+    }
+    declaredUnits.put(sysName, abbrs);
+  }
+
+  public static boolean isTerminatingDecimal(BigInteger num, BigInteger den) {
+    if (den.signum() <= 0) {
+      return false;
+    }
+    BigInteger q = den.divide(num.gcd(den));
+    BigInteger two = BigInteger.valueOf(2);
+    BigInteger five = BigInteger.valueOf(5);
+    while (q.mod(two).signum() == 0) {
+      q = q.divide(two);
+    }
+    while (q.mod(five).signum() == 0) {
+      q = q.divide(five);
+    }
+    return q.equals(BigInteger.ONE);
   }
 
   private void checkTimelineFacet(
@@ -473,7 +639,7 @@ public final class PreflightChecker {
                   + gran
                   + "' with count "
                   + count
-                  + " is outside the first translator slice (supported: day/month/quarter/year with count 1)."));
+                  + " is outside this translator slice (supported: day/month/quarter/year with count 1)."));
       return;
     }
     if (facet.hasNonNull("fixedStart")) {
@@ -484,12 +650,13 @@ public final class PreflightChecker {
               ptr + "/fixedStart",
               null,
               null,
-              "Timeline fixedStart is outside the first translator slice."));
+              "Timeline fixedStart is outside this translator slice."));
     }
     timelinesSeen.add(gran + ":" + count);
   }
 
-  private void checkDatatype(JsonNode dt, String ptr, List<Finding> findings) {
+  private void checkDatatype(
+      JsonNode dt, String ptr, Map<String, Set<String>> declaredUnits, List<Finding> findings) {
     String node = dt.path("node").asText("");
     if (FUNCTIONAL_DATATYPES.contains(node)) {
       findings.add(
@@ -507,18 +674,58 @@ public final class PreflightChecker {
     switch (node) {
       case "Number" -> {
         if (dt.has("unit") && dt.get("unit").isArray() && !dt.get("unit").isEmpty()) {
-          findings.add(
-              new Finding(
-                  Severity.ERROR,
-                  "ALF-SLICE-UNIT",
-                  ptr + "/unit",
-                  null,
-                  null,
-                  "Number datatype with unit is outside the first translator slice."));
+          JsonNode unitArr = dt.get("unit");
+          for (int i = 0; i < unitArr.size(); i++) {
+            JsonNode u = unitArr.get(i);
+            String uPtr = ptr + "/unit/" + i;
+            String abbr = u.path("abbreviation").asText("");
+            int exp = u.path("exponent").asInt(1);
+            if ("%".equals(abbr)) {
+              if (unitArr.size() != 1 || exp != 1 || u.hasNonNull("system")) {
+                findings.add(
+                    new Finding(
+                        Severity.ERROR,
+                        "ALF-SLICE-UNIT",
+                        uPtr,
+                        null,
+                        null,
+                        "Compound or powered percentage unit is outside this translator slice."));
+              }
+            } else if (u.hasNonNull("system")) {
+              String sys = u.get("system").asText();
+              if (!declaredUnits.getOrDefault(sys, Set.of()).contains(abbr)) {
+                findings.add(
+                    new Finding(
+                        Severity.ERROR,
+                        "ALF-SLICE-UNIT",
+                        uPtr,
+                        null,
+                        null,
+                        "Unit '"
+                            + abbr
+                            + "' is not declared in UnitSystem '"
+                            + sys
+                            + "'."));
+              }
+            } else {
+              if (MpsModelBuilder.canonicalCalendarUnitKey(abbr) == null) {
+                findings.add(
+                    new Finding(
+                        Severity.ERROR,
+                        "ALF-SLICE-UNIT",
+                        uPtr,
+                        null,
+                        null,
+                        "Unknown bare unit '"
+                            + abbr
+                            + "' (expected '%', a declared UnitSystem unit, or a built-in calendar unit)."));
+              }
+            }
+          }
         }
       }
       case "Text", "Boolean", "Enumeration" -> {
-        // Supported in slice 1
+        // Supported
       }
       case "Date" -> {
         if (!"day".equals(dt.path("precision").asText(""))) {
@@ -531,7 +738,7 @@ public final class PreflightChecker {
                   null,
                   "Date precision '"
                       + dt.path("precision").asText("")
-                      + "' is outside the first translator slice (only day precision is supported)."));
+                      + "' is outside this translator slice (only day precision is supported)."));
         }
       }
       default ->
@@ -547,7 +754,10 @@ public final class PreflightChecker {
   }
 
   private void checkRules(
-      JsonNode rules, Set<String> timelineAttrKeys, List<Finding> findings) {
+      JsonNode rules,
+      Set<String> timelineAttrKeys,
+      Map<String, Set<String>> declaredUnits,
+      List<Finding> findings) {
     // Hard refusal: prioritizedDefaults
     JsonNode pds = rules.path("prioritizedDefaults");
     if (pds.isArray()) {
@@ -564,7 +774,7 @@ public final class PreflightChecker {
       }
     }
 
-    // Rule forms outside slice 1
+    // Rule forms outside slice 2
     String[] unsupportedRuleLists = {
       "dayKindDefinitions",
       "objectCreations",
@@ -597,7 +807,7 @@ public final class PreflightChecker {
                     + listKey
                     + "' ('"
                     + item.path("name").asText(item.path("dayKind").asText(""))
-                    + "') is outside the first translator slice."
+                    + "') is outside this translator slice."
                     + extra));
       }
     }
@@ -614,7 +824,7 @@ public final class PreflightChecker {
                 rg,
                 "Recursive RuleGroup '"
                     + rg.path("name").asText("")
-                    + "' is outside the first translator slice."));
+                    + "' is outside this translator slice."));
       }
       notePresentationSkip(rg, "/rules/ruleGroups/" + i, findings);
     }
@@ -638,7 +848,7 @@ public final class PreflightChecker {
                   target,
                   "Rule target node '"
                       + target.path("node").asText("")
-                      + "' is outside the first translator slice."));
+                      + "' is outside this translator slice."));
         } else {
           if (target.has("path") && !target.get("path").isEmpty()) {
             findings.add(
@@ -646,7 +856,7 @@ public final class PreflightChecker {
                     "ALF-SLICE-NAVIGATION",
                     vPtr + "/target/path",
                     target,
-                    "Role navigation on rule target is outside the first translator slice."));
+                    "Role navigation on rule target is outside this translator slice."));
           }
           if (target.hasNonNull("anchor")) {
             findings.add(
@@ -654,12 +864,20 @@ public final class PreflightChecker {
                     "ALF-SLICE-NAVIGATION",
                     vPtr + "/target/anchor",
                     target,
-                    "Form anchor on rule target is outside the first translator slice."));
+                    "Form anchor on rule target is outside this translator slice."));
           }
         }
-        checkExpr(v.path("value"), vPtr + "/value", findings);
+        Set<String> ruleBinders = new LinkedHashSet<>();
+        checkExpr(
+            v.path("value"),
+            vPtr + "/value",
+            declaredUnits,
+            true,
+            Set.of(),
+            ruleBinders,
+            findings);
         if (v.hasNonNull("condition")) {
-          checkCondition(v.path("condition"), vPtr + "/condition", findings);
+          checkCondition(v.path("condition"), vPtr + "/condition", declaredUnits, findings);
         }
       }
     }
@@ -694,7 +912,14 @@ public final class PreflightChecker {
     return false;
   }
 
-  private void checkExpr(JsonNode expr, String ptr, List<Finding> findings) {
+  private void checkExpr(
+      JsonNode expr,
+      String ptr,
+      Map<String, Set<String>> declaredUnits,
+      boolean allowLet,
+      Set<String> activeBinders,
+      Set<String> ruleBinders,
+      List<Finding> findings) {
     if (expr == null || expr.isNull() || expr.isMissingNode()) {
       findings.add(
           new Finding(
@@ -714,7 +939,7 @@ public final class PreflightChecker {
       return;
     }
     if (expr.hasNonNull("type")) {
-      checkDatatype(expr.get("type"), ptr + "/type", findings);
+      checkDatatype(expr.get("type"), ptr + "/type", declaredUnits, findings);
     }
     switch (node) {
       case "Literal" -> checkLiteralValue(expr.path("value"), ptr + "/value", expr, findings);
@@ -725,7 +950,7 @@ public final class PreflightChecker {
                   "ALF-SLICE-NAVIGATION",
                   ptr + "/path",
                   expr,
-                  "Role navigation path on AttributeReference is outside the first translator slice."));
+                  "Role navigation path on AttributeReference is outside this translator slice."));
         }
         if (expr.hasNonNull("anchor")) {
           findings.add(
@@ -733,24 +958,326 @@ public final class PreflightChecker {
                   "ALF-SLICE-NAVIGATION",
                   ptr + "/anchor",
                   expr,
-                  "Form anchor on AttributeReference is outside the first translator slice."));
+                  "Form anchor on AttributeReference is outside this translator slice."));
         }
       }
       case "ParameterReference" -> {
-        // Supported in slice 1
+        // Supported
+      }
+      case "ContextValue" -> {
+        String name = expr.path("name").asText("");
+        if (!SUPPORTED_CONTEXT_VALUES.contains(name)) {
+          findings.add(
+              errorWithSource(
+                  "ALF-SLICE-EXPR",
+                  ptr + "/name",
+                  expr,
+                  "Unsupported ContextValue '" + name + "' (expected 'evaluationDate' or 'evaluationYear')."));
+        }
       }
       case "Binary" -> {
         String op = expr.path("op").asText("");
-        if (!SUPPORTED_BINARY_OPS.contains(op)) {
+        if ("dividedByAbs".equals(op)) {
+          findings.add(
+              errorWithSource(
+                  "ALF-UNSUP-DIVIDED-BY-ABS",
+                  ptr + "/op",
+                  expr,
+                  "Binary operator 'dividedByAbs' (empty numerator -> 0, truncation toward zero at 5 decimals) has no equivalent in ALEF's RegelSpraak v2.3.0 core (no silent lowering to DelenExpressie)."));
+        } else if (!SUPPORTED_BINARY_OPS.contains(op)) {
           findings.add(
               errorWithSource(
                   "ALF-SLICE-EXPR",
                   ptr + "/op",
                   expr,
-                  "Binary operator '" + op + "' is outside the first translator slice."));
+                  "Binary operator '" + op + "' is outside this translator slice."));
         }
-        checkExpr(expr.path("left"), ptr + "/left", findings);
-        checkExpr(expr.path("right"), ptr + "/right", findings);
+        checkExpr(
+            expr.path("left"), ptr + "/left", declaredUnits, allowLet, activeBinders, ruleBinders, findings);
+        checkExpr(
+            expr.path("right"), ptr + "/right", declaredUnits, allowLet, activeBinders, ruleBinders, findings);
+      }
+      case "Rounding" -> {
+        String mode = expr.path("mode").asText("");
+        if (!SUPPORTED_ROUNDING_MODES.contains(mode)) {
+          findings.add(
+              errorWithSource(
+                  "ALF-SLICE-EXPR",
+                  ptr + "/mode",
+                  expr,
+                  "Rounding mode '" + mode + "' is unsupported."));
+        }
+        int dec = expr.path("decimals").asInt(-1);
+        if (dec < 0) {
+          findings.add(
+              errorWithSource(
+                  "ALF-SLICE-EXPR",
+                  ptr + "/decimals",
+                  expr,
+                  "Negative rounding decimals (" + dec + ") is outside this translator slice."));
+        }
+        checkExpr(
+            expr.path("base"), ptr + "/base", declaredUnits, allowLet, activeBinders, ruleBinders, findings);
+      }
+      case "Clamp" -> {
+        boolean hasMin = expr.hasNonNull("minimum");
+        boolean hasMax = expr.hasNonNull("maximum");
+        if (!hasMin && !hasMax) {
+          findings.add(
+              errorWithSource(
+                  "ALF-SLICE-EXPR",
+                  ptr,
+                  expr,
+                  "Clamp expression must specify at least one of minimum or maximum."));
+        }
+        checkExpr(
+            expr.path("base"), ptr + "/base", declaredUnits, allowLet, activeBinders, ruleBinders, findings);
+        if (hasMin) {
+          checkExpr(
+              expr.get("minimum"),
+              ptr + "/minimum",
+              declaredUnits,
+              allowLet,
+              activeBinders,
+              ruleBinders,
+              findings);
+        }
+        if (hasMax) {
+          checkExpr(
+              expr.get("maximum"),
+              ptr + "/maximum",
+              declaredUnits,
+              allowLet,
+              activeBinders,
+              ruleBinders,
+              findings);
+        }
+      }
+      case "TextComposition" -> {
+        JsonNode parts = expr.path("parts");
+        if (!parts.isArray() || parts.isEmpty()) {
+          findings.add(
+              errorWithSource(
+                  "ALF-SLICE-EXPR",
+                  ptr + "/parts",
+                  expr,
+                  "TextComposition must contain at least one part."));
+        } else {
+          for (int i = 0; i < parts.size(); i++) {
+            JsonNode part = parts.get(i);
+            String pPtr = ptr + "/parts/" + i;
+            String pNode = part.path("node").asText("");
+            if ("LiteralChunk".equals(pNode)) {
+              if (!part.hasNonNull("text")) {
+                findings.add(
+                    errorWithSource(
+                        "ALF-SLICE-EXPR",
+                        pPtr + "/text",
+                        expr,
+                        "LiteralChunk is missing text."));
+              }
+            } else if ("EmbeddedExpression".equals(pNode)) {
+              if (part.path("unit").asBoolean(false)) {
+                findings.add(
+                    errorWithSource(
+                        "ALF-SLICE-EXPR",
+                        pPtr + "/unit",
+                        expr,
+                        "EmbeddedExpression with unit: true cannot be represented in ALEF's TekstDeel without semantic loss."));
+              }
+              checkExpr(
+                  part.path("expr"),
+                  pPtr + "/expr",
+                  declaredUnits,
+                  allowLet,
+                  activeBinders,
+                  ruleBinders,
+                  findings);
+            } else {
+              findings.add(
+                  errorWithSource(
+                      "ALF-SLICE-EXPR",
+                      pPtr,
+                      expr,
+                      "Unknown TextComposition part node '" + pNode + "'."));
+            }
+          }
+        }
+      }
+      case "BuiltinCall" -> {
+        String kind = expr.path("kind").asText("");
+        if (!SUPPORTED_BUILTINS.contains(kind)) {
+          findings.add(
+              errorWithSource(
+                  "ALF-SLICE-EXPR",
+                  ptr + "/kind",
+                  expr,
+                  "BuiltinCall kind '" + kind + "' is outside this translator slice."));
+          return;
+        }
+        if (expr.hasNonNull("filter")) {
+          findings.add(
+              errorWithSource(
+                  "ALF-SLICE-EXPR",
+                  ptr + "/filter",
+                  expr,
+                  "BuiltinCall filter is outside this translator slice."));
+        }
+        JsonNode args = expr.path("arguments");
+        int nArgs = args.isArray() ? args.size() : 0;
+        switch (kind) {
+          case "squareRoot", "absoluteValue", "easterSunday", "yearOf", "monthOf", "dayOf" -> {
+            if (nArgs != 1) {
+              findings.add(
+                  errorWithSource(
+                      "ALF-SLICE-EXPR",
+                      ptr + "/arguments",
+                      expr,
+                      "BuiltinCall '" + kind + "' expects 1 argument, got " + nArgs + "."));
+            }
+          }
+          case "concatenation" -> {
+            if (nArgs < 1) {
+              findings.add(
+                  errorWithSource(
+                      "ALF-SLICE-EXPR",
+                      ptr + "/arguments",
+                      expr,
+                      "BuiltinCall 'concatenation' expects at least 1 argument."));
+            }
+          }
+          case "dateWith" -> {
+            if (nArgs != 3) {
+              findings.add(
+                  errorWithSource(
+                      "ALF-SLICE-EXPR",
+                      ptr + "/arguments",
+                      expr,
+                      "BuiltinCall 'dateWith' expects 3 arguments (year, month, day), got " + nArgs + "."));
+            }
+          }
+          case "duration", "absoluteDuration" -> {
+            if (nArgs != 2) {
+              findings.add(
+                  errorWithSource(
+                      "ALF-SLICE-EXPR",
+                      ptr + "/arguments",
+                      expr,
+                      "BuiltinCall '" + kind + "' expects 2 arguments, got " + nArgs + "."));
+            }
+            String gran = resolveDurationGranularity(expr);
+            if ("quarter".equals(gran)) {
+              findings.add(
+                  errorWithSource(
+                      "ALF-UNSUP-DURATION-QUARTER",
+                      ptr + "/type",
+                      expr,
+                      "BuiltinCall '"
+                          + kind
+                          + "' with granularity 'quarter' is unsupported by ALEF's runtime (Timespan.chronoUnit throws IllegalArgumentException: QUARTER is geen valide granulariteit voor een tijdsduur)."));
+            } else if (gran == null || !SUPPORTED_DURATION_GRANULARITIES.contains(gran)) {
+              findings.add(
+                  errorWithSource(
+                      "ALF-SLICE-EXPR",
+                      ptr + "/type",
+                      expr,
+                      "BuiltinCall '"
+                          + kind
+                          + "' duration granularity '"
+                          + (gran == null ? "" : gran)
+                          + "' is unsupported (expected day/week/month/year)."));
+            }
+          }
+          default -> {}
+        }
+        for (int i = 0; i < nArgs; i++) {
+          checkExpr(
+              args.get(i),
+              ptr + "/arguments/" + i,
+              declaredUnits,
+              allowLet,
+              activeBinders,
+              ruleBinders,
+              findings);
+        }
+      }
+      case "Let" -> {
+        String binder = expr.path("binder").asText("");
+        if (!allowLet) {
+          findings.add(
+              errorWithSource(
+                  "ALF-EXT-FUNCTIONAL",
+                  ptr,
+                  expr,
+                  "Let binding '"
+                      + binder
+                      + "' outside a rule value expression cannot be lowered to ALEF Variabele."));
+          return;
+        }
+        if (binder.isBlank()) {
+          findings.add(
+              errorWithSource(
+                  "ALF-EXT-FUNCTIONAL",
+                  ptr + "/binder",
+                  expr,
+                  "Let binding with blank binder name cannot be lowered to ALEF Variabele."));
+          return;
+        }
+        if (ruleBinders.contains(binder)) {
+          findings.add(
+              errorWithSource(
+                  "ALF-EXT-FUNCTIONAL",
+                  ptr + "/binder",
+                  expr,
+                  "Shadowed or duplicate Let binder '"
+                      + binder
+                      + "' cannot be lowered flat to ALEF ActieIndienVoorwaarde.var."));
+          return;
+        }
+        // Check value in outer scope (binder not yet in scope)
+        checkExpr(
+            expr.path("value"),
+            ptr + "/value",
+            declaredUnits,
+            true,
+            activeBinders,
+            ruleBinders,
+            findings);
+        if (!containsBinderRef(expr.path("body"), binder)) {
+          findings.add(
+              errorWithSource(
+                  "ALF-EXT-FUNCTIONAL",
+                  ptr + "/binder",
+                  expr,
+                  "Unused Let binder '"
+                      + binder
+                      + "' cannot be lowered safely to ALEF Variabele without altering call-by-need semantics."));
+          return;
+        }
+        ruleBinders.add(binder);
+        Set<String> nextActive = new LinkedHashSet<>(activeBinders);
+        nextActive.add(binder);
+        checkExpr(
+            expr.path("body"),
+            ptr + "/body",
+            declaredUnits,
+            true,
+            nextActive,
+            ruleBinders,
+            findings);
+      }
+      case "BinderRef" -> {
+        String name = expr.path("name").asText("");
+        if (!allowLet || !activeBinders.contains(name)) {
+          findings.add(
+              errorWithSource(
+                  "ALF-EXT-FUNCTIONAL",
+                  ptr,
+                  expr,
+                  "Unbound or out-of-scope BinderRef '"
+                      + name
+                      + "' is outside ALEF's Variabele core."));
+        }
       }
       default ->
           findings.add(
@@ -758,8 +1285,37 @@ public final class PreflightChecker {
                   "ALF-SLICE-EXPR",
                   ptr,
                   expr,
-                  "Expression node '" + node + "' is outside the first translator slice."));
+                  "Expression node '" + node + "' is outside this translator slice."));
     }
+  }
+
+  private static boolean containsBinderRef(JsonNode node, String binder) {
+    if (node == null || node.isNull() || node.isMissingNode()) {
+      return false;
+    }
+    if (node.isObject()) {
+      String kind = node.path("node").asText("");
+      if ("BinderRef".equals(kind)) {
+        return binder.equals(node.path("name").asText(""));
+      }
+      if ("Let".equals(kind) && binder.equals(node.path("binder").asText(""))) {
+        return containsBinderRef(node.path("value"), binder);
+      }
+      for (var e : node.properties()) {
+        if (containsBinderRef(e.getValue(), binder)) {
+          return true;
+        }
+      }
+      return false;
+    }
+    if (node.isArray()) {
+      for (int i = 0; i < node.size(); i++) {
+        if (containsBinderRef(node.get(i), binder)) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   private void checkLiteralValue(
@@ -777,7 +1333,7 @@ public final class PreflightChecker {
               "ALF-SLICE-EXPR",
               ptr + "/dateTime",
               parent,
-              "Millisecond dateTime literal is outside the first translator slice."));
+              "Millisecond dateTime literal is outside this translator slice."));
     } else if (val.has("number")) {
       String lex = val.get("number").asText("");
       if (!DECIMAL_PATTERN.matcher(lex).matches()) {
@@ -788,12 +1344,16 @@ public final class PreflightChecker {
                 parent,
                 "Non-decimal rational literal '"
                     + lex
-                    + "' cannot be written directly as an ALEF NumeriekeLiteral in the first slice."));
+                    + "' cannot be written directly as an ALEF NumeriekeLiteral."));
       }
     }
   }
 
-  private void checkCondition(JsonNode cond, String ptr, List<Finding> findings) {
+  private void checkCondition(
+      JsonNode cond,
+      String ptr,
+      Map<String, Set<String>> declaredUnits,
+      List<Finding> findings) {
     if (cond == null || cond.isNull() || cond.isMissingNode()) {
       return;
     }
@@ -807,7 +1367,7 @@ public final class PreflightChecker {
                   "ALF-SLICE-COND",
                   ptr + "/op",
                   cond,
-                  "Comparison operator '" + op + "' is outside the first translator slice."));
+                  "Comparison operator '" + op + "' is outside this translator slice."));
         }
         if (cond.hasNonNull("wholePeriod")) {
           findings.add(
@@ -815,10 +1375,10 @@ public final class PreflightChecker {
                   "ALF-SLICE-COND",
                   ptr + "/wholePeriod",
                   cond,
-                  "WholePeriod modifier on Comparison is outside the first translator slice."));
+                  "WholePeriod modifier on Comparison is outside this translator slice."));
         }
-        checkExpr(cond.path("left"), ptr + "/left", findings);
-        checkExpr(cond.path("right"), ptr + "/right", findings);
+        checkExpr(cond.path("left"), ptr + "/left", declaredUnits, false, Set.of(), Set.of(), findings);
+        checkExpr(cond.path("right"), ptr + "/right", declaredUnits, false, Set.of(), Set.of(), findings);
       }
       case "CharacteristicCheck" -> {
         if (cond.has("navigation") && !cond.get("navigation").isEmpty()) {
@@ -827,7 +1387,7 @@ public final class PreflightChecker {
                   "ALF-SLICE-NAVIGATION",
                   ptr + "/navigation",
                   cond,
-                  "Role navigation on CharacteristicCheck is outside the first translator slice."));
+                  "Role navigation on CharacteristicCheck is outside this translator slice."));
         }
         if (cond.hasNonNull("anchor")) {
           findings.add(
@@ -835,7 +1395,7 @@ public final class PreflightChecker {
                   "ALF-SLICE-NAVIGATION",
                   ptr + "/anchor",
                   cond,
-                  "Form anchor on CharacteristicCheck is outside the first translator slice."));
+                  "Form anchor on CharacteristicCheck is outside this translator slice."));
         }
         if (cond.hasNonNull("wholePeriod")) {
           findings.add(
@@ -843,18 +1403,27 @@ public final class PreflightChecker {
                   "ALF-SLICE-COND",
                   ptr + "/wholePeriod",
                   cond,
-                  "WholePeriod modifier on CharacteristicCheck is outside the first translator slice."));
+                  "WholePeriod modifier on CharacteristicCheck is outside this translator slice."));
         }
       }
       case "Predicate" -> {
         String kind = cond.path("kind").asText("");
-        if (!"empty".equals(kind) && !"filled".equals(kind)) {
+        if (!SUPPORTED_PREDICATE_KINDS.contains(kind)) {
           findings.add(
               errorWithSource(
                   "ALF-SLICE-COND",
                   ptr + "/kind",
                   cond,
-                  "Predicate kind '" + kind + "' is outside the first translator slice."));
+                  "Predicate kind '" + kind + "' is outside this translator slice."));
+        } else if ("exactDigits".equals(kind)) {
+          if (!cond.has("digits") || !cond.get("digits").isInt() || cond.get("digits").asInt() < 1) {
+            findings.add(
+                errorWithSource(
+                    "ALF-SLICE-COND",
+                    ptr + "/digits",
+                    cond,
+                    "Predicate 'exactDigits' requires a positive integer 'digits'."));
+          }
         }
         if (cond.hasNonNull("wholePeriod")) {
           findings.add(
@@ -862,9 +1431,10 @@ public final class PreflightChecker {
                   "ALF-SLICE-COND",
                   ptr + "/wholePeriod",
                   cond,
-                  "WholePeriod modifier on Predicate is outside the first translator slice."));
+                  "WholePeriod modifier on Predicate is outside this translator slice."));
         }
-        checkExpr(cond.path("operand"), ptr + "/operand", findings);
+        checkExpr(
+            cond.path("operand"), ptr + "/operand", declaredUnits, false, Set.of(), Set.of(), findings);
       }
       case "TimeWindow" -> {
         checkDateLiteral(cond.path("from"), ptr + "/from", findings);
@@ -878,11 +1448,11 @@ public final class PreflightChecker {
                   "ALF-SLICE-COND",
                   ptr + "/quantifier",
                   cond,
-                  "Compound quantifier '" + q + "' is outside the first translator slice."));
+                  "Compound quantifier '" + q + "' is outside this translator slice."));
         }
         JsonNode parts = cond.path("parts");
         for (int i = 0; i < parts.size(); i++) {
-          checkCondition(parts.get(i), ptr + "/parts/" + i, findings);
+          checkCondition(parts.get(i), ptr + "/parts/" + i, declaredUnits, findings);
         }
       }
       default ->
@@ -891,7 +1461,7 @@ public final class PreflightChecker {
                   "ALF-SLICE-COND",
                   ptr,
                   cond,
-                  "Condition node '" + node + "' is outside the first translator slice."));
+                  "Condition node '" + node + "' is outside this translator slice."));
     }
   }
 
@@ -902,7 +1472,7 @@ public final class PreflightChecker {
               "ALF-SLICE-COND",
               ptr,
               expr,
-              "TimeWindow boundary must be a day-precision date literal in the first translator slice."));
+              "TimeWindow boundary must be a day-precision date literal in this translator slice."));
     }
   }
 
@@ -928,7 +1498,7 @@ public final class PreflightChecker {
               prefix + "/expectedFault",
               null,
               null,
-              "Red-path expectedFault case is outside the first translator slice."));
+              "Red-path expectedFault case is outside this translator slice."));
     }
     JsonNode instances = c.path("input").path("instances");
     for (int i = 0; i < instances.size(); i++) {
@@ -942,7 +1512,7 @@ public final class PreflightChecker {
                 iPtr + "/roles",
                 null,
                 null,
-                "Role links in case input are outside the first translator slice."));
+                "Role links in case input are outside this translator slice."));
       }
       JsonNode attrs = inst.path("attributes");
       if (attrs.isObject()) {
@@ -962,16 +1532,24 @@ public final class PreflightChecker {
     JsonNode expected = c.path("expected");
     for (int i = 0; i < expected.size(); i++) {
       JsonNode exp = expected.get(i);
+      String ePtr = prefix + "/expected/" + i;
       String kind = exp.path("kind").asText("");
       if (!SUPPORTED_EXPECTATION_KINDS.contains(kind)) {
         findings.add(
             new Finding(
                 Severity.ERROR,
                 "ALF-SLICE-CASE-EXPECTATION",
-                prefix + "/expected/" + i + "/kind",
+                ePtr + "/kind",
                 null,
                 null,
-                "Case expectation kind '" + kind + "' is outside the first translator slice."));
+                "Case expectation kind '" + kind + "' is outside this translator slice."));
+      } else if ("attributeValue".equals(kind) && exp.hasNonNull("value")) {
+        checkCaseValue(exp.get("value"), ePtr + "/value", findings);
+      } else if ("attributeTimeline".equals(kind) && exp.has("timeline")) {
+        JsonNode segs = exp.get("timeline");
+        for (int s = 0; s < segs.size(); s++) {
+          checkCaseValue(segs.get(s).path("value"), ePtr + "/timeline/" + s + "/value", findings);
+        }
       }
     }
   }
@@ -1057,6 +1635,23 @@ public final class PreflightChecker {
       }
     }
     return new Finding(Severity.ERROR, code, ptr, snippet, line, reason);
+  }
+
+  public static String resolveDurationGranularity(JsonNode expr) {
+    if (expr.hasNonNull("granularity")) {
+      String g = expr.get("granularity").asText("");
+      if (!g.isEmpty()) {
+        return g;
+      }
+    }
+    JsonNode unit = expr.path("type").path("unit");
+    if (unit.isArray() && unit.size() == 1) {
+      JsonNode u0 = unit.get(0);
+      if (u0.path("exponent").asInt(1) == 1 && !u0.hasNonNull("system")) {
+        return MpsModelBuilder.canonicalCalendarUnitKey(u0.path("abbreviation").asText(""));
+      }
+    }
+    return null;
   }
 
   public static String escapePointer(String segment) {

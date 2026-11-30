@@ -26,17 +26,45 @@ public final class MpsModelBuilder {
 
   public static final Map<String, String> TIME_UNIT_TARGETS =
       Map.of(
+          "millisecond", "ykqi:7QIQ0QW9Xxl",
+          "second", "ykqi:7QIQ0QW9Xxm",
+          "minute", "ykqi:7QIQ0QW9Xxn",
+          "hour", "ykqi:7QIQ0QW9Xxo",
           "day", "ykqi:7QIQ0QW9Xxp",
+          "week", "ykqi:7QIQ0QW9Xxq",
           "month", "ykqi:7QIQ0QW9Xxr",
           "quarter", "ykqi:7QIQ0QW9Xxs",
           "year", "ykqi:7QIQ0QW9Xxt");
 
   public static final Map<String, String> TIME_UNIT_NAMES =
       Map.of(
+          "millisecond", "milliseconde",
+          "second", "seconde",
+          "minute", "minuut",
+          "hour", "uur",
           "day", "dag",
+          "week", "week",
           "month", "maand",
           "quarter", "kwartaal",
           "year", "jaar");
+
+  public static String canonicalCalendarUnitKey(String spelling) {
+    if (spelling == null) {
+      return null;
+    }
+    return switch (spelling.toLowerCase(java.util.Locale.ROOT)) {
+      case "ms", "milliseconde", "milliseconden" -> "millisecond";
+      case "s", "sec", "seconde", "seconden" -> "second";
+      case "min", "minuut", "minuten" -> "minute";
+      case "u", "uur", "uren" -> "hour";
+      case "dg", "dag", "dagen" -> "day";
+      case "wk", "week", "weken" -> "week";
+      case "mnd", "maand", "maanden" -> "month";
+      case "kw", "kwartaal", "kwartalen" -> "quarter";
+      case "jr", "jaar", "jaren" -> "year";
+      default -> null;
+    };
+  }
 
   private static final String ID_ALPHABET =
       "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ$_";
@@ -135,7 +163,9 @@ public final class MpsModelBuilder {
     MpsNode node = new MpsNode(concept.index, id, roleIdx, semanticKey);
 
     if (props != null) {
-      for (Map.Entry<String, String> e : props.entrySet()) {
+      List<Map.Entry<String, String>> sortedProps = new ArrayList<>(props.entrySet());
+      sortedProps.sort(Map.Entry.comparingByKey());
+      for (Map.Entry<String, String> e : sortedProps) {
         String pIdx = feature(e.getKey(), "property");
         node.properties.put(pIdx, e.getValue());
         if ("INamedConcept.name".equals(e.getKey())) {
@@ -144,14 +174,18 @@ public final class MpsModelBuilder {
       }
     }
     if (refs != null) {
-      for (Map.Entry<String, MpsNode> e : refs.entrySet()) {
+      List<Map.Entry<String, MpsNode>> sortedRefs = new ArrayList<>(refs.entrySet());
+      sortedRefs.sort(Map.Entry.comparingByKey());
+      for (Map.Entry<String, MpsNode> e : sortedRefs) {
         String rIdx = feature(e.getKey(), "reference");
         MpsNode target = e.getValue();
         node.refs.add(new RefEntry(rIdx, target.id, null, target.resolveName()));
       }
     }
     if (externalRefs != null) {
-      for (Map.Entry<String, ExternalRef> e : externalRefs.entrySet()) {
+      List<Map.Entry<String, ExternalRef>> sortedExt = new ArrayList<>(externalRefs.entrySet());
+      sortedExt.sort(Map.Entry.comparingByKey());
+      for (Map.Entry<String, ExternalRef> e : sortedExt) {
         String rIdx = feature(e.getKey(), "reference");
         node.refs.add(new RefEntry(rIdx, null, e.getValue().to(), e.getValue().resolve()));
       }

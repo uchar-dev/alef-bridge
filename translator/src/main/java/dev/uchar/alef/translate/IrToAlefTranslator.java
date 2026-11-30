@@ -7,8 +7,11 @@ import dev.uchar.alef.mps.MpsModelBuilder.MpsNode;
 import dev.uchar.alef.mps.MpsRegistry;
 import dev.uchar.alef.oracle.ProbeManifest;
 import dev.uchar.alef.preflight.DivergenceDetector.NamedCase;
+import dev.uchar.alef.preflight.PreflightChecker;
 import dev.uchar.alef.translate.AlefProfiles.OutputProfile;
 import dev.uchar.alef.translate.AlefProfiles.RouteMode;
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -51,6 +54,25 @@ public final class IrToAlefTranslator {
           "earlier", "5brrC35IcXt/LT",
           "lessOrEqual", "5brrC35IcXw/LE",
           "earlierOrEqual", "5brrC35IcXw/LE");
+
+  private static final Map<String, String> ROUNDING_MODES =
+      Map.of(
+          "halfAwayFromZero", "6NL0NB_CwIl/rekenkundig_afgerond",
+          "floor", "6NL0NB_CwIm/afgerond_naar_beneden",
+          "ceiling", "6NL0NB_CwIr/afgerond_naar_boven",
+          "towardZero", "6NL0NB_CwIy/afgerond_richting_nul",
+          "awayFromZero", "6NL0NB_CwIF/afgerond_weg_van_nul");
+
+  private static final Map<String, String> GRANULARITIES =
+      Map.of(
+          "year", "58tBIcSIKQ7/JAAR",
+          "quarter", "58tBIcSIKQ8/KWARTAAL",
+          "month", "5ZzkcdUMWK0/MAAND",
+          "week", "58tBIcSIKQb/WEEK",
+          "day", "58tBIcSIKQf/DAG");
+
+  private static final String CLAMP_MIN = "7GpC0jq9vfN/minimum";
+  private static final String CLAMP_MAX = "7GpC0jq9vx4/maximum";
 
   public record TranslatedModel(
       String modelName, String xml, List<ProbeManifest.Entry> probes) {}
@@ -96,6 +118,7 @@ public final class IrToAlefTranslator {
   }
 
   private static final class ModelIndex {
+    final Map<String, MpsNode> basisUnits = new LinkedHashMap<>();
     final Map<String, MpsNode> domains = new LinkedHashMap<>();
     final Map<String, List<String>> enumDeclaredValues = new LinkedHashMap<>();
     final Map<String, Map<String, MpsNode>> enumValueNodes = new LinkedHashMap<>();
@@ -129,6 +152,12 @@ public final class IrToAlefTranslator {
   private ModelIndex buildObjectModel(MpsModelBuilder m, JsonNode model) {
     ModelIndex idx = new ModelIndex();
     List<MpsNode> elems = new ArrayList<>();
+
+    // 0. UnitSystems (before Domains/Parameters/ObjectTypes so attributes can reference BasisEenheid)
+    JsonNode unitSystems = model.path("unitSystems");
+    for (int i = 0; i < unitSystems.size(); i++) {
+      elems.add(buildUnitSystem(m, unitSystems.get(i), idx));
+    }
 
     // 1. Domains
     JsonNode domains = model.path("domains");
@@ -279,6 +308,177 @@ public final class IrToAlefTranslator {
     return idx;
   }
 
+  private MpsNode buildUnitSystem(MpsModelBuilder m, JsonNode us, ModelIndex idx) {
+    String sysName = us.path("name").asText();
+    String sysKey = "om/unitsys/" + sysName;
+    JsonNode units = us.path("units");
+
+    JsonNode canonicalSpec = null;
+    List<JsonNode> smallerSpecs = new ArrayList<>();
+    List<JsonNode> largerSpecs = new ArrayList<>();
+    for (int i = 0; i < units.size(); i++) {
+      JsonNode u = units.get(i);
+      JsonNode f = u.path("factorToCanonical");
+      if (f.isMissingNode() || f.isNull()) {
+        canonicalSpec = u;
+      } else {
+        long num = f.path("num").asLong(1);
+        long den = f.path("den").asLong(1);
+        if (num == den) {
+          canonicalSpec = u;
+        } else if (num < den) {
+          smallerSpecs.add(u);
+        } else {
+          largerSpecs.add(u);
+        }
+      }
+    }
+    if (canonicalSpec == null) {
+      throw new IllegalArgumentException("UnitSystem '" + sysName + "' has no canonical unit");
+    }
+
+    // Build canonical BasisEenheid first so non-canonical units can reference it in Omrekenfactor.
+    // Order in EenheidSysteem MUST be: smaller (reciproc=true) -> canonical -> larger (reciproc=false).
+    MpsNode canonicalNode = buildBasisEenheid(m, sysKey, sysName, canonicalSpec, null, null, idx);
+    List<MpsNode> orderedUnits = new ArrayList<>();
+    for (JsonNode u : smallerSpecs) {
+      JsonNode f = u.path("factorToCanonical");
+      String factor =
+          exactDutchDecimal(
+              BigInteger.valueOf(f.path("den").asLong()),
+              BigInteger.valueOf(f.path("num").asLong()));
+      orderedUnits.add(buildBasisEenheid(m, sysKey, sysName, u, canonicalNode, factor, idx));
+    }
+    orderedUnits.add(canonicalNode);
+    for (JsonNode u : largerSpecs) {
+      JsonNode f = u.path("factorToCanonical");
+      String factor =
+          exactDutchDecimal(
+              BigInteger.valueOf(f.path("num").asLong()),
+              BigInteger.valueOf(f.path("den").asLong()));
+      orderedUnits.add(buildBasisEenheid(m, sysKey, sysName, u, canonicalNode, factor, idx));
+    }
+
+    return m.node(
+        sysKey,
+        "EenheidSysteem",
+        "ObjectModel.elem",
+        Map.of("INamedConcept.name", sysName),
+        null,
+        null,
+        orderedUnits);
+  }
+
+  private MpsNode buildBasisEenheid(
+      MpsModelBuilder m,
+      String sysKey,
+      String sysName,
+      JsonNode u,
+      MpsNode canonicalNode,
+      String factorLex,
+      ModelIndex idx) {
+    String abbr = u.path("abbreviation").asText();
+    String uKey = sysKey + "/unit/" + abbr;
+    String displayName = abbr;
+    if (u.has("spellings") && u.get("spellings").isArray() && !u.get("spellings").isEmpty()) {
+      String first = u.get("spellings").get(0).asText("");
+      if (!first.isEmpty()) {
+        displayName = first;
+      }
+    }
+    Map<String, String> props = new LinkedHashMap<>();
+    props.put("INamedConcept.name", displayName);
+    props.put("BasisEenheid.afkorting", abbr);
+    if (u.hasNonNull("symbol") && !u.get("symbol").asText("").isEmpty()) {
+      props.put("BasisEenheid.symbool", u.get("symbol").asText());
+    }
+    List<MpsNode> children = null;
+    if (canonicalNode != null && factorLex != null) {
+      MpsNode omreken =
+          m.node(
+              uKey + "/omreken",
+              "Omrekenfactor",
+              "BasisEenheid.omreken",
+              Map.of("Omrekenfactor.factor", factorLex),
+              Map.of("Omrekenfactor.basis", canonicalNode),
+              null,
+              null);
+      children = List.of(omreken);
+    }
+    MpsNode node =
+        m.node(uKey, "BasisEenheid", "EnumeratieType.waarde", props, null, null, children);
+    idx.basisUnits.put(unitKey(sysName, abbr), node);
+    return node;
+  }
+
+  private MpsNode buildEenheidNode(
+      MpsModelBuilder m, String key, String role, JsonNode unitArr, ModelIndex idx) {
+    List<MpsNode> numerators = new ArrayList<>();
+    List<MpsNode> denominators = new ArrayList<>();
+    for (int i = 0; i < unitArr.size(); i++) {
+      JsonNode u = unitArr.get(i);
+      String abbr = u.path("abbreviation").asText();
+      int exp = u.path("exponent").asInt(1);
+      boolean isNum = exp > 0;
+      String mRole = isNum ? "Eenheid.numerator" : "Eenheid.denominator";
+      String mKey = key + "/" + (isNum ? "num" : "den") + "/" + i;
+      Map<String, String> props = Map.of("EenheidMacht.exponent", String.valueOf(Math.abs(exp)));
+      MpsNode macht;
+      if (u.hasNonNull("system")) {
+        String sys = u.get("system").asText();
+        MpsNode basis = idx.basisUnits.get(unitKey(sys, abbr));
+        if (basis == null) {
+          throw new IllegalArgumentException("Undeclared unit: " + sys + "." + abbr);
+        }
+        macht = m.node(mKey, "EenheidMacht", mRole, props, Map.of("EenheidMacht.basis", basis), null, null);
+      } else {
+        String calKey = MpsModelBuilder.canonicalCalendarUnitKey(abbr);
+        if (calKey == null) {
+          throw new IllegalArgumentException("Unknown bare unit: " + abbr);
+        }
+        m.addImport(MpsModelBuilder.GEGEVENSSPRAAK_BASE_INDEX, MpsModelBuilder.GEGEVENSSPRAAK_BASE_REF);
+        ExternalRef ext =
+            new ExternalRef(
+                MpsModelBuilder.TIME_UNIT_TARGETS.get(calKey),
+                MpsModelBuilder.TIME_UNIT_NAMES.get(calKey));
+        macht = m.node(mKey, "EenheidMacht", mRole, props, null, Map.of("EenheidMacht.basis", ext), null);
+      }
+      if (isNum) {
+        numerators.add(macht);
+      } else {
+        denominators.add(macht);
+      }
+    }
+    List<MpsNode> all = new ArrayList<>(numerators.size() + denominators.size());
+    all.addAll(numerators);
+    all.addAll(denominators);
+    return m.node(key, "Eenheid", role, null, null, null, all);
+  }
+
+  private static boolean isPercentageDatatype(JsonNode dt) {
+    if (dt == null || !"Number".equals(dt.path("node").asText(""))) {
+      return false;
+    }
+    JsonNode unit = dt.path("unit");
+    if (!unit.isArray() || unit.size() != 1) {
+      return false;
+    }
+    JsonNode u0 = unit.get(0);
+    return "%".equals(u0.path("abbreviation").asText(""))
+        && u0.path("exponent").asInt(1) == 1
+        && !u0.hasNonNull("system");
+  }
+
+  private static String exactDutchDecimal(BigInteger num, BigInteger den) {
+    BigInteger g = num.gcd(den);
+    BigDecimal d = new BigDecimal(num.divide(g)).divide(new BigDecimal(den.divide(g)));
+    return d.stripTrailingZeros().toPlainString().replace('.', ',');
+  }
+
+  private static String unitKey(String sysName, String abbr) {
+    return sysName + "\0" + abbr;
+  }
+
   private MpsNode buildDatatypeNode(
       MpsModelBuilder m,
       String key,
@@ -292,7 +492,23 @@ public final class IrToAlefTranslator {
     return switch (node) {
       case "Number" -> {
         boolean whole = dt.path("whole").asBoolean(false);
-        int decimals = whole ? 0 : dt.path("decimals").asInt(-1);
+        int rawDec = dt.path("decimals").asInt(0);
+        int decimals = whole ? 0 : (rawDec > 0 ? rawDec : -1);
+        if (isPercentageDatatype(dt)) {
+          yield m.node(
+              key,
+              "PercentageType",
+              role,
+              Map.of("AbstractNumeriekType.decimalen", String.valueOf(decimals)),
+              null,
+              null,
+              dims);
+        }
+        List<MpsNode> ch = new ArrayList<>();
+        if (dt.has("unit") && dt.get("unit").isArray() && !dt.get("unit").isEmpty()) {
+          ch.add(buildEenheidNode(m, key + "/eenheid", "AbstractNumeriekType.eenheid", dt.get("unit"), idx));
+        }
+        ch.addAll(dims);
         yield m.node(
             key,
             "NumeriekType",
@@ -300,11 +516,19 @@ public final class IrToAlefTranslator {
             Map.of("AbstractNumeriekType.decimalen", String.valueOf(decimals)),
             null,
             null,
-            dims);
+            ch);
       }
       case "Boolean" -> m.node(key, "BooleanType", role, null, null, null, dims);
       case "Text" -> m.node(key, "TekstType", role, null, null, null, dims);
-      case "Date" -> m.node(key, "DatumTijdType", role, null, null, null, dims);
+      case "Date" ->
+          m.node(
+              key,
+              "DatumTijdType",
+              role,
+              Map.of("DatumTijdType.granulariteit", GRANULARITIES.get("day")),
+              null,
+              null,
+              dims);
       case "Enumeration" -> {
         String domName = dt.path("domain").asText("");
         MpsNode domNode = idx.domains.get(domName);
@@ -420,6 +644,16 @@ public final class IrToAlefTranslator {
     return m.node("rg/" + docSlug, "Regelgroep", null, rgProps, null, null, ruleNodes);
   }
 
+  private static final class VarScope {
+    final String vKey;
+    final Map<String, MpsNode> varNodes = new LinkedHashMap<>();
+    final List<MpsNode> varList = new ArrayList<>();
+
+    VarScope(String vKey) {
+      this.vKey = vKey;
+    }
+  }
+
   private MpsNode buildRuleVersion(
       MpsModelBuilder m, String vKey, JsonNode v, ModelIndex idx) {
     JsonNode target = v.path("target");
@@ -429,6 +663,7 @@ public final class IrToAlefTranslator {
     String mk = memberKey(otName, memberName);
 
     List<MpsNode> stmtChildren = new ArrayList<>();
+    VarScope varScope = new VarScope(vKey);
     MpsNode univ;
 
     if (idx.characteristics.containsKey(mk)) {
@@ -488,7 +723,14 @@ public final class IrToAlefTranslator {
                   univ));
       MpsNode rhs =
           translateExpr(
-              m, vKey + "/stmt/act/rechts", "Gelijkstelling.rechts", v.path("value"), univ, idx, false);
+              m,
+              vKey + "/stmt/act/rechts",
+              "Gelijkstelling.rechts",
+              v.path("value"),
+              univ,
+              idx,
+              false,
+              varScope);
       stmtChildren.add(
           m.node(
               vKey + "/stmt/act",
@@ -505,6 +747,8 @@ public final class IrToAlefTranslator {
           translateCondition(
               m, vKey + "/stmt/cond", "ActieIndienVoorwaarde.conditie", v.get("condition"), univ, idx));
     }
+
+    stmtChildren.addAll(varScope.varList);
 
     MpsNode stmt =
         m.node(
@@ -590,7 +834,8 @@ public final class IrToAlefTranslator {
       JsonNode expr,
       MpsNode univ,
       ModelIndex idx,
-      boolean wrapBinary) {
+      boolean wrapBinary,
+      VarScope varScope) {
     String node = expr.path("node").asText("");
     return switch (node) {
       case "Literal" -> translateLiteral(m, key, role, expr.path("value"), expr.path("type"), idx);
@@ -635,35 +880,414 @@ public final class IrToAlefTranslator {
         yield m.node(
             key, "ParameterRef", role, null, Map.of("ParameterRef.param", pNode), null, null);
       }
+      case "ContextValue" -> {
+        String name = expr.path("name").asText("");
+        yield switch (name) {
+          case "evaluationDate" -> m.node(key, "Rekendatum", role);
+          case "evaluationYear" -> m.node(key, "Rekenjaar", role);
+          default -> throw new IllegalArgumentException("Unsupported ContextValue: " + name);
+        };
+      }
       case "Binary" -> {
         String op = expr.path("op").asText("");
-        String concept;
-        String leftRole = "ArithmetischeExpressie.links";
-        String rightRole = "ArithmetischeExpressie.rechts";
-        switch (op) {
-          case "plus" -> concept = "PlusExpressie";
-          case "minus" -> concept = "MinusExpressie";
-          case "reducedBy" -> {
-            concept = "VerminderdMet";
-            leftRole = "VerminderdMet.links";
-            rightRole = "VerminderdMet.verminderdMet";
-          }
-          case "times" -> concept = "VermenigvuldigExpressie";
-          case "dividedBy" -> concept = "DelenExpressie";
-          default -> throw new IllegalArgumentException("Unsupported binary op: " + op);
-        }
         String innerKey = wrapBinary ? key + "/bin" : key;
         String innerRole = wrapBinary ? "Haakjes.waarde" : role;
-        boolean wrapChildren = "times".equals(op) || "dividedBy".equals(op) || "minus".equals(op);
-        MpsNode left =
-            translateExpr(m, innerKey + "/l", leftRole, expr.path("left"), univ, idx, wrapChildren);
-        MpsNode right =
-            translateExpr(m, innerKey + "/r", rightRole, expr.path("right"), univ, idx, wrapChildren);
-        MpsNode bin = m.node(innerKey, concept, innerRole, null, null, null, List.of(left, right));
+        MpsNode bin;
+        if ("reducedBy".equals(op)) {
+          MpsNode left =
+              translateExpr(
+                  m, innerKey + "/l", "VerminderdMet.links", expr.path("left"), univ, idx, false, varScope);
+          MpsNode rightExpr =
+              translateExpr(
+                  m, innerKey + "/r/t/v", "Term.waarde", expr.path("right"), univ, idx, false, varScope);
+          MpsNode term =
+              m.node(innerKey + "/r/t", "Term", "TermList.term", null, null, null, List.of(rightExpr));
+          MpsNode termList =
+              m.node(
+                  innerKey + "/r",
+                  "TermList",
+                  "VerminderdMet.verminderdMet",
+                  null,
+                  null,
+                  null,
+                  List.of(term));
+          bin = m.node(innerKey, "VerminderdMet", innerRole, null, null, null, List.of(left, termList));
+        } else {
+          String concept =
+              switch (op) {
+                case "plus" -> "PlusExpressie";
+                case "minus" -> "MinusExpressie";
+                case "times" -> "VermenigvuldigExpressie";
+                case "dividedBy" -> "DelenExpressie";
+                case "power" -> "Machtsverheffen";
+                case "percentageOf" -> "PercentageVanExpressie";
+                default -> throw new IllegalArgumentException("Unsupported binary op: " + op);
+              };
+          boolean wrapChildren =
+              "times".equals(op)
+                  || "dividedBy".equals(op)
+                  || "minus".equals(op)
+                  || "power".equals(op)
+                  || "percentageOf".equals(op);
+          MpsNode left =
+              translateExpr(
+                  m,
+                  innerKey + "/l",
+                  "ArithmetischeExpressie.links",
+                  expr.path("left"),
+                  univ,
+                  idx,
+                  wrapChildren,
+                  varScope);
+          MpsNode right =
+              translateExpr(
+                  m,
+                  innerKey + "/r",
+                  "ArithmetischeExpressie.rechts",
+                  expr.path("right"),
+                  univ,
+                  idx,
+                  wrapChildren,
+                  varScope);
+          bin = m.node(innerKey, concept, innerRole, null, null, null, List.of(left, right));
+        }
         yield wrapBinary ? m.node(key, "Haakjes", role, null, null, null, List.of(bin)) : bin;
+      }
+      case "Rounding" -> {
+        String mode = expr.path("mode").asText("");
+        String rawMode = ROUNDING_MODES.get(mode);
+        if (rawMode == null) {
+          throw new IllegalArgumentException("Unsupported rounding mode: " + mode);
+        }
+        int decimals = expr.path("decimals").asInt(0);
+        MpsNode base =
+            translateExpr(
+                m, key + "/base", "Afronden.afTeRonden", expr.path("base"), univ, idx, false, varScope);
+        Map<String, String> props = new LinkedHashMap<>();
+        props.put("Afronden.hoeAfTeRonden", rawMode);
+        props.put("Afronden.aantalDecimalen", String.valueOf(decimals));
+        props.put("Afronden.isGemigreerdVoorPercentages", "true");
+        yield m.node(key, "Afronden", role, props, null, null, List.of(base));
+      }
+      case "Clamp" -> {
+        List<MpsNode> ch = new ArrayList<>();
+        ch.add(
+            translateExpr(
+                m,
+                key + "/arg",
+                "BegrensdeExpressie.argument",
+                expr.path("base"),
+                univ,
+                idx,
+                false,
+                varScope));
+        if (expr.hasNonNull("minimum")) {
+          MpsNode minVal =
+              translateExpr(
+                  m,
+                  key + "/min/val",
+                  "GrensWaarde.waarde",
+                  expr.get("minimum"),
+                  univ,
+                  idx,
+                  false,
+                  varScope);
+          ch.add(
+              m.node(
+                  key + "/min",
+                  "GrensWaarde",
+                  "BegrensdeExpressie.grenzen",
+                  Map.of("GrensWaarde.begrenzing", CLAMP_MIN),
+                  null,
+                  null,
+                  List.of(minVal)));
+        }
+        if (expr.hasNonNull("maximum")) {
+          MpsNode maxVal =
+              translateExpr(
+                  m,
+                  key + "/max/val",
+                  "GrensWaarde.waarde",
+                  expr.get("maximum"),
+                  univ,
+                  idx,
+                  false,
+                  varScope);
+          ch.add(
+              m.node(
+                  key + "/max",
+                  "GrensWaarde",
+                  "BegrensdeExpressie.grenzen",
+                  Map.of("GrensWaarde.begrenzing", CLAMP_MAX),
+                  null,
+                  null,
+                  List.of(maxVal)));
+        }
+        yield m.node(key, "BegrensdeExpressie", role, null, null, null, ch);
+      }
+      case "TextComposition" -> {
+        JsonNode parts = expr.path("parts");
+        List<MpsNode> delen = new ArrayList<>();
+        for (int i = 0; i < parts.size(); i++) {
+          JsonNode part = parts.get(i);
+          String pNode = part.path("node").asText("");
+          MpsNode val;
+          if ("LiteralChunk".equals(pNode)) {
+            val =
+                m.node(
+                    key + "/p/" + i + "/v",
+                    "TekstLiteral",
+                    "TekstDeel.waarde",
+                    Map.of("TekstLiteral.waarde", part.path("text").asText("")),
+                    null,
+                    null,
+                    null);
+          } else if ("EmbeddedExpression".equals(pNode)) {
+            val =
+                translateExpr(
+                    m,
+                    key + "/p/" + i + "/v",
+                    "TekstDeel.waarde",
+                    part.path("expr"),
+                    univ,
+                    idx,
+                    false,
+                    varScope);
+          } else {
+            throw new IllegalArgumentException("Unsupported TextComposition part: " + pNode);
+          }
+          delen.add(
+              m.node(
+                  key + "/p/" + i,
+                  "TekstDeel",
+                  "TekstExpressie.tekstdeel",
+                  null,
+                  null,
+                  null,
+                  List.of(val)));
+        }
+        yield m.node(key, "TekstExpressie", role, null, null, null, delen);
+      }
+      case "BuiltinCall" -> translateBuiltinCall(m, key, role, expr, univ, idx, varScope);
+      case "Let" -> {
+        if (varScope == null) {
+          throw new IllegalArgumentException("Let binding outside rule value scope");
+        }
+        String binder = expr.path("binder").asText();
+        String varKey = varScope.vKey + "/stmt/var/" + binder;
+        MpsNode varVal =
+            translateExpr(
+                m, varKey + "/val", "Variabele.waarde", expr.path("value"), univ, idx, false, varScope);
+        Map<String, String> vProps = new LinkedHashMap<>();
+        vProps.put("INamedConcept.name", binder);
+        vProps.put("Naamwoord.onderdrukLidwoord", "true");
+        MpsNode varNode =
+            m.node(
+                varKey,
+                "Variabele",
+                "ActieIndienVoorwaarde.var",
+                vProps,
+                null,
+                null,
+                List.of(varVal));
+        varScope.varNodes.put(binder, varNode);
+        varScope.varList.add(varNode);
+        yield translateExpr(m, key, role, expr.path("body"), univ, idx, wrapBinary, varScope);
+      }
+      case "BinderRef" -> {
+        String name = expr.path("name").asText();
+        MpsNode varNode = varScope == null ? null : varScope.varNodes.get(name);
+        if (varNode == null) {
+          throw new IllegalArgumentException("Unbound BinderRef: " + name);
+        }
+        yield m.node(
+            key, "VariabeleRef", role, null, Map.of("VariabeleRef.var", varNode), null, null);
       }
       default -> throw new IllegalArgumentException("Unsupported expression node: " + node);
     };
+  }
+
+  private MpsNode translateBuiltinCall(
+      MpsModelBuilder m,
+      String key,
+      String role,
+      JsonNode expr,
+      MpsNode univ,
+      ModelIndex idx,
+      VarScope varScope) {
+    String kind = expr.path("kind").asText("");
+    JsonNode args = expr.path("arguments");
+    return switch (kind) {
+      case "squareRoot" -> {
+        MpsNode rad =
+            translateExpr(
+                m, key + "/arg", "Worteltrekken.radicand", args.get(0), univ, idx, false, varScope);
+        yield m.node(key, "Worteltrekken", role, null, null, null, List.of(rad));
+      }
+      case "absoluteValue" -> {
+        MpsNode val =
+            translateExpr(
+                m, key + "/arg", "AbsoluteWaarde.waarde", args.get(0), univ, idx, false, varScope);
+        yield m.node(key, "AbsoluteWaarde", role, null, null, null, List.of(val));
+      }
+      case "concatenation" -> {
+        List<MpsNode> delen = new ArrayList<>();
+        for (int i = 0; i < args.size(); i++) {
+          MpsNode val =
+              translateExpr(
+                  m, key + "/p/" + i + "/v", "TekstDeel.waarde", args.get(i), univ, idx, false, varScope);
+          delen.add(
+              m.node(
+                  key + "/p/" + i,
+                  "TekstDeel",
+                  "TekstExpressie.tekstdeel",
+                  null,
+                  null,
+                  null,
+                  List.of(val)));
+        }
+        yield m.node(key, "TekstExpressie", role, null, null, null, delen);
+      }
+      case "easterSunday" -> {
+        MpsNode jaar =
+            translateExpr(
+                m, key + "/jaar", "EerstePaasdag.jaar", args.get(0), univ, idx, false, varScope);
+        yield m.node(key, "EerstePaasdag", role, null, null, null, List.of(jaar));
+      }
+      case "yearOf", "monthOf", "dayOf" -> {
+        String granKey =
+            switch (kind) {
+              case "yearOf" -> "year";
+              case "monthOf" -> "month";
+              case "dayOf" -> "day";
+              default -> throw new AssertionError(kind);
+            };
+        MpsNode input =
+            translateExpr(
+                m,
+                key + "/datum",
+                "DatumElementUit.inputDatum",
+                args.get(0),
+                univ,
+                idx,
+                false,
+                varScope);
+        yield m.node(
+            key,
+            "DatumElementUit",
+            role,
+            Map.of("DatumElementUit.granulariteit", GRANULARITIES.get(granKey)),
+            null,
+            null,
+            List.of(input));
+      }
+      case "dateWith" -> {
+        MpsNode jaar =
+            translateExpr(
+                m,
+                key + "/jaar",
+                "DatumMetJaarMaandEnDag.jaar",
+                args.get(0),
+                univ,
+                idx,
+                false,
+                varScope);
+        MpsNode maand =
+            translateExpr(
+                m,
+                key + "/maand",
+                "DatumMetJaarMaandEnDag.maand",
+                args.get(1),
+                univ,
+                idx,
+                false,
+                varScope);
+        MpsNode dag =
+            translateExpr(
+                m,
+                key + "/dag",
+                "DatumMetJaarMaandEnDag.dag",
+                args.get(2),
+                univ,
+                idx,
+                false,
+                varScope);
+        yield m.node(
+            key, "DatumMetJaarMaandEnDag", role, null, null, null, List.of(jaar, maand, dag));
+      }
+      case "duration", "absoluteDuration" -> {
+        String gran = PreflightChecker.resolveDurationGranularity(expr);
+        String rawGran = gran == null ? null : GRANULARITIES.get(gran);
+        if (rawGran == null) {
+          throw new IllegalArgumentException("Unsupported duration granularity: " + gran);
+        }
+        Map<String, String> props = new LinkedHashMap<>();
+        props.put("DatumTijdVerschil.granulariteit", rawGran);
+        if ("absoluteDuration".equals(kind)) {
+          props.put("DatumTijdVerschil.absoluut", "true");
+        }
+        MpsNode begin =
+            translateExpr(
+                m,
+                key + "/begin",
+                "DatumTijdVerschil.begin",
+                args.get(0),
+                univ,
+                idx,
+                false,
+                varScope);
+        MpsNode eind =
+            translateExpr(
+                m,
+                key + "/eind",
+                "DatumTijdVerschil.eind",
+                args.get(1),
+                univ,
+                idx,
+                false,
+                varScope);
+        yield m.node(key, "DatumTijdVerschil", role, props, null, null, List.of(begin, eind));
+      }
+      default -> throw new IllegalArgumentException("Unsupported BuiltinCall kind: " + kind);
+    };
+  }
+
+  private MpsNode buildNumericLiteral(
+      MpsModelBuilder m,
+      String key,
+      String role,
+      String rawNumber,
+      JsonNode datatype,
+      ModelIndex idx) {
+    String lex = rawNumber.replace('.', ',');
+    if (isPercentageDatatype(datatype)) {
+      return m.node(
+          key,
+          "PercentageLiteral",
+          role,
+          Map.of("AbstractNumeriekeLiteral.waarde", lex),
+          null,
+          null,
+          null);
+    }
+    List<MpsNode> ch = null;
+    if (datatype != null
+        && datatype.has("unit")
+        && datatype.get("unit").isArray()
+        && !datatype.get("unit").isEmpty()) {
+      ch =
+          List.of(
+              buildEenheidNode(
+                  m, key + "/eenheid", "AbstractNumeriekeLiteral.eenheid", datatype.get("unit"), idx));
+    }
+    return m.node(
+        key,
+        "NumeriekeLiteral",
+        role,
+        Map.of("AbstractNumeriekeLiteral.waarde", lex),
+        null,
+        null,
+        ch);
   }
 
   private MpsNode translateLiteral(
@@ -674,15 +1298,7 @@ public final class IrToAlefTranslator {
       JsonNode datatype,
       ModelIndex idx) {
     if (val.has("number")) {
-      String lex = val.get("number").asText().replace('.', ',');
-      return m.node(
-          key,
-          "NumeriekeLiteral",
-          role,
-          Map.of("AbstractNumeriekeLiteral.waarde", lex),
-          null,
-          null,
-          null);
+      return buildNumericLiteral(m, key, role, val.get("number").asText(), datatype, idx);
     }
     if (val.has("boolean")) {
       return booleanLiteral(m, key, role, val.get("boolean").asBoolean());
@@ -727,9 +1343,11 @@ public final class IrToAlefTranslator {
       case "Comparison" -> {
         String op = cond.path("op").asText("");
         MpsNode left =
-            translateExpr(m, key + "/l", "EnkeleVoorwaarde.expr", cond.path("left"), univ, idx, false);
+            translateExpr(
+                m, key + "/l", "EnkeleVoorwaarde.expr", cond.path("left"), univ, idx, false, null);
         MpsNode right =
-            translateExpr(m, key + "/r", "Vergelijking.rechts", cond.path("right"), univ, idx, false);
+            translateExpr(
+                m, key + "/r", "Vergelijking.rechts", cond.path("right"), univ, idx, false, null);
         Map<String, String> props = new LinkedHashMap<>();
         if (!"equal".equals(op)) {
           String rawOp = COMPARISON_OPS.get(op);
@@ -775,14 +1393,21 @@ public final class IrToAlefTranslator {
       }
       case "Predicate" -> {
         String kind = cond.path("kind").asText("");
-        String predConcept = "empty".equals(kind) ? "IsLeeg" : "IsGevuld";
         Map<String, String> props = new LinkedHashMap<>();
-        if (cond.path("negated").asBoolean(false)) {
-          props.put("Ontkenbaar.ontkenning", "true");
+        String predConcept;
+        if ("exactDigits".equals(kind)) {
+          predConcept = "IsNumeriekMetLengte";
+          props.put("IsNumeriekMetLengte.lengte", String.valueOf(cond.path("digits").asInt()));
+          props.put("Ontkenbaar.ontkenning", cond.path("negated").asBoolean(false) ? "true" : "false");
+        } else {
+          predConcept = "empty".equals(kind) ? "IsLeeg" : "IsGevuld";
+          if (cond.path("negated").asBoolean(false)) {
+            props.put("Ontkenbaar.ontkenning", "true");
+          }
         }
         MpsNode expr =
             translateExpr(
-                m, key + "/expr", "EnkeleVoorwaarde.expr", cond.path("operand"), univ, idx, false);
+                m, key + "/expr", "EnkeleVoorwaarde.expr", cond.path("operand"), univ, idx, false, null);
         MpsNode pred =
             m.node(key + "/pred", predConcept, "EnkeleVoorwaarde.predicaat", props, null, null, null);
         yield m.node(key, "EnkeleVoorwaarde", role, null, null, null, List.of(expr, pred));
@@ -1331,15 +1956,7 @@ public final class IrToAlefTranslator {
       ModelIndex idx) {
     return switch (cand.valueKind()) {
       case "leeg" -> m.node(key, "Leeg", role);
-      case "number" ->
-          m.node(
-              key,
-              "NumeriekeLiteral",
-              role,
-              Map.of("AbstractNumeriekeLiteral.waarde", cand.raw().replace('.', ',')),
-              null,
-              null,
-              null);
+      case "number" -> buildNumericLiteral(m, key, role, cand.raw(), datatype, idx);
       case "boolean" -> booleanLiteral(m, key, role, Boolean.parseBoolean(cand.raw()));
       case "text" ->
           m.node(key, "TekstLiteral", role, Map.of("TekstLiteral.waarde", cand.raw()), null, null, null);
@@ -1365,16 +1982,21 @@ public final class IrToAlefTranslator {
     String dtNode = datatype.path("node").asText("");
     switch (dtNode) {
       case "Number" -> {
-        Set<String> nums = new LinkedHashSet<>();
+        int maxScale = maxScaleForDatatype(datatype);
+        Map<BigDecimal, String> byNumeric = new LinkedHashMap<>();
         if (exp.has("value") && exp.get("value").has("number")) {
-          nums.add(exp.get("value").get("number").asText());
+          addNumericCandidate(byNumeric, exp.get("value").get("number").asText(), -1, true);
         }
-        collectCaseNumbers(caseJson, nums);
-        nums.addAll(idx.irNumberLiterals);
-        nums.add("0");
-        String sentinel = chooseNumericSentinel(nums);
+        Set<String> rawOthers = new LinkedHashSet<>();
+        collectCaseNumbers(caseJson, rawOthers);
+        rawOthers.addAll(idx.irNumberLiterals);
+        rawOthers.add("0");
+        for (String n : rawOthers) {
+          addNumericCandidate(byNumeric, n, maxScale, false);
+        }
+        String sentinel = chooseNumericSentinel(byNumeric.keySet());
         out.add(new ProbeCandidate("sentinel", "sentinel", "number", sentinel));
-        for (String n : nums) {
+        for (String n : byNumeric.values()) {
           out.add(new ProbeCandidate(numberProbeLabel(n), n, "number", n));
         }
         out.add(new ProbeCandidate("leeg", "leeg", "leeg", ""));
@@ -1409,9 +2031,12 @@ public final class IrToAlefTranslator {
         if (exp.has("value") && exp.get("value").has("date")) {
           dates.add(exp.get("value").get("date").asText());
         }
+        collectCaseDates(caseJson, dates);
         out.add(new ProbeCandidate("sentinel", "sentinel", "date", SENTINEL_DATE));
         for (String d : dates) {
-          out.add(new ProbeCandidate("d" + d.replace("-", ""), d, "date", d));
+          if (!SENTINEL_DATE.equals(d)) {
+            out.add(new ProbeCandidate("d" + d.replace("-", ""), d, "date", d));
+          }
         }
         out.add(new ProbeCandidate("leeg", "leeg", "leeg", ""));
       }
@@ -1425,18 +2050,23 @@ public final class IrToAlefTranslator {
     List<ProbeCandidate> out = new ArrayList<>();
     String dtNode = datatype.path("node").asText("");
     if ("Number".equals(dtNode)) {
-      Set<String> nums = new LinkedHashSet<>();
+      int maxScale = maxScaleForDatatype(datatype);
+      Map<BigDecimal, String> byNumeric = new LinkedHashMap<>();
       for (int i = 0; i < timelineExpected.size(); i++) {
         JsonNode v = timelineExpected.get(i).path("value");
         if (v.has("number")) {
-          nums.add(v.get("number").asText());
+          addNumericCandidate(byNumeric, v.get("number").asText(), -1, true);
         }
       }
-      collectCaseNumbers(caseJson, nums);
-      nums.addAll(idx.irNumberLiterals);
-      String sentinel = chooseNumericSentinel(nums);
+      Set<String> rawOthers = new LinkedHashSet<>();
+      collectCaseNumbers(caseJson, rawOthers);
+      rawOthers.addAll(idx.irNumberLiterals);
+      for (String n : rawOthers) {
+        addNumericCandidate(byNumeric, n, maxScale, false);
+      }
+      String sentinel = chooseNumericSentinel(byNumeric.keySet());
       out.add(new ProbeCandidate("sentinel", "sentinel", "number", sentinel));
-      for (String n : nums) {
+      for (String n : byNumeric.values()) {
         out.add(new ProbeCandidate(numberProbeLabel(n), n, "number", n));
       }
       out.add(new ProbeCandidate("leeg", "leeg", "leeg", ""));
@@ -1451,6 +2081,29 @@ public final class IrToAlefTranslator {
       return out;
     }
     throw new IllegalArgumentException("Unsupported timeline probe datatype: " + dtNode);
+  }
+
+  private static int maxScaleForDatatype(JsonNode dt) {
+    if (dt == null) {
+      return -1;
+    }
+    boolean whole = dt.path("whole").asBoolean(false);
+    int dec = dt.path("decimals").asInt(0);
+    return whole ? 0 : (dec > 0 ? dec : -1);
+  }
+
+  private static void addNumericCandidate(
+      Map<BigDecimal, String> byNumeric, String raw, int maxScale, boolean keepExactSpelling) {
+    BigDecimal bd = new BigDecimal(raw).stripTrailingZeros();
+    if (bd.compareTo(BigDecimal.ZERO) == 0) {
+      bd = BigDecimal.ZERO;
+    }
+    int minimalScale = Math.max(0, bd.scale());
+    if (maxScale >= 0 && minimalScale > maxScale) {
+      return;
+    }
+    String spelling = keepExactSpelling ? raw : bd.toPlainString();
+    byNumeric.putIfAbsent(bd, spelling);
   }
 
   private List<YearMonthDay> sampleTimelineMonths(JsonNode caseJson, JsonNode expectedTimeline) {
@@ -1881,9 +2534,26 @@ public final class IrToAlefTranslator {
     }
   }
 
-  private static String chooseNumericSentinel(Set<String> used) {
+  private static void collectCaseDates(JsonNode node, Set<String> out) {
+    if (node.isObject()) {
+      if (node.has("asOfDate") && node.get("asOfDate").isTextual()) {
+        out.add(node.get("asOfDate").asText());
+      }
+      if (node.has("date") && node.get("date").isTextual()) {
+        out.add(node.get("date").asText());
+      } else {
+        node.elements().forEachRemaining(ch -> collectCaseDates(ch, out));
+      }
+    } else if (node.isArray()) {
+      for (int i = 0; i < node.size(); i++) {
+        collectCaseDates(node.get(i), out);
+      }
+    }
+  }
+
+  private static String chooseNumericSentinel(Set<BigDecimal> used) {
     int cand = Integer.parseInt(SENTINEL_NUMBER);
-    while (used.contains(String.valueOf(cand))) {
+    while (used.contains(BigDecimal.valueOf(cand).stripTrailingZeros())) {
       cand++;
     }
     return String.valueOf(cand);

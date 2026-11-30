@@ -51,8 +51,8 @@ public final class OracleVerifier {
   public static VerificationSummary verify(
       Path probesTsv, Path reportsDir, Path generatedTestsTxt, Path outTsv) throws IOException {
     List<ProbeManifest.Entry> entries = ProbeManifest.read(probesTsv);
-    Map<String, List<ProbeOutcome>> mps = parseJunitReports(reportsDir);
-    Map<String, List<ProbeOutcome>> gen = parseGeneratedTests(generatedTestsTxt);
+    Map<String, List<ProbeOutcome>> mps = indexByIdentifierTokens(parseJunitReports(reportsDir));
+    Map<String, List<ProbeOutcome>> gen = indexByIdentifierTokens(parseGeneratedTests(generatedTestsTxt));
 
     // Group probes by (doc, case, instance, member, month, mode, route)
     record GroupMeta(String expected, Map<String, ProbeOutcome> outcomes, Map<String, String> values) {}
@@ -315,16 +315,28 @@ public final class OracleVerifier {
     return out;
   }
 
-  private static ProbeOutcome findOutcome(
-      Map<String, List<ProbeOutcome>> outcomes, String testName) {
-    Pattern pat = Pattern.compile("(^|[^A-Za-z0-9_])" + Pattern.quote(testName) + "($|[^A-Za-z0-9_])");
-    List<ProbeOutcome> hits = new ArrayList<>();
-    for (Map.Entry<String, List<ProbeOutcome>> e : outcomes.entrySet()) {
-      if (pat.matcher(e.getKey()).find()) {
-        hits.addAll(e.getValue());
+  private static final Pattern IDENT_TOKEN = Pattern.compile("[A-Za-z0-9_]+");
+
+  private static Map<String, List<ProbeOutcome>> indexByIdentifierTokens(
+      Map<String, List<ProbeOutcome>> raw) {
+    Map<String, List<ProbeOutcome>> idx = new LinkedHashMap<>();
+    for (Map.Entry<String, List<ProbeOutcome>> e : raw.entrySet()) {
+      var matcher = IDENT_TOKEN.matcher(e.getKey());
+      var seen = new java.util.LinkedHashSet<String>();
+      while (matcher.find()) {
+        String tok = matcher.group();
+        if (seen.add(tok)) {
+          idx.computeIfAbsent(tok, unused -> new ArrayList<>()).addAll(e.getValue());
+        }
       }
     }
-    if (hits.isEmpty()) {
+    return idx;
+  }
+
+  private static ProbeOutcome findOutcome(
+      Map<String, List<ProbeOutcome>> outcomes, String testName) {
+    List<ProbeOutcome> hits = outcomes.get(testName);
+    if (hits == null || hits.isEmpty()) {
       return new ProbeOutcome("MISSING", "");
     }
     if (hits.size() > 1) {

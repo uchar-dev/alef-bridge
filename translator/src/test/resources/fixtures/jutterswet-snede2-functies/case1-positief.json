@@ -1,0 +1,51 @@
+{
+  "format": "uchar-case-v0",
+  "asOfDate": "2025-07-01",
+  "input": {
+    "instances": [
+      {
+        "label": "P1",
+        "objectType": "Strandpeiling",
+        "attributes": {
+          "opbrengst": {"number": "7"},
+          "kavels": {"number": "2"},
+          "korting": {"number": "3"},
+          "afwijking": {"number": "-15"},
+          "vakoppervlak": {"number": "9"},
+          "strookbreedte": {"number": "10"},
+          "begindatum": {"date": "2024-01-31"},
+          "einddatum": {"date": "2025-04-10"},
+          "code": {"text": "JW1"},
+          "plaats": {"text": "Texel"}
+        },
+        "roles": {},
+        "characteristics": []
+      }
+    ],
+    "parameters": {}
+  },
+  "expected": [
+    {"kind": "attributeValue", "label": "P1", "attribute": "afgerondBeneden", "value": {"number": "3"}},
+    {"kind": "attributeValue", "label": "P1", "attribute": "afgerondBoven", "value": {"number": "4"}},
+    {"kind": "attributeValue", "label": "P1", "attribute": "afgerondRekenkundig", "value": {"number": "4"}},
+    {"kind": "attributeValue", "label": "P1", "attribute": "afgerondNaarNul", "value": {"number": "3"}},
+    {"kind": "attributeValue", "label": "P1", "attribute": "afgerondVanNul", "value": {"number": "4"}},
+    {"kind": "attributeValue", "label": "P1", "attribute": "afgerondFijn", "value": {"number": "3.5"}},
+    {"kind": "attributeValue", "label": "P1", "attribute": "zijde", "value": {"number": "3"}},
+    {"kind": "attributeValue", "label": "P1", "attribute": "absoluteAfwijking", "value": {"number": "15"}},
+    {"kind": "attributeValue", "label": "P1", "attribute": "nettoOpbrengst", "value": {"number": "4"}},
+    {"kind": "attributeValue", "label": "P1", "attribute": "totaleBreedte", "value": {"number": "1010.50"}},
+    {"kind": "attributeValue", "label": "P1", "attribute": "duurJaren", "value": {"number": "1"}},
+    {"kind": "attributeValue", "label": "P1", "attribute": "duurMaanden", "value": {"number": "14"}},
+    {"kind": "attributeValue", "label": "P1", "attribute": "duurWeken", "value": {"number": "62"}},
+    {"kind": "attributeValue", "label": "P1", "attribute": "duurDagen", "value": {"number": "435"}},
+    {"kind": "attributeValue", "label": "P1", "attribute": "absDuurDagen", "value": {"number": "435"}},
+    {"kind": "attributeValue", "label": "P1", "attribute": "paasdatum", "value": {"date": "2024-03-31"}},
+    {"kind": "attributeValue", "label": "P1", "attribute": "volgendeMaand", "value": {"date": "2024-02-29"}},
+    {"kind": "attributeValue", "label": "P1", "attribute": "peilLabel", "value": {"text": "Peiling JW1 - Texel"}},
+    {"kind": "attributeValue", "label": "P1", "attribute": "samengevoegd", "value": {"text": "JW1:Texel"}},
+    {"kind": "attributeValue", "label": "P1", "attribute": "actueelJaar", "value": {"number": "2025"}},
+    {"kind": "attributeValue", "label": "P1", "attribute": "actueleDatum", "value": {"date": "2025-07-01"}},
+    {"kind": "attributeValue", "label": "P1", "attribute": "begrensdeOpbrengst", "value": {"number": "5"}}
+  ]
+}

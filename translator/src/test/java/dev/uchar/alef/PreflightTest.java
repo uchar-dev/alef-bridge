@@ -232,7 +232,7 @@ final class PreflightTest {
     }
     Path goldenRoot = optRoot.get();
 
-    // 1. Supported first-slice goldens must pass --check
+    // 1. Supported first- and second-slice goldens must pass --check
     List<String> supported =
         List.of(
             "anchor/jutterswet-jutheffing",
@@ -243,7 +243,22 @@ final class PreflightTest {
             "jutterswet-keurstaat",
             "jutterswet-borgvlag",
             "jutterswet-loonkopie",
-            "jutterswet-initialisatie-per-dag");
+            "jutterswet-initialisatie-per-dag",
+            "jutterswet-grensbedrag",
+            "jutterswet-kistinhoud",
+            "jutterswet-precisiepoort",
+            "jutterswet-meldloon",
+            "jutterswet-oppervlak",
+            "jutterswet-sleeptarief",
+            "jutterswet-loopgrens",
+            "jutterswet-kinderweging",
+            "jutterswet-paasvondst",
+            "jutterswet-rekenjaar",
+            "context-value-behind-a-failing-condition",
+            "jutterswet-registratienummer",
+            "jutterswet-vervaltermijn",
+            "jutterswet-fout-op-tussenstand",
+            "synth3-barrierebezit");
     for (String rel : supported) {
       Path dir = goldenRoot.resolve(rel);
       JsonNode ir = MAPPER.readTree(dir.resolve("ir.json").toFile());
@@ -254,7 +269,7 @@ final class PreflightTest {
       }
     }
 
-    // 2. Divergence warnings must appear on the three known classes
+    // 2. Divergence warnings must appear on the known classes (slice 1 & slice 2)
     PreflightChecker.Result waarderingRes =
         checker.check(
             MAPPER.readTree(goldenRoot.resolve("anchor/jutterswet-waardering-v0vorm/ir.json").toFile()),
@@ -281,6 +296,25 @@ final class PreflightTest {
     assertTrue(
         initDagRes.warnings().stream().anyMatch(f -> "ALF-DIV-WRITERS-INPUT".equals(f.code())));
 
+    PreflightChecker.Result loopgrensRes =
+        checker.check(
+            MAPPER.readTree(goldenRoot.resolve("jutterswet-loopgrens/ir.json").toFile()),
+            loadDirCases(goldenRoot.resolve("jutterswet-loopgrens")),
+            RouteMode.LAZY);
+    assertTrue(
+        loopgrensRes.warnings().stream()
+            .anyMatch(f -> "ALF-DIV-LET-LEEG-BARRIER".equals(f.code())));
+    assertTrue(
+        loopgrensRes.warnings().stream().anyMatch(f -> "ALF-DIV-CLAMP-EMPTY".equals(f.code())));
+
+    PreflightChecker.Result vervalRes =
+        checker.check(
+            MAPPER.readTree(goldenRoot.resolve("jutterswet-vervaltermijn/ir.json").toFile()),
+            loadDirCases(goldenRoot.resolve("jutterswet-vervaltermijn")),
+            RouteMode.LAZY);
+    assertTrue(
+        vervalRes.warnings().stream().anyMatch(f -> "ALF-DIV-FRAC-DURATION".equals(f.code())));
+
     // 3. Hard-refused goldens across every mandatory category
     record RefusedCase(String rel, String expectedCode) {}
     List<RefusedCase> refused =
@@ -298,7 +332,10 @@ final class PreflightTest {
             new RefusedCase("anchor/jutterswet-vondstdossier", "ALF-EXT-FUNCTIONAL"),
             new RefusedCase("anchor/jutterswet-tariefstelling", "ALF-EXT-FUNCTIONAL"),
             new RefusedCase("anchor/jutterswet-bergingstoezicht", "ALF-SLICE-RULE-KIND"),
-            new RefusedCase("anchor/jutterswet-aanmeldquotum", "ALF-SLICE-EXPR"));
+            new RefusedCase("anchor/jutterswet-aanmeldquotum", "ALF-SLICE-EXPR"),
+            new RefusedCase("anchor/jutterswet-taxatie", "ALF-UNSUP-DIVIDED-BY-ABS"),
+            new RefusedCase("anchor/jutterswet-jutleeftijd", "ALF-UNSUP-DURATION-QUARTER"),
+            new RefusedCase("jutterswet-tekst-van-een-waarde", "ALF-SLICE-EXPR"));
     for (RefusedCase rc : refused) {
       Path dir = goldenRoot.resolve(rc.rel());
       JsonNode ir = MAPPER.readTree(dir.resolve("ir.json").toFile());
@@ -315,5 +352,198 @@ final class PreflightTest {
           res.errors().stream().allMatch(f -> f.jsonPointer() != null && f.jsonPointer().startsWith("/")),
           rc.rel() + " must provide RFC 6901 JSON pointers on every finding");
     }
+  }
+
+  @Test
+  void slice2FixturePassesAndUnsupportedSlice2VariantsAreRefused() throws Exception {
+    // 1. Local Snede 2 fixture passes preflight cleanly
+    Path fixtureDir = Path.of("src/test/resources/fixtures/jutterswet-snede2-functies");
+    JsonNode fixtureIr = MAPPER.readTree(fixtureDir.resolve("ir.json").toFile());
+    List<NamedCase> fixtureCases = loadDirCases(fixtureDir);
+    for (RouteMode mode : RouteMode.values()) {
+      PreflightChecker.Result res = checker.check(fixtureIr, fixtureCases, mode);
+      assertTrue(res.ok(), "jutterswet-snede2-functies (" + mode + ") failed: " + res.errors());
+    }
+
+    // 2. Refused Snede 2 variants: dividedByAbs, quarter duration, EmbeddedExpression.unit,
+    //    non-terminating Omrekenfactor (1/3), compound percentage, shadowed/unused/unbound Let.
+    JsonNode badSlice2 =
+        MAPPER.readTree(
+            """
+            {
+              "format": "uchar-ir-v1",
+              "model": {
+                "objectTypes": [{
+                  "node": "ObjectType",
+                  "name": "Vondst",
+                  "animate": false,
+                  "plural": "Vondsten",
+                  "attributes": [
+                    {"node": "Attribute", "name": "a", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                    {"node": "Attribute", "name": "d1", "datatype": {"node": "Date", "precision": "day"}},
+                    {"node": "Attribute", "name": "d2", "datatype": {"node": "Date", "precision": "day"}},
+                    {"node": "Attribute", "name": "t", "datatype": {"node": "Text"}},
+                    {"node": "Attribute", "name": "pctRate", "datatype": {
+                      "node": "Number", "whole": false, "decimals": 2, "sign": "unspecified",
+                      "unit": [{"node": "Unit", "abbreviation": "%"}, {"node": "Unit", "abbreviation": "jr", "exponent": -1}]
+                    }}
+                  ],
+                  "characteristics": []
+                }],
+                "factTypes": [], "parameters": [], "domains": [],
+                "unitSystems": [{
+                  "node": "UnitSystem",
+                  "name": "Derde",
+                  "units": [
+                    {"node": "Unit", "abbreviation": "u", "system": "Derde", "canonical": "u", "factorToCanonical": {"num": 1, "den": 1}},
+                    {"node": "Unit", "abbreviation": "d", "system": "Derde", "canonical": "u", "factorToCanonical": {"num": 1, "den": 3}},
+                    {"node": "Unit", "abbreviation": "g", "system": "Derde", "canonical": "u", "factorToCanonical": {"num": 7, "den": 3}}
+                  ]
+                }],
+                "dimensions": [], "timelines": [], "dayKinds": []
+              },
+              "rules": {
+                "rules": [
+                  {
+                    "node": "Rule", "name": "divabs",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "a", "subjectType": "Vondst"},
+                      "value": {
+                        "node": "Binary", "op": "dividedByAbs",
+                        "left": {"node": "AttributeReference", "attribute": "a", "subjectType": "Vondst"},
+                        "right": {"node": "Literal", "value": {"number": "2"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                        "type": {"node": "Number", "whole": false, "decimals": 5, "sign": "unspecified"}
+                      },
+                      "initialisation": false
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "kwartaalduur",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "a", "subjectType": "Vondst"},
+                      "value": {
+                        "node": "BuiltinCall", "kind": "duration",
+                        "arguments": [
+                          {"node": "AttributeReference", "attribute": "d1", "subjectType": "Vondst"},
+                          {"node": "AttributeReference", "attribute": "d2", "subjectType": "Vondst"}
+                        ],
+                        "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified", "unit": [{"node": "Unit", "abbreviation": "kw"}]}
+                      },
+                      "initialisation": false
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "tekst met eenheid",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "t", "subjectType": "Vondst"},
+                      "value": {
+                        "node": "TextComposition",
+                        "parts": [
+                          {"node": "EmbeddedExpression", "expr": {"node": "AttributeReference", "attribute": "a", "subjectType": "Vondst"}, "unit": true}
+                        ],
+                        "type": {"node": "Text"}
+                      },
+                      "initialisation": false
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "shadowed let",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "a", "subjectType": "Vondst"},
+                      "value": {
+                        "node": "Let", "binder": "x", "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"},
+                        "value": {"node": "AttributeReference", "attribute": "a", "subjectType": "Vondst"},
+                        "body": {
+                          "node": "Let", "binder": "x", "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"},
+                          "value": {"node": "BinderRef", "name": "x"},
+                          "body": {"node": "BinderRef", "name": "x"}
+                        }
+                      },
+                      "initialisation": false
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "unused let",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "a", "subjectType": "Vondst"},
+                      "value": {
+                        "node": "Let", "binder": "u", "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"},
+                        "value": {"node": "AttributeReference", "attribute": "a", "subjectType": "Vondst"},
+                        "body": {"node": "Literal", "value": {"number": "1"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
+                      },
+                      "initialisation": false
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "unbound binder",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "a", "subjectType": "Vondst"},
+                      "value": {"node": "BinderRef", "name": "onbekend"},
+                      "initialisation": false
+                    }]
+                  }
+                ],
+                "dayKindDefinitions": [], "objectCreations": [], "allocations": [], "consistencies": [], "uniquenesses": [], "factCreations": [], "startPointDeterminations": [], "ruleGroups": []
+              },
+              "diagnostics": []
+            }
+            """);
+
+    PreflightChecker.Result badRes = checker.check(badSlice2, List.of(), RouteMode.LAZY);
+    assertFalse(badRes.ok());
+    assertTrue(
+        badRes.errors().stream()
+            .anyMatch(
+                f ->
+                    "ALF-UNSUP-DIVIDED-BY-ABS".equals(f.code())
+                        && "/rules/rules/0/versions/0/value/op".equals(f.jsonPointer())));
+    assertTrue(
+        badRes.errors().stream()
+            .anyMatch(
+                f ->
+                    "ALF-UNSUP-DURATION-QUARTER".equals(f.code())
+                        && "/rules/rules/1/versions/0/value/type".equals(f.jsonPointer())));
+    assertTrue(
+        badRes.errors().stream()
+            .anyMatch(
+                f ->
+                    "ALF-SLICE-EXPR".equals(f.code())
+                        && "/rules/rules/2/versions/0/value/parts/0/unit".equals(f.jsonPointer())));
+    assertTrue(
+        badRes.errors().stream()
+            .anyMatch(
+                f ->
+                    "ALF-SLICE-UNIT".equals(f.code())
+                        && "/model/unitSystems/0/units/2/factorToCanonical".equals(f.jsonPointer())));
+    assertTrue(
+        badRes.errors().stream()
+            .anyMatch(
+                f ->
+                    "ALF-SLICE-UNIT".equals(f.code())
+                        && "/model/objectTypes/0/attributes/4/datatype/unit/0".equals(f.jsonPointer())));
+    assertTrue(
+        badRes.errors().stream()
+            .anyMatch(
+                f ->
+                    "ALF-EXT-FUNCTIONAL".equals(f.code())
+                        && "/rules/rules/3/versions/0/value/body/binder".equals(f.jsonPointer())));
+    assertTrue(
+        badRes.errors().stream()
+            .anyMatch(
+                f ->
+                    "ALF-EXT-FUNCTIONAL".equals(f.code())
+                        && "/rules/rules/4/versions/0/value/binder".equals(f.jsonPointer())));
+    assertTrue(
+        badRes.errors().stream()
+            .anyMatch(
+                f ->
+                    "ALF-EXT-FUNCTIONAL".equals(f.code())
+                        && "/rules/rules/5/versions/0/value".equals(f.jsonPointer())));
   }
 }

@@ -1,0 +1,849 @@
+doc	case	instance	member	month	mode	route	reading	golden
+jutterswet-grensbedrag	case	J1	ondergrens		lazy	interpreter	10.00	10.00
+jutterswet-grensbedrag	case	J1	ondergrens		lazy	generated	10.00	10.00
+jutterswet-grensbedrag	case	J1	bovengrens		lazy	interpreter	5.00	5.00
+jutterswet-grensbedrag	case	J1	bovengrens		lazy	generated	5.00	5.00
+jutterswet-grensbedrag	case	J1	bandbreedte		lazy	interpreter	10.00	10.00
+jutterswet-grensbedrag	case	J1	bandbreedte		lazy	generated	10.00	10.00
+jutterswet-grensbedrag	case	J2	ondergrens		lazy	interpreter	250.00	250.00
+jutterswet-grensbedrag	case	J2	ondergrens		lazy	generated	250.00	250.00
+jutterswet-grensbedrag	case	J2	bovengrens		lazy	interpreter	100.00	100.00
+jutterswet-grensbedrag	case	J2	bovengrens		lazy	generated	100.00	100.00
+jutterswet-grensbedrag	case	J2	bandbreedte		lazy	interpreter	100.00	100.00
+jutterswet-grensbedrag	case	J2	bandbreedte		lazy	generated	100.00	100.00
+jutterswet-grensbedrag	case	J3	ondergrens		lazy	interpreter	42.00	42.00
+jutterswet-grensbedrag	case	J3	ondergrens		lazy	generated	42.00	42.00
+jutterswet-grensbedrag	case	J3	bovengrens		lazy	interpreter	42.00	42.00
+jutterswet-grensbedrag	case	J3	bovengrens		lazy	generated	42.00	42.00
+jutterswet-grensbedrag	case	J3	bandbreedte		lazy	interpreter	42.00	42.00
+jutterswet-grensbedrag	case	J3	bandbreedte		lazy	generated	42.00	42.00
+jutterswet-grensbedrag	case	J4	ondergrens		lazy	interpreter	leeg	leeg
+jutterswet-grensbedrag	case	J4	ondergrens		lazy	generated	leeg	leeg
+jutterswet-grensbedrag	case	J4	bovengrens		lazy	interpreter	leeg	leeg
+jutterswet-grensbedrag	case	J4	bovengrens		lazy	generated	leeg	leeg
+jutterswet-grensbedrag	case	J4	bandbreedte		lazy	interpreter	leeg	leeg
+jutterswet-grensbedrag	case	J4	bandbreedte		lazy	generated	leeg	leeg
+jutterswet-grensbedrag	case	J1	ondergrens		eager	interpreter	10.00	10.00
+jutterswet-grensbedrag	case	J1	ondergrens		eager	generated	10.00	10.00
+jutterswet-grensbedrag	case	J1	bovengrens		eager	interpreter	5.00	5.00
+jutterswet-grensbedrag	case	J1	bovengrens		eager	generated	5.00	5.00
+jutterswet-grensbedrag	case	J1	bandbreedte		eager	interpreter	10.00	10.00
+jutterswet-grensbedrag	case	J1	bandbreedte		eager	generated	10.00	10.00
+jutterswet-grensbedrag	case	J2	ondergrens		eager	interpreter	250.00	250.00
+jutterswet-grensbedrag	case	J2	ondergrens		eager	generated	250.00	250.00
+jutterswet-grensbedrag	case	J2	bovengrens		eager	interpreter	100.00	100.00
+jutterswet-grensbedrag	case	J2	bovengrens		eager	generated	100.00	100.00
+jutterswet-grensbedrag	case	J2	bandbreedte		eager	interpreter	100.00	100.00
+jutterswet-grensbedrag	case	J2	bandbreedte		eager	generated	100.00	100.00
+jutterswet-grensbedrag	case	J3	ondergrens		eager	interpreter	42.00	42.00
+jutterswet-grensbedrag	case	J3	ondergrens		eager	generated	42.00	42.00
+jutterswet-grensbedrag	case	J3	bovengrens		eager	interpreter	42.00	42.00
+jutterswet-grensbedrag	case	J3	bovengrens		eager	generated	42.00	42.00
+jutterswet-grensbedrag	case	J3	bandbreedte		eager	interpreter	42.00	42.00
+jutterswet-grensbedrag	case	J3	bandbreedte		eager	generated	42.00	42.00
+jutterswet-grensbedrag	case	J4	ondergrens		eager	interpreter	leeg	leeg
+jutterswet-grensbedrag	case	J4	ondergrens		eager	generated	leeg	leeg
+jutterswet-grensbedrag	case	J4	bovengrens		eager	interpreter	leeg	leeg
+jutterswet-grensbedrag	case	J4	bovengrens		eager	generated	leeg	leeg
+jutterswet-grensbedrag	case	J4	bandbreedte		eager	interpreter	leeg	leeg
+jutterswet-grensbedrag	case	J4	bandbreedte		eager	generated	leeg	leeg
+jutterswet-kistinhoud	case1-afronding	K1	zijvlakte		lazy	interpreter	1.56	1.56
+jutterswet-kistinhoud	case1-afronding	K1	zijvlakte		lazy	generated	1.56	1.56
+jutterswet-kistinhoud	case1-afronding	K1	inhoud		lazy	interpreter	1.95	1.95
+jutterswet-kistinhoud	case1-afronding	K1	inhoud		lazy	generated	1.95	1.95
+jutterswet-kistinhoud	case1-afronding	K2	zijvlakte		lazy	interpreter	6.25	6.25
+jutterswet-kistinhoud	case1-afronding	K2	zijvlakte		lazy	generated	6.25	6.25
+jutterswet-kistinhoud	case1-afronding	K2	inhoud		lazy	interpreter	15.62	15.62
+jutterswet-kistinhoud	case1-afronding	K2	inhoud		lazy	generated	15.62	15.62
+jutterswet-kistinhoud	case2-rand	K3	zijvlakte		lazy	interpreter	0.00	0.00
+jutterswet-kistinhoud	case2-rand	K3	zijvlakte		lazy	generated	0.00	0.00
+jutterswet-kistinhoud	case2-rand	K3	inhoud		lazy	interpreter	0.00	0.00
+jutterswet-kistinhoud	case2-rand	K3	inhoud		lazy	generated	0.00	0.00
+jutterswet-kistinhoud	case2-rand	K4	zijvlakte		lazy	interpreter	leeg	leeg
+jutterswet-kistinhoud	case2-rand	K4	zijvlakte		lazy	generated	leeg	leeg
+jutterswet-kistinhoud	case2-rand	K4	inhoud		lazy	interpreter	leeg	leeg
+jutterswet-kistinhoud	case2-rand	K4	inhoud		lazy	generated	leeg	leeg
+jutterswet-kistinhoud	case1-afronding	K1	zijvlakte		eager	interpreter	1.56	1.56
+jutterswet-kistinhoud	case1-afronding	K1	zijvlakte		eager	generated	1.56	1.56
+jutterswet-kistinhoud	case1-afronding	K1	inhoud		eager	interpreter	1.95	1.95
+jutterswet-kistinhoud	case1-afronding	K1	inhoud		eager	generated	1.95	1.95
+jutterswet-kistinhoud	case1-afronding	K2	zijvlakte		eager	interpreter	6.25	6.25
+jutterswet-kistinhoud	case1-afronding	K2	zijvlakte		eager	generated	6.25	6.25
+jutterswet-kistinhoud	case1-afronding	K2	inhoud		eager	interpreter	15.62	15.62
+jutterswet-kistinhoud	case1-afronding	K2	inhoud		eager	generated	15.62	15.62
+jutterswet-kistinhoud	case2-rand	K3	zijvlakte		eager	interpreter	0.00	0.00
+jutterswet-kistinhoud	case2-rand	K3	zijvlakte		eager	generated	0.00	0.00
+jutterswet-kistinhoud	case2-rand	K3	inhoud		eager	interpreter	0.00	0.00
+jutterswet-kistinhoud	case2-rand	K3	inhoud		eager	generated	0.00	0.00
+jutterswet-kistinhoud	case2-rand	K4	zijvlakte		eager	interpreter	leeg	leeg
+jutterswet-kistinhoud	case2-rand	K4	zijvlakte		eager	generated	leeg	leeg
+jutterswet-kistinhoud	case2-rand	K4	inhoud		eager	interpreter	leeg	leeg
+jutterswet-kistinhoud	case2-rand	K4	inhoud		eager	generated	leeg	leeg
+jutterswet-precisiepoort	case1-de-gate-laat-door	V1	ruwe aandeel		lazy	interpreter	25	25
+jutterswet-precisiepoort	case1-de-gate-laat-door	V1	ruwe aandeel		lazy	generated	25	25
+jutterswet-precisiepoort	case1-de-gate-laat-door	V1	aandeel		lazy	interpreter	25	25
+jutterswet-precisiepoort	case1-de-gate-laat-door	V1	aandeel		lazy	generated	25	25
+jutterswet-precisiepoort	case1-de-gate-laat-door	V1	derde deel		lazy	interpreter	33.33	33.33
+jutterswet-precisiepoort	case1-de-gate-laat-door	V1	derde deel		lazy	generated	33.33	33.33
+jutterswet-precisiepoort	case1-de-gate-laat-door	V1	kwart		lazy	interpreter	25.00	25.00
+jutterswet-precisiepoort	case1-de-gate-laat-door	V1	kwart		lazy	generated	25.00	25.00
+jutterswet-precisiepoort	case1-de-gate-laat-door	V1	heffing		lazy	interpreter	1.26	1.26
+jutterswet-precisiepoort	case1-de-gate-laat-door	V1	heffing		lazy	generated	1.26	1.26
+jutterswet-precisiepoort	case1-de-gate-laat-door	V1	taxatiewaarde		lazy	interpreter	1010	1010
+jutterswet-precisiepoort	case1-de-gate-laat-door	V1	taxatiewaarde		lazy	generated	1010	1010
+jutterswet-precisiepoort	case2-afronding	V2	ruwe aandeel		lazy	interpreter	14	14
+jutterswet-precisiepoort	case2-afronding	V2	ruwe aandeel		lazy	generated	14	14
+jutterswet-precisiepoort	case2-afronding	V2	aandeel		lazy	interpreter	14	14
+jutterswet-precisiepoort	case2-afronding	V2	aandeel		lazy	generated	14	14
+jutterswet-precisiepoort	case2-afronding	V2	derde deel		lazy	interpreter	23.33	23.33
+jutterswet-precisiepoort	case2-afronding	V2	derde deel		lazy	generated	23.33	23.33
+jutterswet-precisiepoort	case2-afronding	V2	kwart		lazy	interpreter	17.50	17.50
+jutterswet-precisiepoort	case2-afronding	V2	kwart		lazy	generated	17.50	17.50
+jutterswet-precisiepoort	case2-afronding	V2	heffing		lazy	interpreter	12.49	12.49
+jutterswet-precisiepoort	case2-afronding	V2	heffing		lazy	generated	12.49	12.49
+jutterswet-precisiepoort	case2-afronding	V2	taxatiewaarde		lazy	interpreter	9999	9999
+jutterswet-precisiepoort	case2-afronding	V2	taxatiewaarde		lazy	generated	9999	9999
+jutterswet-precisiepoort	case1-de-gate-laat-door	V1	ruwe aandeel		eager	interpreter	25	25
+jutterswet-precisiepoort	case1-de-gate-laat-door	V1	ruwe aandeel		eager	generated	25	25
+jutterswet-precisiepoort	case1-de-gate-laat-door	V1	aandeel		eager	interpreter	25	25
+jutterswet-precisiepoort	case1-de-gate-laat-door	V1	aandeel		eager	generated	25	25
+jutterswet-precisiepoort	case1-de-gate-laat-door	V1	derde deel		eager	interpreter	33.33	33.33
+jutterswet-precisiepoort	case1-de-gate-laat-door	V1	derde deel		eager	generated	33.33	33.33
+jutterswet-precisiepoort	case1-de-gate-laat-door	V1	kwart		eager	interpreter	25.00	25.00
+jutterswet-precisiepoort	case1-de-gate-laat-door	V1	kwart		eager	generated	25.00	25.00
+jutterswet-precisiepoort	case1-de-gate-laat-door	V1	heffing		eager	interpreter	1.26	1.26
+jutterswet-precisiepoort	case1-de-gate-laat-door	V1	heffing		eager	generated	1.26	1.26
+jutterswet-precisiepoort	case1-de-gate-laat-door	V1	taxatiewaarde		eager	interpreter	1010	1010
+jutterswet-precisiepoort	case1-de-gate-laat-door	V1	taxatiewaarde		eager	generated	1010	1010
+jutterswet-precisiepoort	case2-afronding	V2	ruwe aandeel		eager	interpreter	14	14
+jutterswet-precisiepoort	case2-afronding	V2	ruwe aandeel		eager	generated	14	14
+jutterswet-precisiepoort	case2-afronding	V2	aandeel		eager	interpreter	14	14
+jutterswet-precisiepoort	case2-afronding	V2	aandeel		eager	generated	14	14
+jutterswet-precisiepoort	case2-afronding	V2	derde deel		eager	interpreter	23.33	23.33
+jutterswet-precisiepoort	case2-afronding	V2	derde deel		eager	generated	23.33	23.33
+jutterswet-precisiepoort	case2-afronding	V2	kwart		eager	interpreter	17.50	17.50
+jutterswet-precisiepoort	case2-afronding	V2	kwart		eager	generated	17.50	17.50
+jutterswet-precisiepoort	case2-afronding	V2	heffing		eager	interpreter	12.49	12.49
+jutterswet-precisiepoort	case2-afronding	V2	heffing		eager	generated	12.49	12.49
+jutterswet-precisiepoort	case2-afronding	V2	taxatiewaarde		eager	interpreter	9999	9999
+jutterswet-precisiepoort	case2-afronding	V2	taxatiewaarde		eager	generated	9999	9999
+jutterswet-meldloon	case1	V1	meldloon		lazy	interpreter	105	105
+jutterswet-meldloon	case1	V1	meldloon		lazy	generated	105	105
+jutterswet-meldloon	case1	V1	nettoloon		lazy	interpreter	92.50	92.50
+jutterswet-meldloon	case1	V1	nettoloon		lazy	generated	92.50	92.50
+jutterswet-meldloon	case2	V1	meldloon		lazy	interpreter	25	25
+jutterswet-meldloon	case2	V1	meldloon		lazy	generated	25	25
+jutterswet-meldloon	case2	V1	nettoloon		lazy	interpreter	12.50	12.50
+jutterswet-meldloon	case2	V1	nettoloon		lazy	generated	12.50	12.50
+jutterswet-meldloon	case1	V1	meldloon		eager	interpreter	105	105
+jutterswet-meldloon	case1	V1	meldloon		eager	generated	105	105
+jutterswet-meldloon	case1	V1	nettoloon		eager	interpreter	92.50	92.50
+jutterswet-meldloon	case1	V1	nettoloon		eager	generated	92.50	92.50
+jutterswet-meldloon	case2	V1	meldloon		eager	interpreter	25	25
+jutterswet-meldloon	case2	V1	meldloon		eager	generated	25	25
+jutterswet-meldloon	case2	V1	nettoloon		eager	interpreter	12.50	12.50
+jutterswet-meldloon	case2	V1	nettoloon		eager	generated	12.50	12.50
+jutterswet-oppervlak	case1-ruim-strandvak	S	oppervlakte		lazy	interpreter	160	160
+jutterswet-oppervlak	case1-ruim-strandvak	S	oppervlakte		lazy	generated	160	160
+jutterswet-oppervlak	case1-ruim-strandvak	S	teruggerekende breedte		lazy	interpreter	8	8
+jutterswet-oppervlak	case1-ruim-strandvak	S	teruggerekende breedte		lazy	generated	8	8
+jutterswet-oppervlak	case1-ruim-strandvak	S	ruim		lazy	interpreter	true	true
+jutterswet-oppervlak	case1-ruim-strandvak	S	ruim		lazy	generated	true	true
+jutterswet-oppervlak	case2-krap-strandvak	S	oppervlakte		lazy	interpreter	30	30
+jutterswet-oppervlak	case2-krap-strandvak	S	oppervlakte		lazy	generated	30	30
+jutterswet-oppervlak	case2-krap-strandvak	S	teruggerekende breedte		lazy	interpreter	6	6
+jutterswet-oppervlak	case2-krap-strandvak	S	teruggerekende breedte		lazy	generated	6	6
+jutterswet-oppervlak	case2-krap-strandvak	S	ruim		lazy	interpreter	false	false
+jutterswet-oppervlak	case2-krap-strandvak	S	ruim		lazy	generated	false	false
+jutterswet-oppervlak	case3-op-de-drempel	S	oppervlakte		lazy	interpreter	100	100
+jutterswet-oppervlak	case3-op-de-drempel	S	oppervlakte		lazy	generated	100	100
+jutterswet-oppervlak	case3-op-de-drempel	S	teruggerekende breedte		lazy	interpreter	4	4
+jutterswet-oppervlak	case3-op-de-drempel	S	teruggerekende breedte		lazy	generated	4	4
+jutterswet-oppervlak	case3-op-de-drempel	S	ruim		lazy	interpreter	false	false
+jutterswet-oppervlak	case3-op-de-drempel	S	ruim		lazy	generated	false	false
+jutterswet-oppervlak	case1-ruim-strandvak	S	oppervlakte		eager	interpreter	160	160
+jutterswet-oppervlak	case1-ruim-strandvak	S	oppervlakte		eager	generated	160	160
+jutterswet-oppervlak	case1-ruim-strandvak	S	teruggerekende breedte		eager	interpreter	8	8
+jutterswet-oppervlak	case1-ruim-strandvak	S	teruggerekende breedte		eager	generated	8	8
+jutterswet-oppervlak	case1-ruim-strandvak	S	ruim		eager	interpreter	true	true
+jutterswet-oppervlak	case1-ruim-strandvak	S	ruim		eager	generated	true	true
+jutterswet-oppervlak	case2-krap-strandvak	S	oppervlakte		eager	interpreter	30	30
+jutterswet-oppervlak	case2-krap-strandvak	S	oppervlakte		eager	generated	30	30
+jutterswet-oppervlak	case2-krap-strandvak	S	teruggerekende breedte		eager	interpreter	6	6
+jutterswet-oppervlak	case2-krap-strandvak	S	teruggerekende breedte		eager	generated	6	6
+jutterswet-oppervlak	case2-krap-strandvak	S	ruim		eager	interpreter	false	false
+jutterswet-oppervlak	case2-krap-strandvak	S	ruim		eager	generated	false	false
+jutterswet-oppervlak	case3-op-de-drempel	S	oppervlakte		eager	interpreter	100	100
+jutterswet-oppervlak	case3-op-de-drempel	S	oppervlakte		eager	generated	100	100
+jutterswet-oppervlak	case3-op-de-drempel	S	teruggerekende breedte		eager	interpreter	4	4
+jutterswet-oppervlak	case3-op-de-drempel	S	teruggerekende breedte		eager	generated	4	4
+jutterswet-oppervlak	case3-op-de-drempel	S	ruim		eager	interpreter	false	false
+jutterswet-oppervlak	case3-op-de-drempel	S	ruim		eager	generated	false	false
+jutterswet-sleeptarief	case1-lange-sleep	S	sleepkosten		lazy	interpreter	30	30
+jutterswet-sleeptarief	case1-lange-sleep	S	sleepkosten		lazy	generated	30	30
+jutterswet-sleeptarief	case1-lange-sleep	S	daggeld		lazy	interpreter	15	15
+jutterswet-sleeptarief	case1-lange-sleep	S	daggeld		lazy	generated	15	15
+jutterswet-sleeptarief	case1-lange-sleep	S	daggeldstijging		lazy	interpreter	7	7
+jutterswet-sleeptarief	case1-lange-sleep	S	daggeldstijging		lazy	generated	7	7
+jutterswet-sleeptarief	case1-lange-sleep	S	normtempo		lazy	interpreter	2	2
+jutterswet-sleeptarief	case1-lange-sleep	S	normtempo		lazy	generated	2	2
+jutterswet-sleeptarief	case1-lange-sleep	S	vlot		lazy	interpreter	true	true
+jutterswet-sleeptarief	case1-lange-sleep	S	vlot		lazy	generated	true	true
+jutterswet-sleeptarief	case1-lange-sleep	S	lengtegeld		lazy	interpreter	90	90
+jutterswet-sleeptarief	case1-lange-sleep	S	lengtegeld		lazy	generated	90	90
+jutterswet-sleeptarief	case1-lange-sleep	S	zwaar		lazy	interpreter	false	false
+jutterswet-sleeptarief	case1-lange-sleep	S	zwaar		lazy	generated	false	false
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	sleepkosten		lazy	interpreter	100	100
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	sleepkosten		lazy	generated	100	100
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	daggeld		lazy	interpreter	20	20
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	daggeld		lazy	generated	20	20
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	daggeldstijging		lazy	interpreter	4	4
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	daggeldstijging		lazy	generated	4	4
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	normtempo		lazy	interpreter	2	2
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	normtempo		lazy	generated	2	2
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	vlot		lazy	interpreter	false	false
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	vlot		lazy	generated	false	false
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	lengtegeld		lazy	interpreter	500	500
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	lengtegeld		lazy	generated	500	500
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	zwaar		lazy	interpreter	true	true
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	zwaar		lazy	generated	true	true
+jutterswet-sleeptarief	case1-lange-sleep	S	sleepkosten		eager	interpreter	30	30
+jutterswet-sleeptarief	case1-lange-sleep	S	sleepkosten		eager	generated	30	30
+jutterswet-sleeptarief	case1-lange-sleep	S	daggeld		eager	interpreter	15	15
+jutterswet-sleeptarief	case1-lange-sleep	S	daggeld		eager	generated	15	15
+jutterswet-sleeptarief	case1-lange-sleep	S	daggeldstijging		eager	interpreter	7	7
+jutterswet-sleeptarief	case1-lange-sleep	S	daggeldstijging		eager	generated	7	7
+jutterswet-sleeptarief	case1-lange-sleep	S	normtempo		eager	interpreter	2	2
+jutterswet-sleeptarief	case1-lange-sleep	S	normtempo		eager	generated	2	2
+jutterswet-sleeptarief	case1-lange-sleep	S	vlot		eager	interpreter	true	true
+jutterswet-sleeptarief	case1-lange-sleep	S	vlot		eager	generated	true	true
+jutterswet-sleeptarief	case1-lange-sleep	S	lengtegeld		eager	interpreter	90	90
+jutterswet-sleeptarief	case1-lange-sleep	S	lengtegeld		eager	generated	90	90
+jutterswet-sleeptarief	case1-lange-sleep	S	zwaar		eager	interpreter	false	false
+jutterswet-sleeptarief	case1-lange-sleep	S	zwaar		eager	generated	false	false
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	sleepkosten		eager	interpreter	100	100
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	sleepkosten		eager	generated	100	100
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	daggeld		eager	interpreter	20	20
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	daggeld		eager	generated	20	20
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	daggeldstijging		eager	interpreter	4	4
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	daggeldstijging		eager	generated	4	4
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	normtempo		eager	interpreter	2	2
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	normtempo		eager	generated	2	2
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	vlot		eager	interpreter	false	false
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	vlot		eager	generated	false	false
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	lengtegeld		eager	interpreter	500	500
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	lengtegeld		eager	generated	500	500
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	zwaar		eager	interpreter	true	true
+jutterswet-sleeptarief	case2-sleep-op-de-norm	S	zwaar		eager	generated	true	true
+jutterswet-loopgrens	case1-korte-aanloop	S1	schouwlengte		lazy	interpreter	1000	1000
+jutterswet-loopgrens	case1-korte-aanloop	S1	schouwlengte		lazy	generated	1000	1000
+jutterswet-loopgrens	case1-korte-aanloop	S1	looplengte		lazy	interpreter	1500	1500
+jutterswet-loopgrens	case1-korte-aanloop	S1	looplengte		lazy	generated	1500	1500
+jutterswet-loopgrens	case2-lange-aanloop	S1	schouwlengte		lazy	interpreter	1500	1500
+jutterswet-loopgrens	case2-lange-aanloop	S1	schouwlengte		lazy	generated	1500	1500
+jutterswet-loopgrens	case2-lange-aanloop	S1	looplengte		lazy	interpreter	2500	2500
+jutterswet-loopgrens	case2-lange-aanloop	S1	looplengte		lazy	generated	2500	2500
+jutterswet-loopgrens	case1-korte-aanloop	S1	schouwlengte		eager	interpreter	1000	1000
+jutterswet-loopgrens	case1-korte-aanloop	S1	schouwlengte		eager	generated	1000	1000
+jutterswet-loopgrens	case1-korte-aanloop	S1	looplengte		eager	interpreter	1500	1500
+jutterswet-loopgrens	case1-korte-aanloop	S1	looplengte		eager	generated	1500	1500
+jutterswet-loopgrens	case2-lange-aanloop	S1	schouwlengte		eager	interpreter	1500	1500
+jutterswet-loopgrens	case2-lange-aanloop	S1	schouwlengte		eager	generated	1500	1500
+jutterswet-loopgrens	case2-lange-aanloop	S1	looplengte		eager	interpreter	2500	2500
+jutterswet-loopgrens	case2-lange-aanloop	S1	looplengte		eager	generated	2500	2500
+jutterswet-kinderweging	case1-twintig-kinderen	J1	factor		lazy	interpreter	11.0000	11.0000
+jutterswet-kinderweging	case1-twintig-kinderen	J1	factor		lazy	generated	11.0000	11.0000
+jutterswet-kinderweging	case1-twintig-kinderen	J1	gewogen		lazy	interpreter	11000.00	11000.00
+jutterswet-kinderweging	case1-twintig-kinderen	J1	gewogen		lazy	generated	11000.00	11000.00
+jutterswet-kinderweging	case2-zes-kinderen	J1	factor		lazy	interpreter	4.0000	4.0000
+jutterswet-kinderweging	case2-zes-kinderen	J1	factor		lazy	generated	4.0000	4.0000
+jutterswet-kinderweging	case2-zes-kinderen	J1	gewogen		lazy	interpreter	4000.00	4000.00
+jutterswet-kinderweging	case2-zes-kinderen	J1	gewogen		lazy	generated	4000.00	4000.00
+jutterswet-kinderweging	case1-twintig-kinderen	J1	factor		eager	interpreter	11.0000	11.0000
+jutterswet-kinderweging	case1-twintig-kinderen	J1	factor		eager	generated	11.0000	11.0000
+jutterswet-kinderweging	case1-twintig-kinderen	J1	gewogen		eager	interpreter	11000.00	11000.00
+jutterswet-kinderweging	case1-twintig-kinderen	J1	gewogen		eager	generated	11000.00	11000.00
+jutterswet-kinderweging	case2-zes-kinderen	J1	factor		eager	interpreter	4.0000	4.0000
+jutterswet-kinderweging	case2-zes-kinderen	J1	factor		eager	generated	4.0000	4.0000
+jutterswet-kinderweging	case2-zes-kinderen	J1	gewogen		eager	interpreter	4000.00	4000.00
+jutterswet-kinderweging	case2-zes-kinderen	J1	gewogen		eager	generated	4000.00	4000.00
+jutterswet-paasvondst	case1-paaszondag	V1	vondstjaar		lazy	interpreter	2026	2026
+jutterswet-paasvondst	case1-paaszondag	V1	vondstjaar		lazy	generated	2026	2026
+jutterswet-paasvondst	case1-paaszondag	V1	vondstdag		lazy	interpreter	5	5
+jutterswet-paasvondst	case1-paaszondag	V1	vondstdag		lazy	generated	5	5
+jutterswet-paasvondst	case1-paaszondag	V1	paasvondst		lazy	interpreter	true	true
+jutterswet-paasvondst	case1-paaszondag	V1	paasvondst		lazy	generated	true	true
+jutterswet-paasvondst	case1-paaszondag	V1	zomervondst		lazy	interpreter	false	false
+jutterswet-paasvondst	case1-paaszondag	V1	zomervondst		lazy	generated	false	false
+jutterswet-paasvondst	case2-paasgrens	V1	vondstjaar		lazy	interpreter	2026	2026
+jutterswet-paasvondst	case2-paasgrens	V1	vondstjaar		lazy	generated	2026	2026
+jutterswet-paasvondst	case2-paasgrens	V1	vondstdag		lazy	interpreter	4	4
+jutterswet-paasvondst	case2-paasgrens	V1	vondstdag		lazy	generated	4	4
+jutterswet-paasvondst	case2-paasgrens	V1	paasvondst		lazy	interpreter	false	false
+jutterswet-paasvondst	case2-paasgrens	V1	paasvondst		lazy	generated	false	false
+jutterswet-paasvondst	case2-paasgrens	V2	vondstjaar		lazy	interpreter	2026	2026
+jutterswet-paasvondst	case2-paasgrens	V2	vondstjaar		lazy	generated	2026	2026
+jutterswet-paasvondst	case2-paasgrens	V2	vondstdag		lazy	interpreter	6	6
+jutterswet-paasvondst	case2-paasgrens	V2	vondstdag		lazy	generated	6	6
+jutterswet-paasvondst	case2-paasgrens	V2	paasvondst		lazy	interpreter	false	false
+jutterswet-paasvondst	case2-paasgrens	V2	paasvondst		lazy	generated	false	false
+jutterswet-paasvondst	case3-paasjaren	V1	vondstjaar		lazy	interpreter	2027	2027
+jutterswet-paasvondst	case3-paasjaren	V1	vondstjaar		lazy	generated	2027	2027
+jutterswet-paasvondst	case3-paasjaren	V1	vondstdag		lazy	interpreter	28	28
+jutterswet-paasvondst	case3-paasjaren	V1	vondstdag		lazy	generated	28	28
+jutterswet-paasvondst	case3-paasjaren	V1	paasvondst		lazy	interpreter	true	true
+jutterswet-paasvondst	case3-paasjaren	V1	paasvondst		lazy	generated	true	true
+jutterswet-paasvondst	case3-paasjaren	V1	zomervondst		lazy	interpreter	false	false
+jutterswet-paasvondst	case3-paasjaren	V1	zomervondst		lazy	generated	false	false
+jutterswet-paasvondst	case3-paasjaren	V2	vondstjaar		lazy	interpreter	2038	2038
+jutterswet-paasvondst	case3-paasjaren	V2	vondstjaar		lazy	generated	2038	2038
+jutterswet-paasvondst	case3-paasjaren	V2	vondstdag		lazy	interpreter	25	25
+jutterswet-paasvondst	case3-paasjaren	V2	vondstdag		lazy	generated	25	25
+jutterswet-paasvondst	case3-paasjaren	V2	paasvondst		lazy	interpreter	true	true
+jutterswet-paasvondst	case3-paasjaren	V2	paasvondst		lazy	generated	true	true
+jutterswet-paasvondst	case3-paasjaren	V3	vondstjaar		lazy	interpreter	2024	2024
+jutterswet-paasvondst	case3-paasjaren	V3	vondstjaar		lazy	generated	2024	2024
+jutterswet-paasvondst	case3-paasjaren	V3	vondstdag		lazy	interpreter	31	31
+jutterswet-paasvondst	case3-paasjaren	V3	vondstdag		lazy	generated	31	31
+jutterswet-paasvondst	case3-paasjaren	V3	paasvondst		lazy	interpreter	true	true
+jutterswet-paasvondst	case3-paasjaren	V3	paasvondst		lazy	generated	true	true
+jutterswet-paasvondst	case4-zomergrens	V1	zomervondst		lazy	interpreter	false	false
+jutterswet-paasvondst	case4-zomergrens	V1	zomervondst		lazy	generated	false	false
+jutterswet-paasvondst	case4-zomergrens	V1	vondstdag		lazy	interpreter	30	30
+jutterswet-paasvondst	case4-zomergrens	V1	vondstdag		lazy	generated	30	30
+jutterswet-paasvondst	case4-zomergrens	V2	zomervondst		lazy	interpreter	true	true
+jutterswet-paasvondst	case4-zomergrens	V2	zomervondst		lazy	generated	true	true
+jutterswet-paasvondst	case4-zomergrens	V2	vondstdag		lazy	interpreter	1	1
+jutterswet-paasvondst	case4-zomergrens	V2	vondstdag		lazy	generated	1	1
+jutterswet-paasvondst	case4-zomergrens	V3	zomervondst		lazy	interpreter	true	true
+jutterswet-paasvondst	case4-zomergrens	V3	zomervondst		lazy	generated	true	true
+jutterswet-paasvondst	case4-zomergrens	V3	vondstdag		lazy	interpreter	31	31
+jutterswet-paasvondst	case4-zomergrens	V3	vondstdag		lazy	generated	31	31
+jutterswet-paasvondst	case4-zomergrens	V4	zomervondst		lazy	interpreter	false	false
+jutterswet-paasvondst	case4-zomergrens	V4	zomervondst		lazy	generated	false	false
+jutterswet-paasvondst	case4-zomergrens	V4	vondstdag		lazy	interpreter	1	1
+jutterswet-paasvondst	case4-zomergrens	V4	vondstdag		lazy	generated	1	1
+jutterswet-paasvondst	case4-zomergrens	V1	vondstjaar		lazy	interpreter	2026	2026
+jutterswet-paasvondst	case4-zomergrens	V1	vondstjaar		lazy	generated	2026	2026
+jutterswet-paasvondst	case4-zomergrens	V1	paasvondst		lazy	interpreter	false	false
+jutterswet-paasvondst	case4-zomergrens	V1	paasvondst		lazy	generated	false	false
+jutterswet-paasvondst	case5-leeg	V1	vondstjaar		lazy	interpreter	leeg	leeg
+jutterswet-paasvondst	case5-leeg	V1	vondstjaar		lazy	generated	leeg	leeg
+jutterswet-paasvondst	case5-leeg	V1	vondstdag		lazy	interpreter	leeg	leeg
+jutterswet-paasvondst	case5-leeg	V1	vondstdag		lazy	generated	leeg	leeg
+jutterswet-paasvondst	case5-leeg	V1	zomervondst		lazy	interpreter	false	false
+jutterswet-paasvondst	case5-leeg	V1	zomervondst		lazy	generated	false	false
+jutterswet-paasvondst	case5-leeg	V1	paasvondst		lazy	interpreter	fout	false
+jutterswet-paasvondst	case5-leeg	V1	paasvondst		lazy	generated	true	false
+jutterswet-paasvondst	case1-paaszondag	V1	vondstjaar		eager	interpreter	2026	2026
+jutterswet-paasvondst	case1-paaszondag	V1	vondstjaar		eager	generated	2026	2026
+jutterswet-paasvondst	case1-paaszondag	V1	vondstdag		eager	interpreter	5	5
+jutterswet-paasvondst	case1-paaszondag	V1	vondstdag		eager	generated	5	5
+jutterswet-paasvondst	case1-paaszondag	V1	paasvondst		eager	interpreter	true	true
+jutterswet-paasvondst	case1-paaszondag	V1	paasvondst		eager	generated	true	true
+jutterswet-paasvondst	case1-paaszondag	V1	zomervondst		eager	interpreter	false	false
+jutterswet-paasvondst	case1-paaszondag	V1	zomervondst		eager	generated	false	false
+jutterswet-paasvondst	case2-paasgrens	V1	vondstjaar		eager	interpreter	2026	2026
+jutterswet-paasvondst	case2-paasgrens	V1	vondstjaar		eager	generated	2026	2026
+jutterswet-paasvondst	case2-paasgrens	V1	vondstdag		eager	interpreter	4	4
+jutterswet-paasvondst	case2-paasgrens	V1	vondstdag		eager	generated	4	4
+jutterswet-paasvondst	case2-paasgrens	V1	paasvondst		eager	interpreter	false	false
+jutterswet-paasvondst	case2-paasgrens	V1	paasvondst		eager	generated	false	false
+jutterswet-paasvondst	case2-paasgrens	V2	vondstjaar		eager	interpreter	2026	2026
+jutterswet-paasvondst	case2-paasgrens	V2	vondstjaar		eager	generated	2026	2026
+jutterswet-paasvondst	case2-paasgrens	V2	vondstdag		eager	interpreter	6	6
+jutterswet-paasvondst	case2-paasgrens	V2	vondstdag		eager	generated	6	6
+jutterswet-paasvondst	case2-paasgrens	V2	paasvondst		eager	interpreter	false	false
+jutterswet-paasvondst	case2-paasgrens	V2	paasvondst		eager	generated	false	false
+jutterswet-paasvondst	case3-paasjaren	V1	vondstjaar		eager	interpreter	2027	2027
+jutterswet-paasvondst	case3-paasjaren	V1	vondstjaar		eager	generated	2027	2027
+jutterswet-paasvondst	case3-paasjaren	V1	vondstdag		eager	interpreter	28	28
+jutterswet-paasvondst	case3-paasjaren	V1	vondstdag		eager	generated	28	28
+jutterswet-paasvondst	case3-paasjaren	V1	paasvondst		eager	interpreter	true	true
+jutterswet-paasvondst	case3-paasjaren	V1	paasvondst		eager	generated	true	true
+jutterswet-paasvondst	case3-paasjaren	V1	zomervondst		eager	interpreter	false	false
+jutterswet-paasvondst	case3-paasjaren	V1	zomervondst		eager	generated	false	false
+jutterswet-paasvondst	case3-paasjaren	V2	vondstjaar		eager	interpreter	2038	2038
+jutterswet-paasvondst	case3-paasjaren	V2	vondstjaar		eager	generated	2038	2038
+jutterswet-paasvondst	case3-paasjaren	V2	vondstdag		eager	interpreter	25	25
+jutterswet-paasvondst	case3-paasjaren	V2	vondstdag		eager	generated	25	25
+jutterswet-paasvondst	case3-paasjaren	V2	paasvondst		eager	interpreter	true	true
+jutterswet-paasvondst	case3-paasjaren	V2	paasvondst		eager	generated	true	true
+jutterswet-paasvondst	case3-paasjaren	V3	vondstjaar		eager	interpreter	2024	2024
+jutterswet-paasvondst	case3-paasjaren	V3	vondstjaar		eager	generated	2024	2024
+jutterswet-paasvondst	case3-paasjaren	V3	vondstdag		eager	interpreter	31	31
+jutterswet-paasvondst	case3-paasjaren	V3	vondstdag		eager	generated	31	31
+jutterswet-paasvondst	case3-paasjaren	V3	paasvondst		eager	interpreter	true	true
+jutterswet-paasvondst	case3-paasjaren	V3	paasvondst		eager	generated	true	true
+jutterswet-paasvondst	case4-zomergrens	V1	zomervondst		eager	interpreter	false	false
+jutterswet-paasvondst	case4-zomergrens	V1	zomervondst		eager	generated	false	false
+jutterswet-paasvondst	case4-zomergrens	V1	vondstdag		eager	interpreter	30	30
+jutterswet-paasvondst	case4-zomergrens	V1	vondstdag		eager	generated	30	30
+jutterswet-paasvondst	case4-zomergrens	V2	zomervondst		eager	interpreter	true	true
+jutterswet-paasvondst	case4-zomergrens	V2	zomervondst		eager	generated	true	true
+jutterswet-paasvondst	case4-zomergrens	V2	vondstdag		eager	interpreter	1	1
+jutterswet-paasvondst	case4-zomergrens	V2	vondstdag		eager	generated	1	1
+jutterswet-paasvondst	case4-zomergrens	V3	zomervondst		eager	interpreter	true	true
+jutterswet-paasvondst	case4-zomergrens	V3	zomervondst		eager	generated	true	true
+jutterswet-paasvondst	case4-zomergrens	V3	vondstdag		eager	interpreter	31	31
+jutterswet-paasvondst	case4-zomergrens	V3	vondstdag		eager	generated	31	31
+jutterswet-paasvondst	case4-zomergrens	V4	zomervondst		eager	interpreter	false	false
+jutterswet-paasvondst	case4-zomergrens	V4	zomervondst		eager	generated	false	false
+jutterswet-paasvondst	case4-zomergrens	V4	vondstdag		eager	interpreter	1	1
+jutterswet-paasvondst	case4-zomergrens	V4	vondstdag		eager	generated	1	1
+jutterswet-paasvondst	case4-zomergrens	V1	vondstjaar		eager	interpreter	2026	2026
+jutterswet-paasvondst	case4-zomergrens	V1	vondstjaar		eager	generated	2026	2026
+jutterswet-paasvondst	case4-zomergrens	V1	paasvondst		eager	interpreter	false	false
+jutterswet-paasvondst	case4-zomergrens	V1	paasvondst		eager	generated	false	false
+jutterswet-paasvondst	case5-leeg	V1	vondstjaar		eager	interpreter	fout	leeg
+jutterswet-paasvondst	case5-leeg	V1	vondstjaar		eager	generated	leeg	leeg
+jutterswet-paasvondst	case5-leeg	V1	vondstdag		eager	interpreter	fout	leeg
+jutterswet-paasvondst	case5-leeg	V1	vondstdag		eager	generated	leeg	leeg
+jutterswet-paasvondst	case5-leeg	V1	zomervondst		eager	interpreter	fout	false
+jutterswet-paasvondst	case5-leeg	V1	zomervondst		eager	generated	false	false
+jutterswet-paasvondst	case5-leeg	V1	paasvondst		eager	interpreter	fout	false
+jutterswet-paasvondst	case5-leeg	V1	paasvondst		eager	generated	true	false
+jutterswet-rekenjaar	case1-oudjaarsdag	V1	meldjaar		lazy	interpreter	2026	2026
+jutterswet-rekenjaar	case1-oudjaarsdag	V1	meldjaar		lazy	generated	2026	2026
+jutterswet-rekenjaar	case1-oudjaarsdag	V1	aantal verstreken penningjaren		lazy	interpreter	0	0
+jutterswet-rekenjaar	case1-oudjaarsdag	V1	aantal verstreken penningjaren		lazy	generated	0	0
+jutterswet-rekenjaar	case1-oudjaarsdag	V1	laat gemeld		lazy	interpreter	false	false
+jutterswet-rekenjaar	case1-oudjaarsdag	V1	laat gemeld		lazy	generated	false	false
+jutterswet-rekenjaar	case1-oudjaarsdag	V2	meldjaar		lazy	interpreter	2026	2026
+jutterswet-rekenjaar	case1-oudjaarsdag	V2	meldjaar		lazy	generated	2026	2026
+jutterswet-rekenjaar	case1-oudjaarsdag	V2	aantal verstreken penningjaren		lazy	interpreter	1	1
+jutterswet-rekenjaar	case1-oudjaarsdag	V2	aantal verstreken penningjaren		lazy	generated	1	1
+jutterswet-rekenjaar	case1-oudjaarsdag	V2	laat gemeld		lazy	interpreter	true	true
+jutterswet-rekenjaar	case1-oudjaarsdag	V2	laat gemeld		lazy	generated	true	true
+jutterswet-rekenjaar	case1-oudjaarsdag	V3	meldjaar		lazy	interpreter	2026	2026
+jutterswet-rekenjaar	case1-oudjaarsdag	V3	meldjaar		lazy	generated	2026	2026
+jutterswet-rekenjaar	case1-oudjaarsdag	V3	aantal verstreken penningjaren		lazy	interpreter	leeg	leeg
+jutterswet-rekenjaar	case1-oudjaarsdag	V3	aantal verstreken penningjaren		lazy	generated	leeg	leeg
+jutterswet-rekenjaar	case1-oudjaarsdag	V3	laat gemeld		lazy	interpreter	false	false
+jutterswet-rekenjaar	case1-oudjaarsdag	V3	laat gemeld		lazy	generated	false	false
+jutterswet-rekenjaar	case1-oudjaarsdag	V4	meldjaar		lazy	interpreter	2026	2026
+jutterswet-rekenjaar	case1-oudjaarsdag	V4	meldjaar		lazy	generated	2026	2026
+jutterswet-rekenjaar	case1-oudjaarsdag	V4	aantal verstreken penningjaren		lazy	interpreter	leeg	leeg
+jutterswet-rekenjaar	case1-oudjaarsdag	V4	aantal verstreken penningjaren		lazy	generated	leeg	leeg
+jutterswet-rekenjaar	case1-oudjaarsdag	V4	laat gemeld		lazy	interpreter	false	false
+jutterswet-rekenjaar	case1-oudjaarsdag	V4	laat gemeld		lazy	generated	false	false
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V1	meldjaar		lazy	interpreter	2027	2027
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V1	meldjaar		lazy	generated	2027	2027
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V1	aantal verstreken penningjaren		lazy	interpreter	1	1
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V1	aantal verstreken penningjaren		lazy	generated	1	1
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V1	laat gemeld		lazy	interpreter	true	true
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V1	laat gemeld		lazy	generated	true	true
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V2	meldjaar		lazy	interpreter	2027	2027
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V2	meldjaar		lazy	generated	2027	2027
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V2	aantal verstreken penningjaren		lazy	interpreter	2	2
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V2	aantal verstreken penningjaren		lazy	generated	2	2
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V2	laat gemeld		lazy	interpreter	true	true
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V2	laat gemeld		lazy	generated	true	true
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V3	meldjaar		lazy	interpreter	2027	2027
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V3	meldjaar		lazy	generated	2027	2027
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V3	aantal verstreken penningjaren		lazy	interpreter	leeg	leeg
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V3	aantal verstreken penningjaren		lazy	generated	leeg	leeg
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V3	laat gemeld		lazy	interpreter	false	false
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V3	laat gemeld		lazy	generated	false	false
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V4	meldjaar		lazy	interpreter	2027	2027
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V4	meldjaar		lazy	generated	2027	2027
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V4	aantal verstreken penningjaren		lazy	interpreter	0	0
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V4	aantal verstreken penningjaren		lazy	generated	0	0
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V4	laat gemeld		lazy	interpreter	false	false
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V4	laat gemeld		lazy	generated	false	false
+jutterswet-rekenjaar	case1-oudjaarsdag	V1	meldjaar		eager	interpreter	2026	2026
+jutterswet-rekenjaar	case1-oudjaarsdag	V1	meldjaar		eager	generated	2026	2026
+jutterswet-rekenjaar	case1-oudjaarsdag	V1	aantal verstreken penningjaren		eager	interpreter	0	0
+jutterswet-rekenjaar	case1-oudjaarsdag	V1	aantal verstreken penningjaren		eager	generated	0	0
+jutterswet-rekenjaar	case1-oudjaarsdag	V1	laat gemeld		eager	interpreter	false	false
+jutterswet-rekenjaar	case1-oudjaarsdag	V1	laat gemeld		eager	generated	false	false
+jutterswet-rekenjaar	case1-oudjaarsdag	V2	meldjaar		eager	interpreter	2026	2026
+jutterswet-rekenjaar	case1-oudjaarsdag	V2	meldjaar		eager	generated	2026	2026
+jutterswet-rekenjaar	case1-oudjaarsdag	V2	aantal verstreken penningjaren		eager	interpreter	1	1
+jutterswet-rekenjaar	case1-oudjaarsdag	V2	aantal verstreken penningjaren		eager	generated	1	1
+jutterswet-rekenjaar	case1-oudjaarsdag	V2	laat gemeld		eager	interpreter	true	true
+jutterswet-rekenjaar	case1-oudjaarsdag	V2	laat gemeld		eager	generated	true	true
+jutterswet-rekenjaar	case1-oudjaarsdag	V3	meldjaar		eager	interpreter	2026	2026
+jutterswet-rekenjaar	case1-oudjaarsdag	V3	meldjaar		eager	generated	2026	2026
+jutterswet-rekenjaar	case1-oudjaarsdag	V3	aantal verstreken penningjaren		eager	interpreter	leeg	leeg
+jutterswet-rekenjaar	case1-oudjaarsdag	V3	aantal verstreken penningjaren		eager	generated	leeg	leeg
+jutterswet-rekenjaar	case1-oudjaarsdag	V3	laat gemeld		eager	interpreter	false	false
+jutterswet-rekenjaar	case1-oudjaarsdag	V3	laat gemeld		eager	generated	false	false
+jutterswet-rekenjaar	case1-oudjaarsdag	V4	meldjaar		eager	interpreter	2026	2026
+jutterswet-rekenjaar	case1-oudjaarsdag	V4	meldjaar		eager	generated	2026	2026
+jutterswet-rekenjaar	case1-oudjaarsdag	V4	aantal verstreken penningjaren		eager	interpreter	leeg	leeg
+jutterswet-rekenjaar	case1-oudjaarsdag	V4	aantal verstreken penningjaren		eager	generated	leeg	leeg
+jutterswet-rekenjaar	case1-oudjaarsdag	V4	laat gemeld		eager	interpreter	false	false
+jutterswet-rekenjaar	case1-oudjaarsdag	V4	laat gemeld		eager	generated	false	false
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V1	meldjaar		eager	interpreter	2027	2027
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V1	meldjaar		eager	generated	2027	2027
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V1	aantal verstreken penningjaren		eager	interpreter	1	1
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V1	aantal verstreken penningjaren		eager	generated	1	1
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V1	laat gemeld		eager	interpreter	true	true
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V1	laat gemeld		eager	generated	true	true
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V2	meldjaar		eager	interpreter	2027	2027
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V2	meldjaar		eager	generated	2027	2027
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V2	aantal verstreken penningjaren		eager	interpreter	2	2
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V2	aantal verstreken penningjaren		eager	generated	2	2
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V2	laat gemeld		eager	interpreter	true	true
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V2	laat gemeld		eager	generated	true	true
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V3	meldjaar		eager	interpreter	2027	2027
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V3	meldjaar		eager	generated	2027	2027
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V3	aantal verstreken penningjaren		eager	interpreter	leeg	leeg
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V3	aantal verstreken penningjaren		eager	generated	leeg	leeg
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V3	laat gemeld		eager	interpreter	false	false
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V3	laat gemeld		eager	generated	false	false
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V4	meldjaar		eager	interpreter	2027	2027
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V4	meldjaar		eager	generated	2027	2027
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V4	aantal verstreken penningjaren		eager	interpreter	0	0
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V4	aantal verstreken penningjaren		eager	generated	0	0
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V4	laat gemeld		eager	interpreter	false	false
+jutterswet-rekenjaar	case2-nieuwjaarsdag	V4	laat gemeld		eager	generated	false	false
+context-value-behind-a-failing-condition	case1-niet-actief	V1	peildatum		lazy	interpreter	leeg	leeg
+context-value-behind-a-failing-condition	case1-niet-actief	V1	peildatum		lazy	generated	leeg	leeg
+context-value-behind-a-failing-condition	case1-niet-actief	V1	gemeld		lazy	interpreter	true	true
+context-value-behind-a-failing-condition	case1-niet-actief	V1	gemeld		lazy	generated	true	true
+context-value-behind-a-failing-condition	case1-niet-actief	V1	peildatum		eager	interpreter	leeg	leeg
+context-value-behind-a-failing-condition	case1-niet-actief	V1	peildatum		eager	generated	leeg	leeg
+context-value-behind-a-failing-condition	case1-niet-actief	V1	gemeld		eager	interpreter	true	true
+context-value-behind-a-failing-condition	case1-niet-actief	V1	gemeld		eager	generated	true	true
+jutterswet-registratienummer	case1-negen-cijfers	J1	geregistreerd		lazy	interpreter	true	true
+jutterswet-registratienummer	case1-negen-cijfers	J1	geregistreerd		lazy	generated	true	true
+jutterswet-registratienummer	case1-negen-cijfers	J1	afwijkend		lazy	interpreter	false	false
+jutterswet-registratienummer	case1-negen-cijfers	J1	afwijkend		lazy	generated	false	false
+jutterswet-registratienummer	case2-voorloopnullen	J1	geregistreerd		lazy	interpreter	true	true
+jutterswet-registratienummer	case2-voorloopnullen	J1	geregistreerd		lazy	generated	true	true
+jutterswet-registratienummer	case2-voorloopnullen	J1	afwijkend		lazy	interpreter	false	false
+jutterswet-registratienummer	case2-voorloopnullen	J1	afwijkend		lazy	generated	false	false
+jutterswet-registratienummer	case3-te-kort	J1	geregistreerd		lazy	interpreter	false	false
+jutterswet-registratienummer	case3-te-kort	J1	geregistreerd		lazy	generated	false	false
+jutterswet-registratienummer	case3-te-kort	J1	afwijkend		lazy	interpreter	true	true
+jutterswet-registratienummer	case3-te-kort	J1	afwijkend		lazy	generated	true	true
+jutterswet-registratienummer	case4-te-lang	J1	geregistreerd		lazy	interpreter	false	false
+jutterswet-registratienummer	case4-te-lang	J1	geregistreerd		lazy	generated	false	false
+jutterswet-registratienummer	case4-te-lang	J1	afwijkend		lazy	interpreter	true	true
+jutterswet-registratienummer	case4-te-lang	J1	afwijkend		lazy	generated	true	true
+jutterswet-registratienummer	case5-letter	J1	geregistreerd		lazy	interpreter	false	false
+jutterswet-registratienummer	case5-letter	J1	geregistreerd		lazy	generated	false	false
+jutterswet-registratienummer	case5-letter	J1	afwijkend		lazy	interpreter	true	true
+jutterswet-registratienummer	case5-letter	J1	afwijkend		lazy	generated	true	true
+jutterswet-registratienummer	case6-minteken	J1	geregistreerd		lazy	interpreter	false	false
+jutterswet-registratienummer	case6-minteken	J1	geregistreerd		lazy	generated	false	false
+jutterswet-registratienummer	case6-minteken	J1	afwijkend		lazy	interpreter	true	true
+jutterswet-registratienummer	case6-minteken	J1	afwijkend		lazy	generated	true	true
+jutterswet-registratienummer	case7-spatie	J1	geregistreerd		lazy	interpreter	false	false
+jutterswet-registratienummer	case7-spatie	J1	geregistreerd		lazy	generated	false	false
+jutterswet-registratienummer	case7-spatie	J1	afwijkend		lazy	interpreter	true	true
+jutterswet-registratienummer	case7-spatie	J1	afwijkend		lazy	generated	true	true
+jutterswet-registratienummer	case8-leeg	J1	geregistreerd		lazy	interpreter	false	false
+jutterswet-registratienummer	case8-leeg	J1	geregistreerd		lazy	generated	false	false
+jutterswet-registratienummer	case8-leeg	J1	afwijkend		lazy	interpreter	true	true
+jutterswet-registratienummer	case8-leeg	J1	afwijkend		lazy	generated	true	true
+jutterswet-registratienummer	case1-negen-cijfers	J1	geregistreerd		eager	interpreter	true	true
+jutterswet-registratienummer	case1-negen-cijfers	J1	geregistreerd		eager	generated	true	true
+jutterswet-registratienummer	case1-negen-cijfers	J1	afwijkend		eager	interpreter	false	false
+jutterswet-registratienummer	case1-negen-cijfers	J1	afwijkend		eager	generated	false	false
+jutterswet-registratienummer	case2-voorloopnullen	J1	geregistreerd		eager	interpreter	true	true
+jutterswet-registratienummer	case2-voorloopnullen	J1	geregistreerd		eager	generated	true	true
+jutterswet-registratienummer	case2-voorloopnullen	J1	afwijkend		eager	interpreter	false	false
+jutterswet-registratienummer	case2-voorloopnullen	J1	afwijkend		eager	generated	false	false
+jutterswet-registratienummer	case3-te-kort	J1	geregistreerd		eager	interpreter	false	false
+jutterswet-registratienummer	case3-te-kort	J1	geregistreerd		eager	generated	false	false
+jutterswet-registratienummer	case3-te-kort	J1	afwijkend		eager	interpreter	true	true
+jutterswet-registratienummer	case3-te-kort	J1	afwijkend		eager	generated	true	true
+jutterswet-registratienummer	case4-te-lang	J1	geregistreerd		eager	interpreter	false	false
+jutterswet-registratienummer	case4-te-lang	J1	geregistreerd		eager	generated	false	false
+jutterswet-registratienummer	case4-te-lang	J1	afwijkend		eager	interpreter	true	true
+jutterswet-registratienummer	case4-te-lang	J1	afwijkend		eager	generated	true	true
+jutterswet-registratienummer	case5-letter	J1	geregistreerd		eager	interpreter	false	false
+jutterswet-registratienummer	case5-letter	J1	geregistreerd		eager	generated	false	false
+jutterswet-registratienummer	case5-letter	J1	afwijkend		eager	interpreter	true	true
+jutterswet-registratienummer	case5-letter	J1	afwijkend		eager	generated	true	true
+jutterswet-registratienummer	case6-minteken	J1	geregistreerd		eager	interpreter	false	false
+jutterswet-registratienummer	case6-minteken	J1	geregistreerd		eager	generated	false	false
+jutterswet-registratienummer	case6-minteken	J1	afwijkend		eager	interpreter	true	true
+jutterswet-registratienummer	case6-minteken	J1	afwijkend		eager	generated	true	true
+jutterswet-registratienummer	case7-spatie	J1	geregistreerd		eager	interpreter	false	false
+jutterswet-registratienummer	case7-spatie	J1	geregistreerd		eager	generated	false	false
+jutterswet-registratienummer	case7-spatie	J1	afwijkend		eager	interpreter	true	true
+jutterswet-registratienummer	case7-spatie	J1	afwijkend		eager	generated	true	true
+jutterswet-registratienummer	case8-leeg	J1	geregistreerd		eager	interpreter	false	false
+jutterswet-registratienummer	case8-leeg	J1	geregistreerd		eager	generated	false	false
+jutterswet-registratienummer	case8-leeg	J1	afwijkend		eager	interpreter	true	true
+jutterswet-registratienummer	case8-leeg	J1	afwijkend		eager	generated	true	true
+jutterswet-vervaltermijn	case1-klemmaand	V1	vervaldatum		lazy	interpreter	2024-02-14	2024-02-14
+jutterswet-vervaltermijn	case1-klemmaand	V1	vervaldatum		lazy	generated	2024-02-14	2024-02-14
+jutterswet-vervaltermijn	case1-klemmaand	V1	toetsdatum		lazy	interpreter	2024-02-29	2024-02-29
+jutterswet-vervaltermijn	case1-klemmaand	V1	toetsdatum		lazy	generated	2024-02-29	2024-02-29
+jutterswet-vervaltermijn	case1-klemmaand	V1	herinneringsdatum		lazy	interpreter	2024-01-24	2024-01-24
+jutterswet-vervaltermijn	case1-klemmaand	V1	herinneringsdatum		lazy	generated	2024-01-24	2024-01-24
+jutterswet-vervaltermijn	case1-klemmaand	V1	gedoogdatum		lazy	interpreter	2024-01-31	2024-01-31
+jutterswet-vervaltermijn	case1-klemmaand	V1	gedoogdatum		lazy	generated	2024-01-31	2024-01-31
+jutterswet-vervaltermijn	case1-klemmaand	V1	respijtdatum		lazy	interpreter	fout	2023-12-31
+jutterswet-vervaltermijn	case1-klemmaand	V1	respijtdatum		lazy	generated	fout	2023-12-31
+jutterswet-vervaltermijn	case1-klemmaand	V1	opschortdatum		lazy	interpreter	2024-04-30	2024-04-30
+jutterswet-vervaltermijn	case1-klemmaand	V1	opschortdatum		lazy	generated	2024-04-30	2024-04-30
+jutterswet-vervaltermijn	case2-gewoonjaar	V1	vervaldatum		lazy	interpreter	2025-02-14	2025-02-14
+jutterswet-vervaltermijn	case2-gewoonjaar	V1	vervaldatum		lazy	generated	2025-02-14	2025-02-14
+jutterswet-vervaltermijn	case2-gewoonjaar	V1	toetsdatum		lazy	interpreter	2025-02-28	2025-02-28
+jutterswet-vervaltermijn	case2-gewoonjaar	V1	toetsdatum		lazy	generated	2025-02-28	2025-02-28
+jutterswet-vervaltermijn	case2-gewoonjaar	V1	herinneringsdatum		lazy	interpreter	2025-01-24	2025-01-24
+jutterswet-vervaltermijn	case2-gewoonjaar	V1	herinneringsdatum		lazy	generated	2025-01-24	2025-01-24
+jutterswet-vervaltermijn	case2-gewoonjaar	V1	gedoogdatum		lazy	interpreter	2025-02-10	2025-02-10
+jutterswet-vervaltermijn	case2-gewoonjaar	V1	gedoogdatum		lazy	generated	2025-02-10	2025-02-10
+jutterswet-vervaltermijn	case2-gewoonjaar	V1	respijtdatum		lazy	interpreter	fout	2024-12-31
+jutterswet-vervaltermijn	case2-gewoonjaar	V1	respijtdatum		lazy	generated	fout	2024-12-31
+jutterswet-vervaltermijn	case2-gewoonjaar	V1	opschortdatum		lazy	interpreter	2025-04-30	2025-04-30
+jutterswet-vervaltermijn	case2-gewoonjaar	V1	opschortdatum		lazy	generated	2025-04-30	2025-04-30
+jutterswet-vervaltermijn	case3-leeg	V1	vervaldatum		lazy	interpreter	leeg	leeg
+jutterswet-vervaltermijn	case3-leeg	V1	vervaldatum		lazy	generated	leeg	leeg
+jutterswet-vervaltermijn	case3-leeg	V1	toetsdatum		lazy	interpreter	leeg	leeg
+jutterswet-vervaltermijn	case3-leeg	V1	toetsdatum		lazy	generated	leeg	leeg
+jutterswet-vervaltermijn	case3-leeg	V1	herinneringsdatum		lazy	interpreter	leeg	leeg
+jutterswet-vervaltermijn	case3-leeg	V1	herinneringsdatum		lazy	generated	leeg	leeg
+jutterswet-vervaltermijn	case3-leeg	V1	gedoogdatum		lazy	interpreter	leeg	leeg
+jutterswet-vervaltermijn	case3-leeg	V1	gedoogdatum		lazy	generated	leeg	leeg
+jutterswet-vervaltermijn	case3-leeg	V1	respijtdatum		lazy	interpreter	leeg	leeg
+jutterswet-vervaltermijn	case3-leeg	V1	respijtdatum		lazy	generated	leeg	leeg
+jutterswet-vervaltermijn	case3-leeg	V1	opschortdatum		lazy	interpreter	leeg	leeg
+jutterswet-vervaltermijn	case3-leeg	V1	opschortdatum		lazy	generated	leeg	leeg
+jutterswet-vervaltermijn	case3-leeg	V2	vervaldatum		lazy	interpreter	2024-02-14	2024-02-14
+jutterswet-vervaltermijn	case3-leeg	V2	vervaldatum		lazy	generated	2024-02-14	2024-02-14
+jutterswet-vervaltermijn	case1-klemmaand	V1	vervaldatum		eager	interpreter	2024-02-14	2024-02-14
+jutterswet-vervaltermijn	case1-klemmaand	V1	vervaldatum		eager	generated	2024-02-14	2024-02-14
+jutterswet-vervaltermijn	case1-klemmaand	V1	toetsdatum		eager	interpreter	2024-02-29	2024-02-29
+jutterswet-vervaltermijn	case1-klemmaand	V1	toetsdatum		eager	generated	2024-02-29	2024-02-29
+jutterswet-vervaltermijn	case1-klemmaand	V1	herinneringsdatum		eager	interpreter	2024-01-24	2024-01-24
+jutterswet-vervaltermijn	case1-klemmaand	V1	herinneringsdatum		eager	generated	2024-01-24	2024-01-24
+jutterswet-vervaltermijn	case1-klemmaand	V1	gedoogdatum		eager	interpreter	2024-01-31	2024-01-31
+jutterswet-vervaltermijn	case1-klemmaand	V1	gedoogdatum		eager	generated	2024-01-31	2024-01-31
+jutterswet-vervaltermijn	case1-klemmaand	V1	respijtdatum		eager	interpreter	fout	2023-12-31
+jutterswet-vervaltermijn	case1-klemmaand	V1	respijtdatum		eager	generated	fout	2023-12-31
+jutterswet-vervaltermijn	case1-klemmaand	V1	opschortdatum		eager	interpreter	2024-04-30	2024-04-30
+jutterswet-vervaltermijn	case1-klemmaand	V1	opschortdatum		eager	generated	2024-04-30	2024-04-30
+jutterswet-vervaltermijn	case2-gewoonjaar	V1	vervaldatum		eager	interpreter	2025-02-14	2025-02-14
+jutterswet-vervaltermijn	case2-gewoonjaar	V1	vervaldatum		eager	generated	2025-02-14	2025-02-14
+jutterswet-vervaltermijn	case2-gewoonjaar	V1	toetsdatum		eager	interpreter	2025-02-28	2025-02-28
+jutterswet-vervaltermijn	case2-gewoonjaar	V1	toetsdatum		eager	generated	2025-02-28	2025-02-28
+jutterswet-vervaltermijn	case2-gewoonjaar	V1	herinneringsdatum		eager	interpreter	2025-01-24	2025-01-24
+jutterswet-vervaltermijn	case2-gewoonjaar	V1	herinneringsdatum		eager	generated	2025-01-24	2025-01-24
+jutterswet-vervaltermijn	case2-gewoonjaar	V1	gedoogdatum		eager	interpreter	2025-02-10	2025-02-10
+jutterswet-vervaltermijn	case2-gewoonjaar	V1	gedoogdatum		eager	generated	2025-02-10	2025-02-10
+jutterswet-vervaltermijn	case2-gewoonjaar	V1	respijtdatum		eager	interpreter	fout	2024-12-31
+jutterswet-vervaltermijn	case2-gewoonjaar	V1	respijtdatum		eager	generated	fout	2024-12-31
+jutterswet-vervaltermijn	case2-gewoonjaar	V1	opschortdatum		eager	interpreter	2025-04-30	2025-04-30
+jutterswet-vervaltermijn	case2-gewoonjaar	V1	opschortdatum		eager	generated	2025-04-30	2025-04-30
+jutterswet-vervaltermijn	case3-leeg	V1	vervaldatum		eager	interpreter	leeg	leeg
+jutterswet-vervaltermijn	case3-leeg	V1	vervaldatum		eager	generated	leeg	leeg
+jutterswet-vervaltermijn	case3-leeg	V1	toetsdatum		eager	interpreter	leeg	leeg
+jutterswet-vervaltermijn	case3-leeg	V1	toetsdatum		eager	generated	leeg	leeg
+jutterswet-vervaltermijn	case3-leeg	V1	herinneringsdatum		eager	interpreter	leeg	leeg
+jutterswet-vervaltermijn	case3-leeg	V1	herinneringsdatum		eager	generated	leeg	leeg
+jutterswet-vervaltermijn	case3-leeg	V1	gedoogdatum		eager	interpreter	leeg	leeg
+jutterswet-vervaltermijn	case3-leeg	V1	gedoogdatum		eager	generated	leeg	leeg
+jutterswet-vervaltermijn	case3-leeg	V1	respijtdatum		eager	interpreter	leeg	leeg
+jutterswet-vervaltermijn	case3-leeg	V1	respijtdatum		eager	generated	leeg	leeg
+jutterswet-vervaltermijn	case3-leeg	V1	opschortdatum		eager	interpreter	leeg	leeg
+jutterswet-vervaltermijn	case3-leeg	V1	opschortdatum		eager	generated	leeg	leeg
+jutterswet-vervaltermijn	case3-leeg	V2	vervaldatum		eager	interpreter	2024-02-14	2024-02-14
+jutterswet-vervaltermijn	case3-leeg	V2	vervaldatum		eager	generated	2024-02-14	2024-02-14
+jutterswet-fout-op-tussenstand	case1-past-aan-fixpunt	V1	bergtermijn		lazy	interpreter	28	28
+jutterswet-fout-op-tussenstand	case1-past-aan-fixpunt	V1	bergtermijn		lazy	generated	28	28
+jutterswet-fout-op-tussenstand	case1-past-aan-fixpunt	V1	vervaldag		lazy	interpreter	2025-02-28	2025-02-28
+jutterswet-fout-op-tussenstand	case1-past-aan-fixpunt	V1	vervaldag		lazy	generated	2025-02-28	2025-02-28
+jutterswet-fout-op-tussenstand	case2-initialisatie-past	V2	bergtermijn		lazy	interpreter	30	30
+jutterswet-fout-op-tussenstand	case2-initialisatie-past	V2	bergtermijn		lazy	generated	30	30
+jutterswet-fout-op-tussenstand	case2-initialisatie-past	V2	vervaldag		lazy	interpreter	2025-03-30	2025-03-30
+jutterswet-fout-op-tussenstand	case2-initialisatie-past	V2	vervaldag		lazy	generated	2025-03-30	2025-03-30
+jutterswet-fout-op-tussenstand	case1-past-aan-fixpunt	V1	bergtermijn		eager	interpreter	28	28
+jutterswet-fout-op-tussenstand	case1-past-aan-fixpunt	V1	bergtermijn		eager	generated	28	28
+jutterswet-fout-op-tussenstand	case1-past-aan-fixpunt	V1	vervaldag		eager	interpreter	2025-02-28	2025-02-28
+jutterswet-fout-op-tussenstand	case1-past-aan-fixpunt	V1	vervaldag		eager	generated	2025-02-28	2025-02-28
+jutterswet-fout-op-tussenstand	case2-initialisatie-past	V2	bergtermijn		eager	interpreter	30	30
+jutterswet-fout-op-tussenstand	case2-initialisatie-past	V2	bergtermijn		eager	generated	30	30
+jutterswet-fout-op-tussenstand	case2-initialisatie-past	V2	vervaldag		eager	interpreter	2025-03-30	2025-03-30
+jutterswet-fout-op-tussenstand	case2-initialisatie-past	V2	vervaldag		eager	generated	2025-03-30	2025-03-30
+synth3-barrierebezit	case	J1	heffing		lazy	interpreter	fout	leeg
+synth3-barrierebezit	case	J1	heffing		lazy	generated	fout	leeg
+synth3-barrierebezit	case	J2	heffing		lazy	interpreter	104.00	104.00
+synth3-barrierebezit	case	J2	heffing		lazy	generated	104.00	104.00
+synth3-barrierebezit	case	J1	heffing		eager	interpreter	fout	leeg
+synth3-barrierebezit	case	J1	heffing		eager	generated	fout	leeg
+synth3-barrierebezit	case	J2	heffing		eager	interpreter	104.00	104.00
+synth3-barrierebezit	case	J2	heffing		eager	generated	104.00	104.00
+jutterswet-snede2-functies	case1-positief	P1	afgerondBeneden		lazy	interpreter	3	3
+jutterswet-snede2-functies	case1-positief	P1	afgerondBeneden		lazy	generated	3	3
+jutterswet-snede2-functies	case1-positief	P1	afgerondBoven		lazy	interpreter	4	4
+jutterswet-snede2-functies	case1-positief	P1	afgerondBoven		lazy	generated	4	4
+jutterswet-snede2-functies	case1-positief	P1	afgerondRekenkundig		lazy	interpreter	4	4
+jutterswet-snede2-functies	case1-positief	P1	afgerondRekenkundig		lazy	generated	4	4
+jutterswet-snede2-functies	case1-positief	P1	afgerondNaarNul		lazy	interpreter	3	3
+jutterswet-snede2-functies	case1-positief	P1	afgerondNaarNul		lazy	generated	3	3
+jutterswet-snede2-functies	case1-positief	P1	afgerondVanNul		lazy	interpreter	4	4
+jutterswet-snede2-functies	case1-positief	P1	afgerondVanNul		lazy	generated	4	4
+jutterswet-snede2-functies	case1-positief	P1	afgerondFijn		lazy	interpreter	3.5	3.5
+jutterswet-snede2-functies	case1-positief	P1	afgerondFijn		lazy	generated	3.5	3.5
+jutterswet-snede2-functies	case1-positief	P1	zijde		lazy	interpreter	3	3
+jutterswet-snede2-functies	case1-positief	P1	zijde		lazy	generated	3	3
+jutterswet-snede2-functies	case1-positief	P1	absoluteAfwijking		lazy	interpreter	15	15
+jutterswet-snede2-functies	case1-positief	P1	absoluteAfwijking		lazy	generated	15	15
+jutterswet-snede2-functies	case1-positief	P1	nettoOpbrengst		lazy	interpreter	4	4
+jutterswet-snede2-functies	case1-positief	P1	nettoOpbrengst		lazy	generated	4	4
+jutterswet-snede2-functies	case1-positief	P1	totaleBreedte		lazy	interpreter	1010.50	1010.50
+jutterswet-snede2-functies	case1-positief	P1	totaleBreedte		lazy	generated	1010.50	1010.50
+jutterswet-snede2-functies	case1-positief	P1	duurJaren		lazy	interpreter	1	1
+jutterswet-snede2-functies	case1-positief	P1	duurJaren		lazy	generated	1	1
+jutterswet-snede2-functies	case1-positief	P1	duurMaanden		lazy	interpreter	14	14
+jutterswet-snede2-functies	case1-positief	P1	duurMaanden		lazy	generated	14	14
+jutterswet-snede2-functies	case1-positief	P1	duurWeken		lazy	interpreter	62	62
+jutterswet-snede2-functies	case1-positief	P1	duurWeken		lazy	generated	62	62
+jutterswet-snede2-functies	case1-positief	P1	duurDagen		lazy	interpreter	435	435
+jutterswet-snede2-functies	case1-positief	P1	duurDagen		lazy	generated	435	435
+jutterswet-snede2-functies	case1-positief	P1	absDuurDagen		lazy	interpreter	435	435
+jutterswet-snede2-functies	case1-positief	P1	absDuurDagen		lazy	generated	435	435
+jutterswet-snede2-functies	case1-positief	P1	paasdatum		lazy	interpreter	2024-03-31	2024-03-31
+jutterswet-snede2-functies	case1-positief	P1	paasdatum		lazy	generated	2024-03-31	2024-03-31
+jutterswet-snede2-functies	case1-positief	P1	volgendeMaand		lazy	interpreter	2024-02-29	2024-02-29
+jutterswet-snede2-functies	case1-positief	P1	volgendeMaand		lazy	generated	2024-02-29	2024-02-29
+jutterswet-snede2-functies	case1-positief	P1	peilLabel		lazy	interpreter	Peiling JW1 - Texel	Peiling JW1 - Texel
+jutterswet-snede2-functies	case1-positief	P1	peilLabel		lazy	generated	Peiling JW1 - Texel	Peiling JW1 - Texel
+jutterswet-snede2-functies	case1-positief	P1	samengevoegd		lazy	interpreter	JW1:Texel	JW1:Texel
+jutterswet-snede2-functies	case1-positief	P1	samengevoegd		lazy	generated	JW1:Texel	JW1:Texel
+jutterswet-snede2-functies	case1-positief	P1	actueelJaar		lazy	interpreter	2025	2025
+jutterswet-snede2-functies	case1-positief	P1	actueelJaar		lazy	generated	2025	2025
+jutterswet-snede2-functies	case1-positief	P1	actueleDatum		lazy	interpreter	2025-07-01	2025-07-01
+jutterswet-snede2-functies	case1-positief	P1	actueleDatum		lazy	generated	2025-07-01	2025-07-01
+jutterswet-snede2-functies	case1-positief	P1	begrensdeOpbrengst		lazy	interpreter	5	5
+jutterswet-snede2-functies	case1-positief	P1	begrensdeOpbrengst		lazy	generated	5	5
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	afgerondBeneden		lazy	interpreter	-3	-3
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	afgerondBeneden		lazy	generated	-3	-3
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	afgerondBoven		lazy	interpreter	-2	-2
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	afgerondBoven		lazy	generated	-2	-2
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	afgerondRekenkundig		lazy	interpreter	-2	-2
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	afgerondRekenkundig		lazy	generated	-2	-2
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	afgerondNaarNul		lazy	interpreter	-2	-2
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	afgerondNaarNul		lazy	generated	-2	-2
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	afgerondVanNul		lazy	interpreter	-3	-3
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	afgerondVanNul		lazy	generated	-3	-3
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	afgerondFijn		lazy	interpreter	-2.3	-2.3
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	afgerondFijn		lazy	generated	-2.3	-2.3
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	zijde		lazy	interpreter	4	4
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	zijde		lazy	generated	4	4
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	absoluteAfwijking		lazy	interpreter	12	12
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	absoluteAfwijking		lazy	generated	12	12
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	nettoOpbrengst		lazy	interpreter	-7	-7
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	nettoOpbrengst		lazy	generated	-7	-7
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	totaleBreedte		lazy	interpreter	1002.50	1002.50
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	totaleBreedte		lazy	generated	1002.50	1002.50
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	duurJaren		lazy	interpreter	0	0
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	duurJaren		lazy	generated	0	0
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	duurMaanden		lazy	interpreter	0	0
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	duurMaanden		lazy	generated	0	0
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	duurWeken		lazy	interpreter	-2	-2
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	duurWeken		lazy	generated	-2	-2
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	duurDagen		lazy	interpreter	-14	-14
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	duurDagen		lazy	generated	-14	-14
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	absDuurDagen		lazy	interpreter	14	14
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	absDuurDagen		lazy	generated	14	14
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	paasdatum		lazy	interpreter	2025-04-20	2025-04-20
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	paasdatum		lazy	generated	2025-04-20	2025-04-20
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	volgendeMaand		lazy	interpreter	2025-07-15	2025-07-15
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	volgendeMaand		lazy	generated	2025-07-15	2025-07-15
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	peilLabel		lazy	interpreter	Peiling JW2 - Vlieland	Peiling JW2 - Vlieland
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	peilLabel		lazy	generated	Peiling JW2 - Vlieland	Peiling JW2 - Vlieland
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	samengevoegd		lazy	interpreter	JW2:Vlieland	JW2:Vlieland
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	samengevoegd		lazy	generated	JW2:Vlieland	JW2:Vlieland
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	actueelJaar		lazy	interpreter	2026	2026
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	actueelJaar		lazy	generated	2026	2026
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	actueleDatum		lazy	interpreter	2026-02-15	2026-02-15
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	actueleDatum		lazy	generated	2026-02-15	2026-02-15
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	begrensdeOpbrengst		lazy	interpreter	0	0
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	begrensdeOpbrengst		lazy	generated	0	0
+jutterswet-snede2-functies	case1-positief	P1	afgerondBeneden		eager	interpreter	3	3
+jutterswet-snede2-functies	case1-positief	P1	afgerondBeneden		eager	generated	3	3
+jutterswet-snede2-functies	case1-positief	P1	afgerondBoven		eager	interpreter	4	4
+jutterswet-snede2-functies	case1-positief	P1	afgerondBoven		eager	generated	4	4
+jutterswet-snede2-functies	case1-positief	P1	afgerondRekenkundig		eager	interpreter	4	4
+jutterswet-snede2-functies	case1-positief	P1	afgerondRekenkundig		eager	generated	4	4
+jutterswet-snede2-functies	case1-positief	P1	afgerondNaarNul		eager	interpreter	3	3
+jutterswet-snede2-functies	case1-positief	P1	afgerondNaarNul		eager	generated	3	3
+jutterswet-snede2-functies	case1-positief	P1	afgerondVanNul		eager	interpreter	4	4
+jutterswet-snede2-functies	case1-positief	P1	afgerondVanNul		eager	generated	4	4
+jutterswet-snede2-functies	case1-positief	P1	afgerondFijn		eager	interpreter	3.5	3.5
+jutterswet-snede2-functies	case1-positief	P1	afgerondFijn		eager	generated	3.5	3.5
+jutterswet-snede2-functies	case1-positief	P1	zijde		eager	interpreter	3	3
+jutterswet-snede2-functies	case1-positief	P1	zijde		eager	generated	3	3
+jutterswet-snede2-functies	case1-positief	P1	absoluteAfwijking		eager	interpreter	15	15
+jutterswet-snede2-functies	case1-positief	P1	absoluteAfwijking		eager	generated	15	15
+jutterswet-snede2-functies	case1-positief	P1	nettoOpbrengst		eager	interpreter	4	4
+jutterswet-snede2-functies	case1-positief	P1	nettoOpbrengst		eager	generated	4	4
+jutterswet-snede2-functies	case1-positief	P1	totaleBreedte		eager	interpreter	1010.50	1010.50
+jutterswet-snede2-functies	case1-positief	P1	totaleBreedte		eager	generated	1010.50	1010.50
+jutterswet-snede2-functies	case1-positief	P1	duurJaren		eager	interpreter	1	1
+jutterswet-snede2-functies	case1-positief	P1	duurJaren		eager	generated	1	1
+jutterswet-snede2-functies	case1-positief	P1	duurMaanden		eager	interpreter	14	14
+jutterswet-snede2-functies	case1-positief	P1	duurMaanden		eager	generated	14	14
+jutterswet-snede2-functies	case1-positief	P1	duurWeken		eager	interpreter	62	62
+jutterswet-snede2-functies	case1-positief	P1	duurWeken		eager	generated	62	62
+jutterswet-snede2-functies	case1-positief	P1	duurDagen		eager	interpreter	435	435
+jutterswet-snede2-functies	case1-positief	P1	duurDagen		eager	generated	435	435
+jutterswet-snede2-functies	case1-positief	P1	absDuurDagen		eager	interpreter	435	435
+jutterswet-snede2-functies	case1-positief	P1	absDuurDagen		eager	generated	435	435
+jutterswet-snede2-functies	case1-positief	P1	paasdatum		eager	interpreter	2024-03-31	2024-03-31
+jutterswet-snede2-functies	case1-positief	P1	paasdatum		eager	generated	2024-03-31	2024-03-31
+jutterswet-snede2-functies	case1-positief	P1	volgendeMaand		eager	interpreter	2024-02-29	2024-02-29
+jutterswet-snede2-functies	case1-positief	P1	volgendeMaand		eager	generated	2024-02-29	2024-02-29
+jutterswet-snede2-functies	case1-positief	P1	peilLabel		eager	interpreter	Peiling JW1 - Texel	Peiling JW1 - Texel
+jutterswet-snede2-functies	case1-positief	P1	peilLabel		eager	generated	Peiling JW1 - Texel	Peiling JW1 - Texel
+jutterswet-snede2-functies	case1-positief	P1	samengevoegd		eager	interpreter	JW1:Texel	JW1:Texel
+jutterswet-snede2-functies	case1-positief	P1	samengevoegd		eager	generated	JW1:Texel	JW1:Texel
+jutterswet-snede2-functies	case1-positief	P1	actueelJaar		eager	interpreter	2025	2025
+jutterswet-snede2-functies	case1-positief	P1	actueelJaar		eager	generated	2025	2025
+jutterswet-snede2-functies	case1-positief	P1	actueleDatum		eager	interpreter	2025-07-01	2025-07-01
+jutterswet-snede2-functies	case1-positief	P1	actueleDatum		eager	generated	2025-07-01	2025-07-01
+jutterswet-snede2-functies	case1-positief	P1	begrensdeOpbrengst		eager	interpreter	5	5
+jutterswet-snede2-functies	case1-positief	P1	begrensdeOpbrengst		eager	generated	5	5
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	afgerondBeneden		eager	interpreter	-3	-3
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	afgerondBeneden		eager	generated	-3	-3
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	afgerondBoven		eager	interpreter	-2	-2
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	afgerondBoven		eager	generated	-2	-2
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	afgerondRekenkundig		eager	interpreter	-2	-2
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	afgerondRekenkundig		eager	generated	-2	-2
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	afgerondNaarNul		eager	interpreter	-2	-2
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	afgerondNaarNul		eager	generated	-2	-2
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	afgerondVanNul		eager	interpreter	-3	-3
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	afgerondVanNul		eager	generated	-3	-3
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	afgerondFijn		eager	interpreter	-2.3	-2.3
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	afgerondFijn		eager	generated	-2.3	-2.3
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	zijde		eager	interpreter	4	4
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	zijde		eager	generated	4	4
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	absoluteAfwijking		eager	interpreter	12	12
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	absoluteAfwijking		eager	generated	12	12
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	nettoOpbrengst		eager	interpreter	-7	-7
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	nettoOpbrengst		eager	generated	-7	-7
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	totaleBreedte		eager	interpreter	1002.50	1002.50
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	totaleBreedte		eager	generated	1002.50	1002.50
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	duurJaren		eager	interpreter	0	0
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	duurJaren		eager	generated	0	0
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	duurMaanden		eager	interpreter	0	0
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	duurMaanden		eager	generated	0	0
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	duurWeken		eager	interpreter	-2	-2
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	duurWeken		eager	generated	-2	-2
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	duurDagen		eager	interpreter	-14	-14
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	duurDagen		eager	generated	-14	-14
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	absDuurDagen		eager	interpreter	14	14
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	absDuurDagen		eager	generated	14	14
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	paasdatum		eager	interpreter	2025-04-20	2025-04-20
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	paasdatum		eager	generated	2025-04-20	2025-04-20
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	volgendeMaand		eager	interpreter	2025-07-15	2025-07-15
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	volgendeMaand		eager	generated	2025-07-15	2025-07-15
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	peilLabel		eager	interpreter	Peiling JW2 - Vlieland	Peiling JW2 - Vlieland
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	peilLabel		eager	generated	Peiling JW2 - Vlieland	Peiling JW2 - Vlieland
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	samengevoegd		eager	interpreter	JW2:Vlieland	JW2:Vlieland
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	samengevoegd		eager	generated	JW2:Vlieland	JW2:Vlieland
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	actueelJaar		eager	interpreter	2026	2026
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	actueelJaar		eager	generated	2026	2026
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	actueleDatum		eager	interpreter	2026-02-15	2026-02-15
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	actueleDatum		eager	generated	2026-02-15	2026-02-15
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	begrensdeOpbrengst		eager	interpreter	0	0
+jutterswet-snede2-functies	case2-negatief-en-leeg	P2	begrensdeOpbrengst		eager	generated	0	0
