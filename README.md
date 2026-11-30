@@ -28,7 +28,8 @@ alef-bridge heeft geen semantiek van zichzelf: een vraag over wat een regel bete
   referentie-interpreter `ref`, de Clingo- en de Drools-backend, en de frontends.
 - **regelspraak-toolchain** is de distributie aan de bronkant: CLI, service, Docker en Helm rond uchar's
   RegelSpraak-frontend en Drools-backend, met uchar als submodule.
-- **alef-bridge** is de kant van de uitvoering in ALEF: ALEF zelf draaien, nu om te meten, later als backend.
+- **alef-bridge** is de kant van de uitvoering in ALEF: ALEF zelf draaien om te meten én als externe
+  backend van uchar (`translator/`).
 
 ## Versies
 
@@ -65,6 +66,22 @@ make check                                              # alles na elkaar, met v
 `scripts/run.sh <naam> <commando>` start een container `alef-bridge-<naam>` met `--rm`; de repository staat
 daarin op `/bridge`, de ALEF-kopie op `/alef` (volume `alef-bridge-alef`), de Maven-repository in het volume
 `alef-bridge-m2`. Een container stop je op naam: `docker stop alef-bridge-<naam>`.
+
+### Vertalen (`translator/`)
+
+De Java 21-vertaler (`translator/`, zie `translator/README.md` voor alle vlaggen en `ALF-*`-codes) bouwt
+offline op de host en voert `--check` lokaal uit zonder Docker/MPS:
+
+```
+mvn -o -f translator/pom.xml package                                     # bouwt shaded jar + JUnit-tests
+java -jar translator/target/alef-translator-shaded.jar --check \
+  --mode lazy ../uchar/corpus/golden/anchor/jutterswet-jutheffing        # lokale preflight (exit 0 of 2)
+ALEF_SOURCE=../uchar/corpus/golden scripts/run.sh export-model \
+  java -jar /bridge/translator/target/alef-translator-shaded.jar export \
+    --alef /alef --mode lazy --profile model \
+    --solution AlefBridge_IrGoldenModels --out /bridge/alef-models/IrGoldenModels --clean \
+    /alef-source/anchor/jutterswet-jutheffing                            # schoon ALEF-model (of --profile oracle)
+```
 
 `scripts/container/mps-config.sh` zet de path variable `alef.home` (ALEF's README, §Developing punt 5) zonder
 klikken in `~/.config/JetBrains/MPS2025.1/options/path.macros.xml`, voor wie de MPS-GUI in de container opent.
@@ -122,4 +139,5 @@ testmodellen (`alef-models/README.md`). ALEF zelf staat niet in deze repository.
 
 ## Open
 
-Zie het `Result:` van `backlog/done/20261104-alef-in-a-container.md`.
+Zie het `Result:` van `backlog/done/20261104-alef-in-a-container.md` en
+`backlog/done/20261104-ir-to-alef-model.md`.

@@ -5,11 +5,12 @@
 The bridge from **uchar** to **ALEF**, the Agile Law Execution Factory of the Belastingdienst (EUPL-1.2): ALEF run
 in a container with the real MPS generator and the real interpreter, on a recorded ALEF commit. It has two roles:
 
-1. **Now: measuring.** Where the RegelSpraak specification is silent, uchar follows ALEF's reading (the owner's
+1. **Measuring.** Where the RegelSpraak specification is silent, uchar follows ALEF's reading (the owner's
    decision: ALEF is uchar's norm source there). This repository runs a question as ALEF test models through ALEF's
    generated code (lazy and eager) and its interpreter, and reports what ALEF does.
-2. **Later: an external backend of uchar.** A translator from the uchar IR to ALEF models, the counterpart of uchar's
-   `backends/drools`. It lives outside uchar because ALEF and models derived from it are EUPL-1.2.
+2. **External backend of uchar (`translator/`).** A Java 21 translator from `uchar-ir-v1` (and optional
+   `uchar-case-v0`) to ALEF models (MPS persistence 9), the counterpart of uchar's `backends/drools`. It lives
+   outside uchar because ALEF and models derived from it are EUPL-1.2.
 
 It has **no semantics of its own**. A question about what a rule means is a card in uchar; this repository only
 reports, with the commands and the measured output, what ALEF does with it. `README.md` is the map.
@@ -22,8 +23,8 @@ reports, with the commands and the measured output, what ALEF does with it. `REA
   `.gitignore` ignores. A deviation from ALEF's own build is made outside ALEF's files (an environment variable, a
   shim in the image, a derived build script under the copy's `build/`) and named in `README.md`.
 - **Models derived from ALEF are EUPL-1.2 and live in `alef-models/`**, which says so in its own README. This holds
-  for anything copied from or written against ALEF's test models (the measurement models, their solution
-  descriptor). The tools that write them (`measure/`) are own code.
+  for anything copied from or written against ALEF's test models (the measurement models, the translated solutions,
+  their solution descriptors). The tools that write them (`measure/` and `translator/`) are own code.
 - **No text from the RegelSpraak specification**, which carries "Alle rechten voorbehouden". Programs written in
   RegelSpraak and own Jutterswet names are fine.
 - **No machine-local paths** in committed files, except in the instructions of `README.md`.
@@ -38,6 +39,7 @@ reports, with the commands and the measured output, what ALEF does with it. `REA
 
 ```
 scripts/fetch-alef.sh [source]     # the ALEF copy in the volume alef-bridge-alef, on ALEF_COMMIT
+mvn -o -f translator/pom.xml test  # local Java 21 preflight / deterministic-ID / export tests (no Docker)
 make check                         # scripts/check.sh, see below
 ```
 
