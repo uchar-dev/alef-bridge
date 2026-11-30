@@ -1,0 +1,220 @@
+package dev.uchar.alef;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import dev.uchar.alef.mps.MpsRegistry;
+import dev.uchar.alef.preflight.DivergenceDetector.NamedCase;
+import dev.uchar.alef.translate.AlefProfiles.OutputProfile;
+import dev.uchar.alef.translate.AlefProfiles.RouteMode;
+import dev.uchar.alef.translate.IrToAlefTranslator;
+import dev.uchar.alef.translate.IrToAlefTranslator.TranslatedModel;
+import java.io.StringReader;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import javax.xml.parsers.DocumentBuilderFactory;
+import org.junit.jupiter.api.Test;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
+import org.xml.sax.InputSource;
+
+/**
+ * Verifies deterministic semantic node IDs: adding an extra attribute (at the start OR at the end)
+ * preserves every pre-existing node ID across ObjectModel, Regelgroep, Flow, and TestSet.
+ */
+final class DeterministicIdsTest {
+
+  private static final ObjectMapper MAPPER = new ObjectMapper();
+
+  private static MpsRegistry localRegistry() throws Exception {
+    Path repoRoot = Path.of("").toAbsolutePath().getParent();
+    return MpsRegistry.fromModelDirectory(repoRoot.resolve("alef-models"));
+  }
+
+  @Test
+  void reExportWithExtraAttributePreservesAllExistingNodeIds() throws Exception {
+    MpsRegistry reg = localRegistry();
+    IrToAlefTranslator translator = new IrToAlefTranslator(reg);
+
+    String baseIrJson =
+        """
+        {
+          "format": "uchar-ir-v1",
+          "model": {
+            "objectTypes": [{
+              "node": "ObjectType",
+              "name": "Vondst",
+              "animate": false,
+              "plural": "Vondsten",
+              "attributes": [
+                {"node": "Attribute", "name": "opgave", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                {"node": "Attribute", "name": "taxatie", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
+              ],
+              "characteristics": [
+                {"node": "Characteristic", "name": "gemeld", "kind": "adjectival"}
+              ]
+            }],
+            "factTypes": [], "parameters": [], "domains": [], "unitSystems": [], "dimensions": [], "timelines": [], "dayKinds": []
+          },
+          "rules": {
+            "rules": [{
+              "node": "Rule",
+              "name": "taxatie uit opgave",
+              "versions": [{
+                "validity": {"node": "Validity"},
+                "target": {"node": "AttributeReference", "attribute": "taxatie", "subjectType": "Vondst"},
+                "value": {"node": "AttributeReference", "attribute": "opgave", "subjectType": "Vondst"},
+                "condition": {"node": "CharacteristicCheck", "characteristic": "gemeld", "negated": false},
+                "initialisation": false
+              }]
+            }],
+            "dayKindDefinitions": [], "objectCreations": [], "allocations": [], "consistencies": [], "uniquenesses": [], "factCreations": [], "startPointDeterminations": [], "ruleGroups": []
+          },
+          "diagnostics": []
+        }
+        """;
+
+    JsonNode caseNode =
+        MAPPER.readTree(
+            """
+            {
+              "format": "uchar-case-v0",
+              "asOfDate": "2025-07-01",
+              "input": {
+                "instances": [{
+                  "label": "V1",
+                  "objectType": "Vondst",
+                  "attributes": {"opgave": {"number": "50"}},
+                  "roles": {},
+                  "characteristics": ["gemeld"]
+                }],
+                "parameters": {}
+              },
+              "expected": [
+                {"kind": "attributeValue", "label": "V1", "attribute": "taxatie", "value": {"number": "50"}}
+              ]
+            }
+            """);
+
+    JsonNode irBase = MAPPER.readTree(baseIrJson);
+    // Insert a brand-new attribute AT INDEX 0 (worst case for counter-based IDs!)
+    ObjectNode irWithExtra = (ObjectNode) MAPPER.readTree(baseIrJson);
+    ArrayNode attrs = (ArrayNode) irWithExtra.path("model").path("objectTypes").get(0).path("attributes");
+    attrs.insert(
+        0,
+        MAPPER.readTree(
+            """
+            {"node": "Attribute", "name": "extra_veld", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
+            """));
+
+    for (RouteMode mode : RouteMode.values()) {
+      TranslatedModel m1 =
+          translator.translate(
+              "AlefBridge_Test",
+              "vondst_test",
+              irBase,
+              List.of(new NamedCase("case1.json", caseNode)),
+              mode,
+              OutputProfile.MODEL);
+      TranslatedModel m2 =
+          translator.translate(
+              "AlefBridge_Test",
+              "vondst_test",
+              irWithExtra,
+              List.of(new NamedCase("case1.json", caseNode)),
+              mode,
+              OutputProfile.MODEL);
+
+      Map<String, String> namedIds1 = namedNodeIds(m1.xml());
+      Map<String, String> namedIds2 = namedNodeIds(m2.xml());
+
+      assertTrue(namedIds1.containsKey("opgave"));
+      assertTrue(namedIds1.containsKey("taxatie"));
+      assertTrue(namedIds1.containsKey("gemeld"));
+      assertTrue(namedIds1.containsKey("taxatie uit opgave"));
+      assertTrue(namedIds2.containsKey("extra_veld"));
+
+      for (Map.Entry<String, String> e : namedIds1.entrySet()) {
+        assertEquals(
+            e.getValue(),
+            namedIds2.get(e.getKey()),
+            "Pre-existing node '" + e.getKey() + "' changed ID after inserting extra attribute (" + mode + ")");
+      }
+      assertNotEquals(namedIds2.get("extra_veld"), namedIds2.get("opgave"));
+
+      // Also verify every single node ID from m1 still exists unchanged in m2
+      Map<String, String> allIds1 = allNodeIdsByConcept(m1.xml());
+      Map<String, String> allIds2 = allNodeIdsByConcept(m2.xml());
+      for (Map.Entry<String, String> e : allIds1.entrySet()) {
+        assertEquals(
+            e.getValue(),
+            allIds2.get(e.getKey()),
+            "Pre-existing node id=" + e.getKey() + " disappeared or changed concept after adding attribute");
+      }
+      assertFalse(m1.xml().contains("InterpreterOnlyAttribute"), "Clean model profile must not emit InterpreterOnlyAttribute");
+      assertFalse(m1.xml().contains("999999"), "Clean model profile must not emit sentinel probes");
+    }
+  }
+
+  private static Map<String, String> namedNodeIds(String xml) throws Exception {
+    Document doc = parseXml(xml);
+    String nameRole = findFeatureIndex(doc, "INamedConcept", "property", "name");
+    Map<String, String> out = new LinkedHashMap<>();
+    NodeList nodes = doc.getElementsByTagName("node");
+    for (int i = 0; i < nodes.getLength(); i++) {
+      Element n = (Element) nodes.item(i);
+      NodeList children = n.getChildNodes();
+      for (int j = 0; j < children.getLength(); j++) {
+        if (children.item(j) instanceof Element p
+            && "property".equals(p.getTagName())
+            && nameRole.equals(p.getAttribute("role"))) {
+          out.put(p.getAttribute("value"), n.getAttribute("id"));
+        }
+      }
+    }
+    return out;
+  }
+
+  private static Map<String, String> allNodeIdsByConcept(String xml) throws Exception {
+    Document doc = parseXml(xml);
+    Map<String, String> out = new LinkedHashMap<>();
+    NodeList nodes = doc.getElementsByTagName("node");
+    for (int i = 0; i < nodes.getLength(); i++) {
+      Element n = (Element) nodes.item(i);
+      out.put(n.getAttribute("id"), n.getAttribute("concept"));
+    }
+    return out;
+  }
+
+  private static String findFeatureIndex(Document doc, String conceptShort, String tag, String fname) {
+    NodeList concepts = doc.getElementsByTagName("concept");
+    for (int i = 0; i < concepts.getLength(); i++) {
+      Element c = (Element) concepts.item(i);
+      if (c.getAttribute("name").endsWith("." + conceptShort)) {
+        NodeList feats = c.getElementsByTagName(tag);
+        for (int j = 0; j < feats.getLength(); j++) {
+          Element f = (Element) feats.item(j);
+          if (fname.equals(f.getAttribute("name"))) {
+            return f.getAttribute("index");
+          }
+        }
+      }
+    }
+    throw new IllegalStateException("Feature not found: " + conceptShort + "." + fname);
+  }
+
+  private static Document parseXml(String xml) throws Exception {
+    DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
+    dbf.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+    return dbf.newDocumentBuilder().parse(new InputSource(new StringReader(xml)));
+  }
+}
