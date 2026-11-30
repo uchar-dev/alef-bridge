@@ -1,0 +1,309 @@
+doc	case	instance	member	month	mode	route	reading	golden
+jutterswet-jutheffing	case1-tarief-2025	A1	jutheffing		lazy	interpreter	230	230
+jutterswet-jutheffing	case1-tarief-2025	A1	jutheffing		lazy	generated	230	230
+jutterswet-jutheffing	case1-tarief-2025	A1	registratiegetal		lazy	interpreter	201	201
+jutterswet-jutheffing	case1-tarief-2025	A1	registratiegetal		lazy	generated	201	201
+jutterswet-jutheffing	case2-tarief-2026	A1	jutheffing		lazy	interpreter	270	270
+jutterswet-jutheffing	case2-tarief-2026	A1	jutheffing		lazy	generated	270	270
+jutterswet-jutheffing	case2-tarief-2026	A1	registratiegetal		lazy	interpreter	201	201
+jutterswet-jutheffing	case2-tarief-2026	A1	registratiegetal		lazy	generated	201	201
+jutterswet-jutheffing	case3-buiten-elk-venster	A1	jutheffing		lazy	interpreter	leeg	leeg
+jutterswet-jutheffing	case3-buiten-elk-venster	A1	jutheffing		lazy	generated	leeg	leeg
+jutterswet-jutheffing	case3-buiten-elk-venster	A1	registratiegetal		lazy	interpreter	201	201
+jutterswet-jutheffing	case3-buiten-elk-venster	A1	registratiegetal		lazy	generated	201	201
+jutterswet-jutheffing	case1-tarief-2025	A1	jutheffing		eager	interpreter	230	230
+jutterswet-jutheffing	case1-tarief-2025	A1	jutheffing		eager	generated	230	230
+jutterswet-jutheffing	case1-tarief-2025	A1	registratiegetal		eager	interpreter	201	201
+jutterswet-jutheffing	case1-tarief-2025	A1	registratiegetal		eager	generated	201	201
+jutterswet-jutheffing	case2-tarief-2026	A1	jutheffing		eager	interpreter	270	270
+jutterswet-jutheffing	case2-tarief-2026	A1	jutheffing		eager	generated	270	270
+jutterswet-jutheffing	case2-tarief-2026	A1	registratiegetal		eager	interpreter	201	201
+jutterswet-jutheffing	case2-tarief-2026	A1	registratiegetal		eager	generated	201	201
+jutterswet-jutheffing	case3-buiten-elk-venster	A1	jutheffing		eager	interpreter	leeg	leeg
+jutterswet-jutheffing	case3-buiten-elk-venster	A1	jutheffing		eager	generated	leeg	leeg
+jutterswet-jutheffing	case3-buiten-elk-venster	A1	registratiegetal		eager	interpreter	201	201
+jutterswet-jutheffing	case3-buiten-elk-venster	A1	registratiegetal		eager	generated	201	201
+jutterswet-hardheidsoverschot	case1	J1	drempeloverschot		lazy	interpreter	2	2
+jutterswet-hardheidsoverschot	case1	J1	drempeloverschot		lazy	generated	2	2
+jutterswet-hardheidsoverschot	case1	J1	hardheidsoverschot		lazy	interpreter	8	8
+jutterswet-hardheidsoverschot	case1	J1	hardheidsoverschot		lazy	generated	8	8
+jutterswet-hardheidsoverschot	case1	J1	jaarsom		lazy	interpreter	10	10
+jutterswet-hardheidsoverschot	case1	J1	jaarsom		lazy	generated	10	10
+jutterswet-hardheidsoverschot	case2	J1	drempeloverschot		lazy	interpreter	-7	-7
+jutterswet-hardheidsoverschot	case2	J1	drempeloverschot		lazy	generated	-7	-7
+jutterswet-hardheidsoverschot	case2	J1	hardheidsoverschot		lazy	interpreter	-1	-1
+jutterswet-hardheidsoverschot	case2	J1	hardheidsoverschot		lazy	generated	-1	-1
+jutterswet-hardheidsoverschot	case2	J1	jaarsom		lazy	interpreter	-8	-8
+jutterswet-hardheidsoverschot	case2	J1	jaarsom		lazy	generated	-8	-8
+jutterswet-hardheidsoverschot	case1	J1	drempeloverschot		eager	interpreter	2	2
+jutterswet-hardheidsoverschot	case1	J1	drempeloverschot		eager	generated	2	2
+jutterswet-hardheidsoverschot	case1	J1	hardheidsoverschot		eager	interpreter	8	8
+jutterswet-hardheidsoverschot	case1	J1	hardheidsoverschot		eager	generated	8	8
+jutterswet-hardheidsoverschot	case1	J1	jaarsom		eager	interpreter	10	10
+jutterswet-hardheidsoverschot	case1	J1	jaarsom		eager	generated	10	10
+jutterswet-hardheidsoverschot	case2	J1	drempeloverschot		eager	interpreter	-7	-7
+jutterswet-hardheidsoverschot	case2	J1	drempeloverschot		eager	generated	-7	-7
+jutterswet-hardheidsoverschot	case2	J1	hardheidsoverschot		eager	interpreter	-1	-1
+jutterswet-hardheidsoverschot	case2	J1	hardheidsoverschot		eager	generated	-1	-1
+jutterswet-hardheidsoverschot	case2	J1	jaarsom		eager	interpreter	-8	-8
+jutterswet-hardheidsoverschot	case2	J1	jaarsom		eager	generated	-8	-8
+jutterswet-waardering-v0vorm	case1-berekend	M	waardering		lazy	interpreter	50	50
+jutterswet-waardering-v0vorm	case1-berekend	M	waardering		lazy	generated	50	50
+jutterswet-waardering-v0vorm	case2-init	M	waardering		lazy	interpreter	25	25
+jutterswet-waardering-v0vorm	case2-init	M	waardering		lazy	generated	25	25
+jutterswet-waardering-v0vorm	case3-input-blijft	M	waardering		lazy	interpreter	40	40
+jutterswet-waardering-v0vorm	case3-input-blijft	M	waardering		lazy	generated	40	40
+jutterswet-waardering-v0vorm	case4-berekend-over-input	M	waardering		lazy	interpreter	50	50
+jutterswet-waardering-v0vorm	case4-berekend-over-input	M	waardering		lazy	generated	50	50
+jutterswet-waardering-v0vorm	case5-leeg-doorval-init	M	waardering		lazy	interpreter	25	25
+jutterswet-waardering-v0vorm	case5-leeg-doorval-init	M	waardering		lazy	generated	25	25
+jutterswet-waardering-v0vorm	case6-leeg-doorval-input	M	waardering		lazy	interpreter	40	40
+jutterswet-waardering-v0vorm	case6-leeg-doorval-input	M	waardering		lazy	generated	40	40
+jutterswet-waardering-v0vorm	case1-berekend	M	waardering		eager	interpreter	50	50
+jutterswet-waardering-v0vorm	case1-berekend	M	waardering		eager	generated	50	50
+jutterswet-waardering-v0vorm	case2-init	M	waardering		eager	interpreter	25	25
+jutterswet-waardering-v0vorm	case2-init	M	waardering		eager	generated	25	25
+jutterswet-waardering-v0vorm	case3-input-blijft	M	waardering		eager	interpreter	40	40
+jutterswet-waardering-v0vorm	case3-input-blijft	M	waardering		eager	generated	40	40
+jutterswet-waardering-v0vorm	case4-berekend-over-input	M	waardering		eager	interpreter	50	50
+jutterswet-waardering-v0vorm	case4-berekend-over-input	M	waardering		eager	generated	50	50
+jutterswet-waardering-v0vorm	case5-leeg-doorval-init	M	waardering		eager	interpreter	25	25
+jutterswet-waardering-v0vorm	case5-leeg-doorval-init	M	waardering		eager	generated	25	25
+jutterswet-waardering-v0vorm	case6-leeg-doorval-input	M	waardering		eager	interpreter	40	40
+jutterswet-waardering-v0vorm	case6-leeg-doorval-input	M	waardering		eager	generated	25	40
+jutterswet-sluitregister	case1-gelijk	R1	sluitend		lazy	interpreter	true	true
+jutterswet-sluitregister	case1-gelijk	R1	sluitend		lazy	generated	true	true
+jutterswet-sluitregister	case1-gelijk	R1	afwijkend		lazy	interpreter	false	false
+jutterswet-sluitregister	case1-gelijk	R1	afwijkend		lazy	generated	false	false
+jutterswet-sluitregister	case2-verschil	R1	sluitend		lazy	interpreter	false	false
+jutterswet-sluitregister	case2-verschil	R1	sluitend		lazy	generated	false	false
+jutterswet-sluitregister	case2-verschil	R1	afwijkend		lazy	interpreter	true	true
+jutterswet-sluitregister	case2-verschil	R1	afwijkend		lazy	generated	true	true
+jutterswet-sluitregister	case3-half-leeg	R1	sluitend		lazy	interpreter	false	false
+jutterswet-sluitregister	case3-half-leeg	R1	sluitend		lazy	generated	false	false
+jutterswet-sluitregister	case3-half-leeg	R1	afwijkend		lazy	interpreter	true	true
+jutterswet-sluitregister	case3-half-leeg	R1	afwijkend		lazy	generated	true	true
+jutterswet-sluitregister	case4-beide-leeg	R1	sluitend		lazy	interpreter	true	true
+jutterswet-sluitregister	case4-beide-leeg	R1	sluitend		lazy	generated	true	true
+jutterswet-sluitregister	case4-beide-leeg	R1	afwijkend		lazy	interpreter	false	false
+jutterswet-sluitregister	case4-beide-leeg	R1	afwijkend		lazy	generated	false	false
+jutterswet-sluitregister	case1-gelijk	R1	sluitend		eager	interpreter	true	true
+jutterswet-sluitregister	case1-gelijk	R1	sluitend		eager	generated	true	true
+jutterswet-sluitregister	case1-gelijk	R1	afwijkend		eager	interpreter	false	false
+jutterswet-sluitregister	case1-gelijk	R1	afwijkend		eager	generated	false	false
+jutterswet-sluitregister	case2-verschil	R1	sluitend		eager	interpreter	false	false
+jutterswet-sluitregister	case2-verschil	R1	sluitend		eager	generated	false	false
+jutterswet-sluitregister	case2-verschil	R1	afwijkend		eager	interpreter	true	true
+jutterswet-sluitregister	case2-verschil	R1	afwijkend		eager	generated	true	true
+jutterswet-sluitregister	case3-half-leeg	R1	sluitend		eager	interpreter	false	false
+jutterswet-sluitregister	case3-half-leeg	R1	sluitend		eager	generated	false	false
+jutterswet-sluitregister	case3-half-leeg	R1	afwijkend		eager	interpreter	true	true
+jutterswet-sluitregister	case3-half-leeg	R1	afwijkend		eager	generated	true	true
+jutterswet-sluitregister	case4-beide-leeg	R1	sluitend		eager	interpreter	true	true
+jutterswet-sluitregister	case4-beide-leeg	R1	sluitend		eager	generated	true	true
+jutterswet-sluitregister	case4-beide-leeg	R1	afwijkend		eager	interpreter	false	false
+jutterswet-sluitregister	case4-beide-leeg	R1	afwijkend		eager	generated	false	false
+jutterswet-penningdrempel	case	J1	penninggerechtigd		lazy	interpreter	true	true
+jutterswet-penningdrempel	case	J1	penninggerechtigd		lazy	generated	true	true
+jutterswet-penningdrempel	case	J2	penninggerechtigd		lazy	interpreter	false	false
+jutterswet-penningdrempel	case	J2	penninggerechtigd		lazy	generated	false	false
+jutterswet-penningdrempel	case	J1	penninggerechtigd		eager	interpreter	true	true
+jutterswet-penningdrempel	case	J1	penninggerechtigd		eager	generated	true	true
+jutterswet-penningdrempel	case	J2	penninggerechtigd		eager	interpreter	false	false
+jutterswet-penningdrempel	case	J2	penninggerechtigd		eager	generated	false	false
+jutterswet-keurstaat	case1-gaaf	V1	veilbaar		lazy	interpreter	true	true
+jutterswet-keurstaat	case1-gaaf	V1	veilbaar		lazy	generated	true	true
+jutterswet-keurstaat	case1-gaaf	V1	afgekeurd		lazy	interpreter	false	false
+jutterswet-keurstaat	case1-gaaf	V1	afgekeurd		lazy	generated	false	false
+jutterswet-keurstaat	case1-gaaf	V1	oordeel		lazy	interpreter	gaaf	gaaf
+jutterswet-keurstaat	case1-gaaf	V1	oordeel		lazy	generated	gaaf	gaaf
+jutterswet-keurstaat	case1-gaaf	V1	stempel		lazy	interpreter	gaaf	gaaf
+jutterswet-keurstaat	case1-gaaf	V1	stempel		lazy	generated	gaaf	gaaf
+jutterswet-keurstaat	case2-beschadigd	V1	veilbaar		lazy	interpreter	false	false
+jutterswet-keurstaat	case2-beschadigd	V1	veilbaar		lazy	generated	false	false
+jutterswet-keurstaat	case2-beschadigd	V1	afgekeurd		lazy	interpreter	true	true
+jutterswet-keurstaat	case2-beschadigd	V1	afgekeurd		lazy	generated	true	true
+jutterswet-keurstaat	case2-beschadigd	V1	oordeel		lazy	interpreter	beschadigd	beschadigd
+jutterswet-keurstaat	case2-beschadigd	V1	oordeel		lazy	generated	beschadigd	beschadigd
+jutterswet-keurstaat	case2-beschadigd	V1	stempel		lazy	interpreter	leeg	leeg
+jutterswet-keurstaat	case2-beschadigd	V1	stempel		lazy	generated	leeg	leeg
+jutterswet-keurstaat	case3-leeg-staat	V1	veilbaar		lazy	interpreter	false	false
+jutterswet-keurstaat	case3-leeg-staat	V1	veilbaar		lazy	generated	false	false
+jutterswet-keurstaat	case3-leeg-staat	V1	afgekeurd		lazy	interpreter	true	true
+jutterswet-keurstaat	case3-leeg-staat	V1	afgekeurd		lazy	generated	true	true
+jutterswet-keurstaat	case3-leeg-staat	V1	oordeel		lazy	interpreter	leeg	leeg
+jutterswet-keurstaat	case3-leeg-staat	V1	oordeel		lazy	generated	leeg	leeg
+jutterswet-keurstaat	case3-leeg-staat	V1	stempel		lazy	interpreter	leeg	leeg
+jutterswet-keurstaat	case3-leeg-staat	V1	stempel		lazy	generated	leeg	leeg
+jutterswet-keurstaat	case3-leeg-staat	V2	afgekeurd		lazy	interpreter	true	true
+jutterswet-keurstaat	case3-leeg-staat	V2	afgekeurd		lazy	generated	true	true
+jutterswet-keurstaat	case3-leeg-staat	V2	oordeel		lazy	interpreter	wrakhout	wrakhout
+jutterswet-keurstaat	case3-leeg-staat	V2	oordeel		lazy	generated	wrakhout	wrakhout
+jutterswet-keurstaat	case1-gaaf	V1	veilbaar		eager	interpreter	true	true
+jutterswet-keurstaat	case1-gaaf	V1	veilbaar		eager	generated	true	true
+jutterswet-keurstaat	case1-gaaf	V1	afgekeurd		eager	interpreter	false	false
+jutterswet-keurstaat	case1-gaaf	V1	afgekeurd		eager	generated	false	false
+jutterswet-keurstaat	case1-gaaf	V1	oordeel		eager	interpreter	gaaf	gaaf
+jutterswet-keurstaat	case1-gaaf	V1	oordeel		eager	generated	gaaf	gaaf
+jutterswet-keurstaat	case1-gaaf	V1	stempel		eager	interpreter	gaaf	gaaf
+jutterswet-keurstaat	case1-gaaf	V1	stempel		eager	generated	gaaf	gaaf
+jutterswet-keurstaat	case2-beschadigd	V1	veilbaar		eager	interpreter	false	false
+jutterswet-keurstaat	case2-beschadigd	V1	veilbaar		eager	generated	false	false
+jutterswet-keurstaat	case2-beschadigd	V1	afgekeurd		eager	interpreter	true	true
+jutterswet-keurstaat	case2-beschadigd	V1	afgekeurd		eager	generated	true	true
+jutterswet-keurstaat	case2-beschadigd	V1	oordeel		eager	interpreter	beschadigd	beschadigd
+jutterswet-keurstaat	case2-beschadigd	V1	oordeel		eager	generated	beschadigd	beschadigd
+jutterswet-keurstaat	case2-beschadigd	V1	stempel		eager	interpreter	leeg	leeg
+jutterswet-keurstaat	case2-beschadigd	V1	stempel		eager	generated	leeg	leeg
+jutterswet-keurstaat	case3-leeg-staat	V1	veilbaar		eager	interpreter	false	false
+jutterswet-keurstaat	case3-leeg-staat	V1	veilbaar		eager	generated	false	false
+jutterswet-keurstaat	case3-leeg-staat	V1	afgekeurd		eager	interpreter	true	true
+jutterswet-keurstaat	case3-leeg-staat	V1	afgekeurd		eager	generated	true	true
+jutterswet-keurstaat	case3-leeg-staat	V1	oordeel		eager	interpreter	leeg	leeg
+jutterswet-keurstaat	case3-leeg-staat	V1	oordeel		eager	generated	leeg	leeg
+jutterswet-keurstaat	case3-leeg-staat	V1	stempel		eager	interpreter	leeg	leeg
+jutterswet-keurstaat	case3-leeg-staat	V1	stempel		eager	generated	leeg	leeg
+jutterswet-keurstaat	case3-leeg-staat	V2	afgekeurd		eager	interpreter	true	true
+jutterswet-keurstaat	case3-leeg-staat	V2	afgekeurd		eager	generated	true	true
+jutterswet-keurstaat	case3-leeg-staat	V2	oordeel		eager	interpreter	wrakhout	wrakhout
+jutterswet-keurstaat	case3-leeg-staat	V2	oordeel		eager	generated	wrakhout	wrakhout
+jutterswet-borgvlag	case1-geborgd	B1	afgehandeld		lazy	interpreter	true	true
+jutterswet-borgvlag	case1-geborgd	B1	afgehandeld		lazy	generated	true	true
+jutterswet-borgvlag	case1-geborgd	B1	openstaand		lazy	interpreter	false	false
+jutterswet-borgvlag	case1-geborgd	B1	openstaand		lazy	generated	false	false
+jutterswet-borgvlag	case1-geborgd	B1	betwist		lazy	interpreter	false	false
+jutterswet-borgvlag	case1-geborgd	B1	betwist		lazy	generated	false	false
+jutterswet-borgvlag	case1-geborgd	B1	geborgd		lazy	interpreter	true	true
+jutterswet-borgvlag	case1-geborgd	B1	geborgd		lazy	generated	true	true
+jutterswet-borgvlag	case2-niet-geborgd	B1	afgehandeld		lazy	interpreter	false	false
+jutterswet-borgvlag	case2-niet-geborgd	B1	afgehandeld		lazy	generated	false	false
+jutterswet-borgvlag	case2-niet-geborgd	B1	openstaand		lazy	interpreter	true	true
+jutterswet-borgvlag	case2-niet-geborgd	B1	openstaand		lazy	generated	true	true
+jutterswet-borgvlag	case2-niet-geborgd	B1	betwist		lazy	interpreter	true	true
+jutterswet-borgvlag	case2-niet-geborgd	B1	betwist		lazy	generated	true	true
+jutterswet-borgvlag	case2-niet-geborgd	B1	geborgd		lazy	interpreter	false	false
+jutterswet-borgvlag	case2-niet-geborgd	B1	geborgd		lazy	generated	false	false
+jutterswet-borgvlag	case3-leeg-vlag	B1	afgehandeld		lazy	interpreter	false	false
+jutterswet-borgvlag	case3-leeg-vlag	B1	afgehandeld		lazy	generated	false	false
+jutterswet-borgvlag	case3-leeg-vlag	B1	openstaand		lazy	interpreter	false	false
+jutterswet-borgvlag	case3-leeg-vlag	B1	openstaand		lazy	generated	false	false
+jutterswet-borgvlag	case3-leeg-vlag	B1	betwist		lazy	interpreter	true	true
+jutterswet-borgvlag	case3-leeg-vlag	B1	betwist		lazy	generated	true	true
+jutterswet-borgvlag	case3-leeg-vlag	B2	afgehandeld		lazy	interpreter	true	true
+jutterswet-borgvlag	case3-leeg-vlag	B2	afgehandeld		lazy	generated	true	true
+jutterswet-borgvlag	case1-geborgd	B1	afgehandeld		eager	interpreter	true	true
+jutterswet-borgvlag	case1-geborgd	B1	afgehandeld		eager	generated	true	true
+jutterswet-borgvlag	case1-geborgd	B1	openstaand		eager	interpreter	false	false
+jutterswet-borgvlag	case1-geborgd	B1	openstaand		eager	generated	false	false
+jutterswet-borgvlag	case1-geborgd	B1	betwist		eager	interpreter	false	false
+jutterswet-borgvlag	case1-geborgd	B1	betwist		eager	generated	false	false
+jutterswet-borgvlag	case1-geborgd	B1	geborgd		eager	interpreter	true	true
+jutterswet-borgvlag	case1-geborgd	B1	geborgd		eager	generated	true	true
+jutterswet-borgvlag	case2-niet-geborgd	B1	afgehandeld		eager	interpreter	false	false
+jutterswet-borgvlag	case2-niet-geborgd	B1	afgehandeld		eager	generated	false	false
+jutterswet-borgvlag	case2-niet-geborgd	B1	openstaand		eager	interpreter	true	true
+jutterswet-borgvlag	case2-niet-geborgd	B1	openstaand		eager	generated	true	true
+jutterswet-borgvlag	case2-niet-geborgd	B1	betwist		eager	interpreter	true	true
+jutterswet-borgvlag	case2-niet-geborgd	B1	betwist		eager	generated	true	true
+jutterswet-borgvlag	case2-niet-geborgd	B1	geborgd		eager	interpreter	false	false
+jutterswet-borgvlag	case2-niet-geborgd	B1	geborgd		eager	generated	false	false
+jutterswet-borgvlag	case3-leeg-vlag	B1	afgehandeld		eager	interpreter	false	false
+jutterswet-borgvlag	case3-leeg-vlag	B1	afgehandeld		eager	generated	false	false
+jutterswet-borgvlag	case3-leeg-vlag	B1	openstaand		eager	interpreter	false	false
+jutterswet-borgvlag	case3-leeg-vlag	B1	openstaand		eager	generated	false	false
+jutterswet-borgvlag	case3-leeg-vlag	B1	betwist		eager	interpreter	true	true
+jutterswet-borgvlag	case3-leeg-vlag	B1	betwist		eager	generated	true	true
+jutterswet-borgvlag	case3-leeg-vlag	B2	afgehandeld		eager	interpreter	true	true
+jutterswet-borgvlag	case3-leeg-vlag	B2	afgehandeld		eager	generated	true	true
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	kustloon	2025-01	lazy	interpreter	10	10
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	kustloon	2025-01	lazy	generated	10	10
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	kustloon	2025-02	lazy	interpreter	10	10
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	kustloon	2025-02	lazy	generated	10	10
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	kustloon	2025-03	lazy	interpreter	leeg	leeg
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	kustloon	2025-03	lazy	generated	leeg	leeg
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	kustloon	2025-04	lazy	interpreter	12	12
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	kustloon	2025-04	lazy	generated	12	12
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	kustloon	2025-06	lazy	interpreter	12	12
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	kustloon	2025-06	lazy	generated	12	12
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	kustloon	2025-07	lazy	interpreter	leeg	leeg
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	kustloon	2025-07	lazy	generated	leeg	leeg
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	stormloon	2025-01	lazy	interpreter	leeg	leeg
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	stormloon	2025-01	lazy	generated	leeg	leeg
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	stormloon	2025-02	lazy	interpreter	10	10
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	stormloon	2025-02	lazy	generated	10	10
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	stormloon	2025-03	lazy	interpreter	leeg	leeg
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	stormloon	2025-03	lazy	generated	leeg	leeg
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	stormloon	2025-04	lazy	interpreter	12	12
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	stormloon	2025-04	lazy	generated	12	12
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	stormloon	2025-05	lazy	interpreter	leeg	leeg
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	stormloon	2025-05	lazy	generated	leeg	leeg
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	stormloon	2025-07	lazy	interpreter	leeg	leeg
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	stormloon	2025-07	lazy	generated	leeg	leeg
+jutterswet-loonkopie	case2-zonder-stormwacht	J1	kustloon	2025-01	lazy	interpreter	10	10
+jutterswet-loonkopie	case2-zonder-stormwacht	J1	kustloon	2025-01	lazy	generated	10	10
+jutterswet-loonkopie	case2-zonder-stormwacht	J1	kustloon	2025-06	lazy	interpreter	10	10
+jutterswet-loonkopie	case2-zonder-stormwacht	J1	kustloon	2025-06	lazy	generated	10	10
+jutterswet-loonkopie	case2-zonder-stormwacht	J1	kustloon	2025-07	lazy	interpreter	leeg	leeg
+jutterswet-loonkopie	case2-zonder-stormwacht	J1	kustloon	2025-07	lazy	generated	leeg	leeg
+jutterswet-loonkopie	case2-zonder-stormwacht	J1	stormloon	2025-01	lazy	interpreter	leeg	leeg
+jutterswet-loonkopie	case2-zonder-stormwacht	J1	stormloon	2025-01	lazy	generated	leeg	leeg
+jutterswet-loonkopie	case2-zonder-stormwacht	J1	stormloon	2025-07	lazy	interpreter	leeg	leeg
+jutterswet-loonkopie	case2-zonder-stormwacht	J1	stormloon	2025-07	lazy	generated	leeg	leeg
+jutterswet-loonkopie	case3-stormwacht-langer-dan-het-basisloon	J1	kustloon	2025-03	lazy	interpreter	10	10
+jutterswet-loonkopie	case3-stormwacht-langer-dan-het-basisloon	J1	kustloon	2025-03	lazy	generated	10	10
+jutterswet-loonkopie	case3-stormwacht-langer-dan-het-basisloon	J1	kustloon	2025-05	lazy	interpreter	10	10
+jutterswet-loonkopie	case3-stormwacht-langer-dan-het-basisloon	J1	kustloon	2025-05	lazy	generated	10	10
+jutterswet-loonkopie	case3-stormwacht-langer-dan-het-basisloon	J1	kustloon	2025-06	lazy	interpreter	leeg	leeg
+jutterswet-loonkopie	case3-stormwacht-langer-dan-het-basisloon	J1	kustloon	2025-06	lazy	generated	leeg	leeg
+jutterswet-loonkopie	case3-stormwacht-langer-dan-het-basisloon	J1	stormloon	2025-03	lazy	interpreter	10	10
+jutterswet-loonkopie	case3-stormwacht-langer-dan-het-basisloon	J1	stormloon	2025-03	lazy	generated	10	10
+jutterswet-loonkopie	case3-stormwacht-langer-dan-het-basisloon	J1	stormloon	2025-05	lazy	interpreter	10	10
+jutterswet-loonkopie	case3-stormwacht-langer-dan-het-basisloon	J1	stormloon	2025-05	lazy	generated	10	10
+jutterswet-loonkopie	case3-stormwacht-langer-dan-het-basisloon	J1	stormloon	2025-06	lazy	interpreter	leeg	leeg
+jutterswet-loonkopie	case3-stormwacht-langer-dan-het-basisloon	J1	stormloon	2025-06	lazy	generated	leeg	leeg
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	kustloon	2025-01	eager	interpreter	10	10
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	kustloon	2025-01	eager	generated	10	10
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	kustloon	2025-02	eager	interpreter	10	10
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	kustloon	2025-02	eager	generated	10	10
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	kustloon	2025-03	eager	interpreter	leeg	leeg
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	kustloon	2025-03	eager	generated	leeg	leeg
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	kustloon	2025-04	eager	interpreter	12	12
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	kustloon	2025-04	eager	generated	12	12
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	kustloon	2025-06	eager	interpreter	12	12
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	kustloon	2025-06	eager	generated	12	12
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	kustloon	2025-07	eager	interpreter	leeg	leeg
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	kustloon	2025-07	eager	generated	leeg	leeg
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	stormloon	2025-01	eager	interpreter	leeg	leeg
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	stormloon	2025-01	eager	generated	leeg	leeg
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	stormloon	2025-02	eager	interpreter	10	10
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	stormloon	2025-02	eager	generated	10	10
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	stormloon	2025-03	eager	interpreter	leeg	leeg
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	stormloon	2025-03	eager	generated	leeg	leeg
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	stormloon	2025-04	eager	interpreter	12	12
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	stormloon	2025-04	eager	generated	12	12
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	stormloon	2025-05	eager	interpreter	leeg	leeg
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	stormloon	2025-05	eager	generated	leeg	leeg
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	stormloon	2025-07	eager	interpreter	leeg	leeg
+jutterswet-loonkopie	case1-stormwacht-in-het-voorjaar	J1	stormloon	2025-07	eager	generated	leeg	leeg
+jutterswet-loonkopie	case2-zonder-stormwacht	J1	kustloon	2025-01	eager	interpreter	10	10
+jutterswet-loonkopie	case2-zonder-stormwacht	J1	kustloon	2025-01	eager	generated	10	10
+jutterswet-loonkopie	case2-zonder-stormwacht	J1	kustloon	2025-06	eager	interpreter	10	10
+jutterswet-loonkopie	case2-zonder-stormwacht	J1	kustloon	2025-06	eager	generated	10	10
+jutterswet-loonkopie	case2-zonder-stormwacht	J1	kustloon	2025-07	eager	interpreter	leeg	leeg
+jutterswet-loonkopie	case2-zonder-stormwacht	J1	kustloon	2025-07	eager	generated	leeg	leeg
+jutterswet-loonkopie	case2-zonder-stormwacht	J1	stormloon	2025-01	eager	interpreter	leeg	leeg
+jutterswet-loonkopie	case2-zonder-stormwacht	J1	stormloon	2025-01	eager	generated	leeg	leeg
+jutterswet-loonkopie	case2-zonder-stormwacht	J1	stormloon	2025-07	eager	interpreter	leeg	leeg
+jutterswet-loonkopie	case2-zonder-stormwacht	J1	stormloon	2025-07	eager	generated	leeg	leeg
+jutterswet-loonkopie	case3-stormwacht-langer-dan-het-basisloon	J1	kustloon	2025-03	eager	interpreter	10	10
+jutterswet-loonkopie	case3-stormwacht-langer-dan-het-basisloon	J1	kustloon	2025-03	eager	generated	10	10
+jutterswet-loonkopie	case3-stormwacht-langer-dan-het-basisloon	J1	kustloon	2025-05	eager	interpreter	10	10
+jutterswet-loonkopie	case3-stormwacht-langer-dan-het-basisloon	J1	kustloon	2025-05	eager	generated	10	10
+jutterswet-loonkopie	case3-stormwacht-langer-dan-het-basisloon	J1	kustloon	2025-06	eager	interpreter	leeg	leeg
+jutterswet-loonkopie	case3-stormwacht-langer-dan-het-basisloon	J1	kustloon	2025-06	eager	generated	leeg	leeg
+jutterswet-loonkopie	case3-stormwacht-langer-dan-het-basisloon	J1	stormloon	2025-03	eager	interpreter	10	10
+jutterswet-loonkopie	case3-stormwacht-langer-dan-het-basisloon	J1	stormloon	2025-03	eager	generated	10	10
+jutterswet-loonkopie	case3-stormwacht-langer-dan-het-basisloon	J1	stormloon	2025-05	eager	interpreter	10	10
+jutterswet-loonkopie	case3-stormwacht-langer-dan-het-basisloon	J1	stormloon	2025-05	eager	generated	10	10
+jutterswet-loonkopie	case3-stormwacht-langer-dan-het-basisloon	J1	stormloon	2025-06	eager	interpreter	leeg	leeg
+jutterswet-loonkopie	case3-stormwacht-langer-dan-het-basisloon	J1	stormloon	2025-06	eager	generated	leeg	leeg

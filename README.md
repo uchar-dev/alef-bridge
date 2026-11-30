@@ -11,9 +11,14 @@ De repository heeft twee rollen:
    eigenaar: ALEF is daar uchar's normbron). alef-bridge zet zo'n vraag als ALEF-testmodellen neer en laat
    ALEF ze uitvoeren: door de gegenereerde code (lazy, en eager via een regelgroep `imperatief`) en door de
    interpreter. Wat ALEF doet, staat met commando's en gemeten uitvoer in de kaart van de meting.
-2. **Later: een externe backend van uchar.** Een vertaler van de uchar-IR naar ALEF-modellen, de tegenhanger
-   van uchar's `backends/drools` (kaart `backlog/new/20261104-ir-to-alef-model.md`). Die staat buiten uchar
-   omdat ALEF en wat ervan is afgeleid onder de EUPL-1.2 vallen.
+2. **Externe backend van uchar (`translator/`).** Een Java 21-vertaler van de uchar-IR (`uchar-ir-v1` +
+   `uchar-case-v0`) naar ALEF-modellen (MPS persistence 9), de tegenhanger van uchar's `backends/drools`.
+   Die staat buiten uchar omdat ALEF en wat ervan is afgeleid onder de EUPL-1.2 vallen. Eerste stap is een
+   snelle lokale preflight (`--check`, zonder Docker/MPS) die niet-ondersteunde vormen weigert met foutcode,
+   reden en JSON-pointer; tweede stap schrijft met deterministische semantische node-ID's een schoon
+   `model`-profiel of een `oracle`-profiel (met probes voor `measure.sh`), met expliciete routekeuze (`lazy`
+   of `eager` via `Flow`) en zichtbare meldingen bij de gemeten divergentieklassen (`WritersInput`,
+   `EmptyKinds`, `TimelineWriters`).
 
 alef-bridge heeft geen semantiek van zichzelf: een vraag over wat een regel betekent, is een kaart in uchar.
 
@@ -103,6 +108,9 @@ accepteren van de JetBrains Community Edition Terms; dat doet geen script, dat i
 - `measure/` — eigen code: modellen schrijven (`write_models.py`, `mps_registry.py`), het Ant-script afleiden,
   de gegenereerde Java-tests apart draaien (`java/RunJUnit.java`), tests tellen en uitslagen lezen;
   `alef-test-floors.tsv` en `expected.tsv` zijn de vloeren en de vastgelegde lezingen van `make check`.
+- `translator/` — eigen Java 21 / Maven-code: lokale preflight (`--check`), deterministische MPS
+  persistence-9-schrijver (`model`- en `oracle`-profiel, `lazy` en `eager` via `Flow`) en oracle-verificatie
+  (`verify`); bouw met `mvn -o -f translator/pom.xml package`.
 - `backlog/` — kaarten (`backlog/README.md`).
 - `work/` — gitignored: uitvoer van de meting en logs van `make check`.
 

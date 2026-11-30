@@ -63,3 +63,36 @@ python3 -I measure/read_results.py alef-models/TimelineWriters/probes.tsv work/m
 
 De uitslag van de typesystem-modellen staat in het JUnit-rapport onder `work/measure-TimelineWriters/reports`
 (klasse `AlefBridge_TimelineWriters.<doc>.typesystem.typesystem_<doc>_Test`), niet in `expected.tsv`.
+
+## IrGoldenSlice en IrGoldenModels
+
+De eerste snede van de vertaler `uchar-ir-v1` → ALEF-model (`translator/`, kaart
+`backlog/done/20261104-ir-to-alef-model.md`) voor acht goldens uit `uchar/corpus/golden/`:
+`anchor/jutterswet-jutheffing`, `jutterswet-hardheidsoverschot`, `anchor/jutterswet-waardering-v0vorm`,
+`anchor/jutterswet-sluitregister`, `jutterswet-penningdrempel`, `jutterswet-keurstaat`,
+`jutterswet-borgvlag` en `jutterswet-loonkopie`. Beide solutions hebben deterministische semantische
+node-ID's (geen oplopende teller) en vallen onder EUPL-1.2.
+
+- `IrGoldenSlice` (`--profile oracle --mode both`): 16 modellen (`lazy` en `eager` via `Flow`), 1216 probes
+  (`probes.tsv`) en 308 vastgelegde lezingen (`expected.tsv`, 307/308 gelijk aan de uchar-goldens; het ene
+  verschil is de gemeten `WritersInput`/`EmptyKinds`-divergentie bij `jutterswet-waardering-v0vorm`
+  `case6-leeg-doorval-input` op `eager/generated`).
+- `IrGoldenModels` (`--profile model --mode lazy`): 8 schone, leesbare ALEF-modellen met directe
+  `TestGeval`len (25 testgevallen, zonder `sentinel`/`_interp`-probes), gereed voor MPS/Merlin.
+
+```
+mvn -o -f translator/pom.xml package
+ALEF_SOURCE=../uchar/corpus/golden scripts/run.sh export-oracle \
+  java -jar /bridge/translator/target/alef-translator-shaded.jar export \
+    --alef /alef --mode both --profile oracle \
+    --solution AlefBridge_IrGoldenSlice --out /bridge/alef-models/IrGoldenSlice --clean \
+    /alef-source/anchor/jutterswet-jutheffing /alef-source/jutterswet-hardheidsoverschot \
+    /alef-source/anchor/jutterswet-waardering-v0vorm /alef-source/anchor/jutterswet-sluitregister \
+    /alef-source/jutterswet-penningdrempel /alef-source/jutterswet-keurstaat \
+    /alef-source/jutterswet-borgvlag /alef-source/jutterswet-loonkopie
+scripts/run.sh measure /bridge/scripts/container/measure.sh IrGoldenSlice
+java -jar translator/target/alef-translator-shaded.jar verify \
+  alef-models/IrGoldenSlice/probes.tsv work/measure-IrGoldenSlice/reports \
+  work/measure-IrGoldenSlice/generated-tests.txt work/measure-IrGoldenSlice/readings.tsv \
+  --expected alef-models/IrGoldenSlice/expected.tsv
+```
