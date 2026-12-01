@@ -23,6 +23,7 @@ public final class MpsModelBuilder {
   public static final String GEGEVENSSPRAAK_BASE_INDEX = "ykqi";
   public static final String GEGEVENSSPRAAK_BASE_REF =
       "r:c71b9efb-c880-476d-a07a-2493b4c1967f(gegevensspraak.base)";
+  public static final String BUILTIN_SCHRIKKELDAG_TARGET = "ykqi:15wAun94rIq";
 
   public static final Map<String, String> TIME_UNIT_TARGETS =
       Map.of(
@@ -48,6 +49,26 @@ public final class MpsModelBuilder {
           "quarter", "kwartaal",
           "year", "jaar");
 
+  public record CalendarFamilyScale(String family, long num, long den) {}
+
+  public static CalendarFamilyScale calendarFamilyScale(String calKey) {
+    if (calKey == null) {
+      return null;
+    }
+    return switch (calKey) {
+      case "millisecond" -> new CalendarFamilyScale("day", 1, 86_400_000L);
+      case "second" -> new CalendarFamilyScale("day", 1, 86_400L);
+      case "minute" -> new CalendarFamilyScale("day", 1, 1_440L);
+      case "hour" -> new CalendarFamilyScale("day", 1, 24L);
+      case "day" -> new CalendarFamilyScale("day", 1, 1L);
+      case "week" -> new CalendarFamilyScale("day", 7, 1L);
+      case "month" -> new CalendarFamilyScale("month", 1, 1L);
+      case "quarter" -> new CalendarFamilyScale("month", 3, 1L);
+      case "year" -> new CalendarFamilyScale("month", 12, 1L);
+      default -> null;
+    };
+  }
+
   public static String canonicalCalendarUnitKey(String spelling) {
     if (spelling == null) {
       return null;
@@ -64,6 +85,88 @@ public final class MpsModelBuilder {
       case "jr", "jaar", "jaren" -> "year";
       default -> null;
     };
+  }
+
+  /**
+   * Returns true iff every unit in {@code unitSystem} maps cleanly to a built-in civil calendar
+   * unit in {@code gegevensspraak.base} ({@code Tijdseenheid}) with civil-consistent conversion
+   * factors (e.g. {@code Eenheidsysteem Tijd / Rentetijd / Bewaartijd / Termijn}).
+   */
+  public static boolean isCalendarUnitSystem(com.fasterxml.jackson.databind.JsonNode unitSystem) {
+    com.fasterxml.jackson.databind.JsonNode units = unitSystem.path("units");
+    if (!units.isArray() || units.isEmpty()) {
+      return false;
+    }
+    Map<String, String> abbrToCal = new LinkedHashMap<>();
+    for (int i = 0; i < units.size(); i++) {
+      com.fasterxml.jackson.databind.JsonNode u = units.get(i);
+      String abbr = u.path("abbreviation").asText("");
+      String calKey = canonicalCalendarUnitKey(abbr);
+      if (calKey == null && u.has("spellings") && u.get("spellings").isArray()) {
+        for (int s = 0; s < u.get("spellings").size() && calKey == null; s++) {
+          calKey = canonicalCalendarUnitKey(u.get("spellings").get(s).asText(""));
+        }
+      }
+      if (calKey == null) {
+        return false;
+      }
+      abbrToCal.put(abbr, calKey);
+    }
+    for (int i = 0; i < units.size(); i++) {
+      com.fasterxml.jackson.databind.JsonNode u = units.get(i);
+      String abbr = u.path("abbreviation").asText("");
+      String calKey = abbrToCal.get(abbr);
+      com.fasterxml.jackson.databind.JsonNode f = u.path("factorToCanonical");
+      if (f.isMissingNode() || f.isNull()) {
+        continue;
+      }
+      long num = f.path("num").asLong(0);
+      long den = f.path("den").asLong(0);
+      if (num < 1 || den < 1) {
+        return false;
+      }
+      String canonAbbr = u.hasNonNull("canonical") ? u.get("canonical").asText("") : abbr;
+      if (canonAbbr.equals(abbr) && num == den) {
+        continue;
+      }
+      String canonCal = abbrToCal.get(canonAbbr);
+      if (canonCal == null) {
+        return false;
+      }
+      CalendarFamilyScale uScale = calendarFamilyScale(calKey);
+      CalendarFamilyScale cScale = calendarFamilyScale(canonCal);
+      if (uScale == null || cScale == null || !uScale.family().equals(cScale.family())) {
+        return false;
+      }
+      // u / canon must equal (uScale.num / uScale.den) / (cScale.num / cScale.den)
+      java.math.BigInteger lhs =
+          java.math.BigInteger.valueOf(num)
+              .multiply(java.math.BigInteger.valueOf(uScale.den()))
+              .multiply(java.math.BigInteger.valueOf(cScale.num()));
+      java.math.BigInteger rhs =
+          java.math.BigInteger.valueOf(den)
+              .multiply(java.math.BigInteger.valueOf(uScale.num()))
+              .multiply(java.math.BigInteger.valueOf(cScale.den()));
+      if (!lhs.equals(rhs)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  public static String normTimelineName(String raw) {
+    if (raw == null) {
+      return "";
+    }
+    String s = raw.trim().replaceAll("\\s+", " ").toLowerCase(java.util.Locale.ROOT);
+    if (s.startsWith("de ")) {
+      s = s.substring(3);
+    } else if (s.startsWith("het ")) {
+      s = s.substring(4);
+    } else if (s.startsWith("een ")) {
+      s = s.substring(4);
+    }
+    return s.trim();
   }
 
   private static final String ID_ALPHABET =

@@ -166,3 +166,53 @@ java -jar translator/target/alef-translator-shaded.jar verify \
   --expected alef-models/IrSlice3/expected.tsv
 scripts/run.sh measure /bridge/scripts/container/measure.sh IrSlice3Models
 ```
+
+## IrSlice4, IrSlice4Starts en IrSlice4Models
+
+De vierde snede van de vertaler (`translator/`, kaart `backlog/done/20261130-ir-to-alef-full-timelines.md`):
+volledige tijdspraak met meerdere en benoemde tijdlijnen (`TijdlijnDefinitie`, `TijdlijnRef`), `count > 1`,
+`fixedStart`, `variableStart` (`Startpunt`) en `StartPointDetermination` (`StartpuntBepaling`),
+tijdsafhankelijke `Parameter`s, dagsoorten (`Dagsoort`, `DagsoortDefinitie`, `DeDag`, `IsDagsoort`,
+`Date +/- N <dagsoort>`), `WholePeriod` (`HeleTijdvak`), `TimeWindow` (`Periode`), `Aggregation(total)`
+(`Totaal`), `timeProportionalPart` (`Tijdsevenredig`), `dayCount` (`TijdsduurDat`) en
+`ConditioneleExpressie`. Alle drie de solutions vallen onder EUPL-1.2. (De oracle-meting is opgesplitst in
+`IrSlice4` en `IrSlice4Starts` zodat elke solution ruim onder MPS' `-Xmx3584m`-generatielimiet blijft.)
+
+- `IrSlice4` (`--profile oracle --mode both`): 22 modellen (`lazy` en `eager` via `Flow`) uit 10 echte
+  uchar-goldens (`jutterswet-initialisatie-per-dag`, `anchor/jutterswet-dubbelwacht`,
+  `anchor/jutterswet-borgdeel`, `anchor/jutterswet-dagentelling`, `anchor/jutterswet-verzuimrente-dagen`,
+  `jutterswet-schouwrooster`, `jutterswet-penningjaar`, `jutterswet-tempototaal`, `jutterswet-tempovouw`,
+  `let-bound-period-arithmetic-total`) plus de Jutterswet-fixture `jutterswet-snede4-startpunt`
+  (`variableStart`, `StartPointDetermination`, `count: 2`). 3992 probes (`probes.tsv`) en 652 vastgelegde
+  lezingen (`expected.tsv`, **632/652** gelijk aan uchar; 8 documenten zijn 100% gelijk op alle vier de
+  routes, en alle 20 verschillen vallen exact in de gemeten klassen `ALF-DIV-WRITERS-INPUT`,
+  `ALF-DIV-TIMELINE-WRITERS` (`i2r`/`i4r`) en `ALF-DIV-EAGER-STARTPOINT`).
+- `IrSlice4Starts` (`--profile oracle --mode both`): 4 modellen (`lazy` en `eager` via `Flow`) uit
+  `jutterswet-vast-startpunt` (`fixedStart` op 1 oktober en dag 31, schrikkelmaand, week/kwartaal/maand) en
+  `jutterswet-premievenster` (`Periode`-vensters op scalaire doelen). 6352 probes (`probes.tsv`) en 664
+  vastgelegde lezingen (`expected.tsv`, **476/664** gelijk aan uchar: op `jutterswet-vast-startpunt` zijn
+  `maandwachtdagen` 160/160, `stormwachtdagen` 84/84, `maandtoelagesom` 16/16, `stormpremie` 12/12,
+  `kwartaaltoelagesom` 8/8 en `weektoelagesom` 8/8 allemaal 100% gelijk op alle vier de routes; alle 188
+  verschillen zijn exact `ALF-DIV-TEMPORAL-COND-ON-SCALAR` (184) en `ALF-DIV-TOTAL-NONMONTH-CLIP` (4)).
+- `IrSlice4Models` (`--profile model --mode lazy`): 16 schone, leesbare ALEF-modellen met directe
+  `TestGeval`len (`anchor/jutterswet-dubbelwacht`, `anchor/jutterswet-borgdeel`,
+  `anchor/jutterswet-verzuimrente-30-360`, `anchor/jutterswet-verzuimrente-dagen`,
+  `jutterswet-verzuimrente-30-360-afgerond`, `jutterswet-verzuimrente-dagen-afgerond`,
+  `jutterswet-schouwrooster`, `jutterswet-schouwkalender`, `jutterswet-penningjaar`, `jutterswet-tempototaal`,
+  `jutterswet-tempovouw`, `jutterswet-keurlast`, `jutterswet-pachtvenster`,
+  `time-window-timeline-characteristic`, `let-bound-period-arithmetic-total`, `jutterswet-snede4-startpunt`;
+  33 testgevallen, **33/33 geslaagd** in zowel MPS `launchtests` als `RunJUnit`).
+
+```
+scripts/run.sh measure /bridge/scripts/container/measure.sh IrSlice4
+java -jar translator/target/alef-translator-shaded.jar verify \
+  alef-models/IrSlice4/probes.tsv work/measure-IrSlice4/reports \
+  work/measure-IrSlice4/generated-tests.txt work/measure-IrSlice4/readings.tsv \
+  --expected alef-models/IrSlice4/expected.tsv
+scripts/run.sh measure /bridge/scripts/container/measure.sh IrSlice4Starts
+java -jar translator/target/alef-translator-shaded.jar verify \
+  alef-models/IrSlice4Starts/probes.tsv work/measure-IrSlice4Starts/reports \
+  work/measure-IrSlice4Starts/generated-tests.txt work/measure-IrSlice4Starts/readings.tsv \
+  --expected alef-models/IrSlice4Starts/expected.tsv
+scripts/run.sh measure /bridge/scripts/container/measure.sh IrSlice4Models
+```

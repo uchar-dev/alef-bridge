@@ -12,6 +12,7 @@ import dev.uchar.alef.preflight.Finding;
 import dev.uchar.alef.preflight.PreflightChecker;
 import dev.uchar.alef.translate.AlefProfiles.OutputProfile;
 import dev.uchar.alef.translate.AlefProfiles.RouteMode;
+import dev.uchar.alef.translate.AlefWorkaroundCatalog;
 import dev.uchar.alef.translate.IrToAlefTranslator;
 import dev.uchar.alef.translate.IrToAlefTranslator.TranslatedModel;
 import java.io.IOException;
@@ -60,6 +61,7 @@ public final class AlefTranslatorMain {
         case "--check", "check" -> runCheck(slice(args, 1));
         case "export" -> runExport(slice(args, 1));
         case "verify" -> runVerify(slice(args, 1));
+        case "workarounds" -> runWorkarounds(slice(args, 1));
         default -> {
           System.err.println("alef-translator: unknown command '" + args[0] + "'");
           printUsage();
@@ -402,6 +404,23 @@ public final class AlefTranslatorMain {
     return out;
   }
 
+  private static int runWorkarounds(String[] args) throws IOException {
+    boolean json = false;
+    for (String a : args) {
+      switch (a) {
+        case "--json" -> json = true;
+        case "--markdown", "--md" -> json = false;
+        default -> throw new IllegalArgumentException("Unknown option for workarounds: " + a);
+      }
+    }
+    if (json) {
+      System.out.println(AlefWorkaroundCatalog.toJson(MAPPER));
+    } else {
+      System.out.print(AlefWorkaroundCatalog.toMarkdown());
+    }
+    return 0;
+  }
+
   private static void printUsage() {
     System.out.println(
         """
@@ -410,6 +429,7 @@ public final class AlefTranslatorMain {
           alef-translator export --alef <alef-dir> --mode lazy|eager|both --profile model|oracle \\
             --solution <Name> --out <out-dir> [--clean] <ir.json|golden-dir>...
           alef-translator verify <probes.tsv> <reports-dir> <generated-tests.txt> <out.tsv> [--strict]
+          alef-translator workarounds [--markdown|--json]
         """);
   }
 }

@@ -667,4 +667,238 @@ final class ModelExportTest {
         "Clean MODEL profile must never synthesize oracle role-count probes");
     assertTrue(cleanModel.probes().isEmpty());
   }
+
+  @Test
+  void snede4ExportsFullTimelinesDayKindsStartPointsAndWorkarounds() throws Exception {
+    Path repoRoot = Path.of("").toAbsolutePath().getParent();
+    MpsRegistry reg = MpsRegistry.fromModelDirectory(repoRoot.resolve("alef-models"));
+    IrToAlefTranslator translator = new IrToAlefTranslator(reg);
+
+    // 1. Snede 4 startpunt fixture: variableStart, StartPointDetermination, count: 2, dayCount, TimeWindow, Totaal
+    JsonNode spIr =
+        MAPPER.readTree(
+            ModelExportTest.class.getResourceAsStream("/fixtures/jutterswet-snede4-startpunt/ir.json"));
+    JsonNode spCase =
+        MAPPER.readTree(
+            ModelExportTest.class.getResourceAsStream(
+                "/fixtures/jutterswet-snede4-startpunt/case1-startpunt-en-count2.json"));
+    TranslatedModel spModel =
+        translator.translate(
+            "AlefBridge_S4Export",
+            "s4_sp",
+            spIr,
+            List.of(new NamedCase("case1.json", spCase)),
+            RouteMode.LAZY,
+            OutputProfile.MODEL);
+    for (String concept :
+        List.of(
+            "gegevensspraak.tijd.structure.TijdlijnDefinitie",
+            "gegevensspraak.tijd.structure.TijdlijnRef",
+            "gegevensspraak.tijd.structure.Startpunt",
+            "regelspraak.tijd.structure.StartpuntBepaling",
+            "regelspraak.tijd.structure.TijdsduurDat",
+            "regelspraak.tijd.structure.Totaal",
+            "regelspraak.tijd.structure.Periode",
+            "regelspraak.tijd.structure.ConditioneleExpressie")) {
+      assertTrue(spModel.xml().contains(concept), "Expected Snede 4 concept in startpunt XML: " + concept);
+    }
+
+    // 2. DayKinds (built-in schrikkeldag ALF-WA-013 + custom Dagsoort), calendar-only UnitSystem (ALF-WA-012),
+    //    Tijdsevenredig + IsGevuld null guard (ALF-WA-014), WholePeriod (HeleTijdvak), temporal Parameter,
+    //    and coalesced contiguous timeline segments (ALF-WA-015).
+    JsonNode fullS4Ir =
+        MAPPER.readTree(
+            """
+            {
+              "format": "uchar-ir-v1",
+              "model": {
+                "objectTypes": [{
+                  "node": "ObjectType", "name": "Jutter", "animate": true, "plural": "Jutters",
+                  "attributes": [
+                    {"node": "Attribute", "name": "maandtarief", "datatype": {"node": "Number", "whole": false, "decimals": 2, "sign": "unspecified"},
+                      "timeline": {"node": "TimelineFacet", "granularity": "month", "count": 1}},
+                    {"node": "Attribute", "name": "borgdeel", "datatype": {"node": "Number", "whole": false, "decimals": 2, "sign": "unspecified"},
+                      "timeline": {"node": "TimelineFacet", "granularity": "day", "count": 1}},
+                    {"node": "Attribute", "name": "schrikkeldagen", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"},
+                      "timeline": {"node": "TimelineFacet", "granularity": "year", "count": 1}},
+                    {"node": "Attribute", "name": "heeljaren", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"},
+                      "timeline": {"node": "TimelineFacet", "granularity": "year", "count": 1}},
+                    {"node": "Attribute", "name": "peil", "datatype": {"node": "Date", "precision": "day"}},
+                    {"node": "Attribute", "name": "volgende schouw", "datatype": {"node": "Date", "precision": "day"}}
+                  ],
+                  "characteristics": [
+                    {"node": "Characteristic", "name": "wachtplichtig", "kind": "adjectival",
+                      "timeline": {"node": "TimelineFacet", "granularity": "day", "count": 1}}
+                  ]
+                }],
+                "factTypes": [],
+                "parameters": [
+                  {"node": "Parameter", "name": "jaarbonus", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"},
+                    "timeline": {"node": "TimelineFacet", "granularity": "year", "count": 1}}
+                ],
+                "domains": [],
+                "unitSystems": [{
+                  "node": "UnitSystem", "name": "Kalender",
+                  "units": [
+                    {"node": "Unit", "name": "dag", "plural": "dagen", "abbreviation": "dg", "canonical": true},
+                    {"node": "Unit", "name": "maand", "plural": "maanden", "abbreviation": "mnd", "canonical": false, "factor": "1", "reference": "maand"}
+                  ]
+                }],
+                "dimensions": [],
+                "timelines": [],
+                "dayKinds": [
+                  {"node": "DayKind", "name": "schrikkeldag", "plural": "schrikkeldagen"},
+                  {"node": "DayKind", "name": "schouwdag", "plural": "schouwdagen"}
+                ]
+              },
+              "rules": {
+                "rules": [
+                  {
+                    "node": "Rule", "name": "borgdeel per dag",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "borgdeel", "subjectType": "Jutter"},
+                      "value": {
+                        "node": "BuiltinCall", "kind": "timeProportionalPart", "granularity": "month",
+                        "arguments": [{"node": "AttributeReference", "attribute": "maandtarief", "subjectType": "Jutter"}],
+                        "type": {"node": "Number", "whole": false, "decimals": 2, "sign": "unspecified"}
+                      },
+                      "initialisation": false
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "schrikkeldagen in jaar",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "schrikkeldagen", "subjectType": "Jutter"},
+                      "value": {
+                        "node": "BuiltinCall", "kind": "dayCount", "arguments": [], "granularity": "year",
+                        "filter": {"node": "Predicate", "kind": "dayKind", "dayKind": "schrikkeldag", "negated": false, "operand": {"node": "BoundDay"}},
+                        "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}
+                      },
+                      "initialisation": false
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "heeljaar bonus",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "heeljaren", "subjectType": "Jutter"},
+                      "value": {"node": "ParameterReference", "parameter": "jaarbonus"},
+                      "condition": {"node": "CharacteristicCheck", "characteristic": "wachtplichtig", "negated": false, "wholePeriod": {"granularity": "year"}},
+                      "initialisation": false
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "volgende schouw",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "volgende schouw", "subjectType": "Jutter"},
+                      "value": {
+                        "node": "Binary", "op": "plus",
+                        "left": {"node": "AttributeReference", "attribute": "peil", "subjectType": "Jutter"},
+                        "right": {"node": "Literal", "value": {"number": "1"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified", "unit": [{"abbreviation": "schouwdag", "exponent": 1}]}},
+                        "type": {"node": "Date", "precision": "day"}
+                      },
+                      "initialisation": false
+                    }]
+                  }
+                ],
+                "dayKindDefinitions": [
+                  {
+                    "node": "DayKindDefinition", "dayKind": "schrikkeldag",
+                    "validity": {"node": "Validity"},
+                    "condition": {
+                      "node": "Compound", "quantifier": "all",
+                      "parts": [
+                        {"node": "Comparison", "op": "equal",
+                          "left": {"node": "BuiltinCall", "kind": "monthOf", "arguments": [{"node": "BoundDay"}], "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                          "right": {"node": "Literal", "value": {"number": "2"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}},
+                        {"node": "Comparison", "op": "equal",
+                          "left": {"node": "BuiltinCall", "kind": "dayOf", "arguments": [{"node": "BoundDay"}], "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                          "right": {"node": "Literal", "value": {"number": "29"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}}
+                      ]
+                    }
+                  },
+                  {
+                    "node": "DayKindDefinition", "dayKind": "schouwdag",
+                    "validity": {"node": "Validity"},
+                    "condition": {
+                      "node": "Comparison", "op": "equal",
+                      "left": {"node": "BuiltinCall", "kind": "dayOf", "arguments": [{"node": "BoundDay"}], "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                      "right": {"node": "Literal", "value": {"number": "1"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
+                    }
+                  }
+                ],
+                "objectCreations": [], "allocations": [], "consistencies": [], "uniquenesses": [], "factCreations": [],
+                "startPointDeterminations": [], "ruleGroups": []
+              },
+              "diagnostics": []
+            }
+            """);
+    JsonNode coalesceCase =
+        MAPPER.readTree(
+            """
+            {
+              "format": "uchar-case-v0",
+              "asOfDate": "2024-05-15",
+              "input": {
+                "instances": [{
+                  "label": "J1", "objectType": "Jutter",
+                  "attributes": {
+                    "peil": {"date": "2024-02-15"},
+                    "maandtarief": {"timeline": [
+                      {"from": "2024-01-01", "to": "2024-02-01", "value": {"number": "31"}},
+                      {"from": "2024-02-01", "to": "2024-03-01", "value": {"number": "31"}}
+                    ]}
+                  },
+                  "roles": {},
+                  "characteristics": [],
+                  "characteristicTimelines": {
+                    "wachtplichtig": [
+                      {"from": "2024-01-01", "to": "2024-07-01"},
+                      {"from": "2024-07-01", "to": "2025-01-01"}
+                    ]
+                  }
+                }],
+                "parameters": {
+                  "jaarbonus": {"timeline": [{"from": "2024-01-01", "to": "2025-01-01", "value": {"number": "50"}}]}
+                }
+              },
+              "expected": [
+                {"kind": "attributeTimeline", "label": "J1", "attribute": "schrikkeldagen", "timeline": [
+                  {"from": "2024-01-01", "to": "2025-01-01", "value": {"number": "1"}}
+                ]}
+              ]
+            }
+            """);
+    TranslatedModel fullModel =
+        translator.translate(
+            "AlefBridge_S4Export",
+            "s4_full",
+            fullS4Ir,
+            List.of(new NamedCase("case1.json", coalesceCase)),
+            RouteMode.LAZY,
+            OutputProfile.MODEL);
+    String xml = fullModel.xml();
+    for (String concept :
+        List.of(
+            "gegevensspraak.structure.Dagsoort",
+            "regelspraak.structure.DagsoortDefinitie",
+            "regelspraak.structure.DeDag",
+            "regelspraak.structure.IsDagsoort",
+            "regelspraak.tijd.structure.HeleTijdvak",
+            "regelspraak.tijd.structure.Tijdsevenredig",
+            "regelspraak.tijd.structure.TijdsduurDat",
+            "regelspraak.tijd.structure.ConditioneleExpressie")) {
+      assertTrue(xml.contains(concept), "Expected Snede 4 concept in full XML: " + concept);
+    }
+    // ALF-WA-012: calendar-only UnitSystem must not emit a duplicate EenheidSysteem
+    assertFalse(xml.contains("gegevensspraak.structure.EenheidSysteem"), "Calendar-only UnitSystem must bind to built-in Tijdseenheid (ALF-WA-012)");
+    // ALF-WA-013: standard Gregorian schrikkeldag binds to built-in ykqi:15wAun94rIq
+    assertTrue(xml.contains("15wAun94rIq"), "Standard Gregorian schrikkeldag must bind to built-in ykqi:15wAun94rIq (ALF-WA-013)");
+    // ALF-WA-015: contiguous equal-value timeline segments must coalesce (2024-02-01 and 2024-07-01 boundaries gone)
+    assertFalse(xml.contains("2024-02-01"), "Contiguous equal timeline slices must be coalesced (ALF-WA-015)");
+    assertFalse(xml.contains("2024-07-01"), "Contiguous characteristic periods must be coalesced (ALF-WA-015)");
+  }
 }

@@ -19,14 +19,19 @@ De repository heeft twee rollen:
    `model`-profiel of een `oracle`-profiel (met probes voor `measure.sh`), met expliciete routekeuze (`lazy`
    of `eager` via `Flow`) en zichtbare meldingen bij de gemeten divergentieklassen (`WritersInput`,
    `EmptyKinds`, `TimelineWriters`, de snede-2-klassen `Let`-leeg-barrière / fractionele kalenderduur /
-   leeg `Clamp`-argument, en de snede-3-klassen `InstanceSetUnion`-multiset, cross-ObjectType `Regelversie`,
-   recursieve `FeitCreatie`, to-one `ObjectCreatie`, `Verdeling`-randgevallen, multi-hop kwantor en
-   `Flow`-beperkingen op `ObjectCreatie`/`Uniciteit`). Sneden 1 t/m 3 dekken objecttypen, attributen/kenmerken,
-   domeinen, parameters, enkele tijdlijnen, rekenen/afronden/begrenzen, eenheidssystemen/percentages,
-   tekstsamenstelling, datumfuncties, contextwaarden (`Rekendatum`/`Rekenjaar`), `IsNumeriekMetLengte`, lokale
-   regelvariabelen, relaties (`FeitType`/`Rol`, incl. `wederkerig` en `anchor: "form"`), aggregaties en
-   collectiekwantoren, scalaire `ObjectCreatie` en `Verdeling`, `FeitCreatie`, `ConsistentieRegel`, `Uniciteit`,
-   `Regelversie` en recursieve `Regelgroep`en.
+   leeg `Clamp`-argument, de snede-3-klassen `InstanceSetUnion`-multiset / cross-ObjectType `Regelversie` /
+   recursieve `FeitCreatie` / to-one `ObjectCreatie` / `Verdeling`-randgevallen / multi-hop kwantor /
+   `Flow`-beperkingen op `ObjectCreatie` en `Uniciteit`, en de snede-4-klassen temporele conditie op
+   tijdsonafhankelijk doel / niet-`schrikkeldag` `Dagsoort` in `TijdsduurDat` / onbegrensde dagsoort-stap /
+   `variableStart`-invoer-NPE / `Totaal` met niet-maandfilter op vast startpunt / `StartpuntBepaling` in
+   `Flow`). Sneden 1 t/m 4 dekken objecttypen, attributen/kenmerken, domeinen, parameters (incl.
+   tijdsafhankelijk), rekenen/afronden/begrenzen, eenheidssystemen/percentages, tekstsamenstelling,
+   datumfuncties, contextwaarden (`Rekendatum`/`Rekenjaar`), `IsNumeriekMetLengte`, lokale regelvariabelen,
+   relaties (`FeitType`/`Rol`, incl. `wederkerig` en `anchor: "form"`), aggregaties en collectiekwantoren,
+   scalaire `ObjectCreatie` en `Verdeling`, `FeitCreatie`, `ConsistentieRegel`, `Uniciteit`, `Regelversie`,
+   recursieve `Regelgroep`en, en volledige tijdspraak (meerdere en benoemde tijdlijnen, `count > 1`,
+   `fixedStart`, `variableStart`/`StartpuntBepaling`, dagsoorten/`DagsoortDefinitie`/`DeDag`/`IsDagsoort`,
+   `HeleTijdvak`, `Periode`, `Totaal`, `Tijdsevenredig`, `TijdsduurDat` en `ConditioneleExpressie`).
 
 alef-bridge heeft geen semantiek van zichzelf: een vraag over wat een regel betekent, is een kaart in uchar.
 
@@ -38,6 +43,47 @@ alef-bridge heeft geen semantiek van zichzelf: een vraag over wat een regel bete
   RegelSpraak-frontend en Drools-backend, met uchar als submodule.
 - **alef-bridge** is de kant van de uitvoering in ALEF: ALEF zelf draaien om te meten én als externe
   backend van uchar (`translator/`).
+
+## Opzet en uitwerking: hoe ALEF werkt en waar de vertaler op aansluit
+
+ALEF is geen tekstparser, maar een **JetBrains MPS-projectional workbench**:
+
+1. **Modellen zijn XML-AST's (MPS persistence 9).** Elk `.mps`-bestand bestaat direct uit MPS-concepten
+   uit vaste ALEF-talen: `gegevensspraak` (objecttypen, attributen, rollen, eenheden, dimensies),
+   `regelspraak` (regels, expressies, aggregaties, verdelingen, creaties, consistentie), `besturingspraak`
+   (`Flow` voor `eager`-uitvoering), `testspraak` (testgevallen en verwachtingen) en de `*.tijd`-extensietalen
+   voor tijdspraak.
+2. **Geen custom runtime-helpers in ALEF.** `translator/` leest via `MpsRegistry` de concept- en
+   feature-ID's uit ALEF's eigen modellen en schrijft rechtstreeks die MPS-XML. Daarna neemt ALEF het
+   volledig over met zijn **twee eigen uitvoerders**: de **MPS-interpreter** (`launchtests`) en de
+   **Merlin Java-generator** (`merlinGegevens` / `merlinRegels` / `merlinTests`, met `MUniverse`/`MObject`/
+   `BigRational`). Het uitvoerprofiel `--profile model` levert een schoon, zelfstandig ALEF-model zonder
+   eigen runtime- of hulplagen.
+3. **Waar de vertaalcomplexiteit wél zit.** Omdat `uchar-ir-v1` voor de RegelSpraak v2.3.0-kern direct
+   aansluit op ALEF's taalkern, mapt ~80–85% vrijwel 1-op-1. De resterende ~15–20% valt uiteen in drie
+   expliciet gescheiden categorieën:
+   - **Stille MPS-invariantes en generatorbugs (`ALF-WA-*`):** structurele eisen die de MPS-IDE stilzwijgend
+     afdwingt (zoals de volgorde `kleiner → canoniek → groter` in `Omrekenfactor` of verplichte `Verdeling.rest`)
+     en bugs in ALEF's Java-generator (zoals `eerste`/`laatste` → `som` of `m_onderwerpVar`-botsingen bij
+     gefilterde kwantoren). Elke vertaal-workaround is in de Java-broncode getagd met `@AlefWorkaround("ALF-WA-...")`,
+     centraal geregistreerd in `AlefWorkaroundCatalog` (1-op-1 gecontroleerd door `WorkaroundCatalogTest`) en
+     machine-leesbaar op te vragen voor documentatiegeneratoren:
+     ```
+     java -jar translator/target/alef-translator-shaded.jar workarounds --markdown
+     java -jar translator/target/alef-translator-shaded.jar workarounds --json
+     ```
+   - **Echte semantische verschillen tussen ALEF en `uchar` (`ALF-DIV-*`):** vormen waar ALEF's eigen
+     semantiek (of het verschil tussen ALEF's interpreter en gegenereerde Java) afwijkt van de RegelSpraak-spec
+     (zoals `WritersInput`, `EmptyKinds`, `TimelineWriters`, `InstanceSetUnion`-multisets of cross-ObjectType
+     `Regelversie`). Die worden *nooit* stilletjes weggepoetst met hacks, maar zichtbaar gemeld door
+     `DivergenceDetector` en vastgelegd in `expected.tsv`.
+   - **Test-steigers alleen in `--profile oracle`:** omdat `Testspraak` alleen asserties kent (geen "druk
+     werkelijke waarde af"), genereert `--profile oracle` probe-paren (`_interp`/`_code`) en zo nodig een
+     synthetisch telattribuut (`__alef_probe_rc_*`). In `--profile model` komt niets daarvan terecht.
+   - **Niet-ondersteunde uitbreidingen (`ALF-K3-*`, `ALF-EXT-*`, `ALF-UNSUP-*`):** Kleene K3
+     (`inferFromEmpty: false`, `complete`), `prioritizedDefaults`, `supertype`, Catala/functionele constructies
+     en niet-gedragen combinaties (`Verdeling`/`ObjectCreatie` op tijdlijnen, `dividedByAbs`, kwartaalduur)
+     worden al lokaal in `--check` hard geweigerd zonder stilzwijgende lowering.
 
 ## Versies
 
@@ -148,6 +194,6 @@ testmodellen (`alef-models/README.md`). ALEF zelf staat niet in deze repository.
 ## Open
 
 Zie het `Result:` van `backlog/done/20261104-alef-in-a-container.md`,
-`backlog/done/20261104-ir-to-alef-model.md`, `backlog/done/20261130-ir-to-alef-expressions-units.md` en
-`backlog/done/20261130-ir-to-alef-relations-rules.md`.
-Vervolgsneden van de vertaler staan in `backlog/new/` (volledige tijdspraak, dimensies).
+`backlog/done/20261104-ir-to-alef-model.md`, `backlog/done/20261130-ir-to-alef-expressions-units.md`,
+`backlog/done/20261130-ir-to-alef-relations-rules.md` en `backlog/done/20261130-ir-to-alef-full-timelines.md`.
+Vervolgsnede van de vertaler staat in `backlog/new/` (dimensies).

@@ -35,7 +35,49 @@ public final class OracleVerifier {
 
   public record Reading(String expected, String measured, String detail) {
     public boolean matchesExpected() {
-      return expected.equals(measured);
+      if (expected.equals(measured)) {
+        return true;
+      }
+      return exactNumericEqual(expected, measured);
+    }
+
+    private static boolean exactNumericEqual(String a, String b) {
+      java.math.BigInteger[] ra = parseExactRational(a);
+      java.math.BigInteger[] rb = parseExactRational(b);
+      if (ra == null || rb == null) {
+        return false;
+      }
+      return ra[0].multiply(rb[1]).equals(rb[0].multiply(ra[1]));
+    }
+
+    private static java.math.BigInteger[] parseExactRational(String s) {
+      if (s == null || s.isEmpty()) {
+        return null;
+      }
+      try {
+        int slash = s.indexOf('/');
+        if (slash > 0) {
+          java.math.BigInteger num = new java.math.BigInteger(s.substring(0, slash));
+          java.math.BigInteger den = new java.math.BigInteger(s.substring(slash + 1));
+          if (den.signum() <= 0) {
+            return null;
+          }
+          return new java.math.BigInteger[] {num, den};
+        }
+        java.math.BigDecimal bd = new java.math.BigDecimal(s);
+        int scale = bd.scale();
+        if (scale >= 0) {
+          return new java.math.BigInteger[] {
+            bd.unscaledValue(), java.math.BigInteger.TEN.pow(scale)
+          };
+        }
+        return new java.math.BigInteger[] {
+          bd.unscaledValue().multiply(java.math.BigInteger.TEN.pow(-scale)),
+          java.math.BigInteger.ONE
+        };
+      } catch (NumberFormatException e) {
+        return null;
+      }
     }
   }
 

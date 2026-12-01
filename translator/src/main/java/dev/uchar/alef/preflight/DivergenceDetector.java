@@ -27,6 +27,48 @@ public final class DivergenceDetector {
     }
 
     // Index declared attributes: (ObjectType, AttrName) -> info
+    // Also index temporal characteristics, temporal parameters, and variableStart timelines for Snede 4 divergence checks.
+    Set<String> variableStartTimelineNames = new LinkedHashSet<>();
+    Set<String> customStartMonthYearTimelineNames = new LinkedHashSet<>();
+    JsonNode timelines = model.path("timelines");
+    for (int i = 0; i < timelines.size(); i++) {
+      JsonNode tl = timelines.get(i);
+      String tlNorm = normTimeline(tl.path("name").asText(""));
+      if (tl.path("variableStart").asBoolean(false)) {
+        variableStartTimelineNames.add(tlNorm);
+      } else if (tl.hasNonNull("fixedStart")) {
+        String g = tl.path("granularity").asText("");
+        if ("month".equals(g) || "quarter".equals(g) || "year".equals(g)) {
+          customStartMonthYearTimelineNames.add(tlNorm);
+        }
+      }
+    }
+    Set<String> declaredDayKinds = new LinkedHashSet<>();
+    JsonNode dayKinds = model.path("dayKinds");
+    for (int i = 0; i < dayKinds.size(); i++) {
+      JsonNode dk = dayKinds.get(i);
+      String n = dk.path("name").asText("").trim().toLowerCase(java.util.Locale.ROOT);
+      if (!n.isEmpty()) {
+        declaredDayKinds.add(n);
+      }
+      if (dk.hasNonNull("plural")) {
+        String p = dk.get("plural").asText("").trim().toLowerCase(java.util.Locale.ROOT);
+        if (!p.isEmpty()) {
+          declaredDayKinds.add(p);
+        }
+      }
+    }
+    Set<String> temporalParams = new LinkedHashSet<>();
+    JsonNode params = model.path("parameters");
+    for (int i = 0; i < params.size(); i++) {
+      JsonNode p = params.get(i);
+      if (p.hasNonNull("timeline")) {
+        temporalParams.add(p.path("name").asText(""));
+      }
+    }
+    Set<String> temporalChars = new LinkedHashSet<>();
+    Set<String> varStartAttrs = new LinkedHashSet<>();
+
     Map<String, AttrMeta> attrs = new LinkedHashMap<>();
     JsonNode objectTypes = model.path("objectTypes");
     for (int i = 0; i < objectTypes.size(); i++) {
@@ -38,9 +80,32 @@ public final class DivergenceDetector {
         String aName = a.path("name").asText("");
         String dtype = a.path("datatype").path("node").asText("");
         boolean temporal = a.hasNonNull("timeline");
+        boolean hasCustomMonthYearStart = false;
+        if (temporal) {
+          JsonNode tl = a.get("timeline");
+          if (tl.path("variableStart").asBoolean(false)
+              || (tl.hasNonNull("timelineName")
+                  && variableStartTimelineNames.contains(normTimeline(tl.get("timelineName").asText(""))))) {
+            varStartAttrs.add(key(otName, aName));
+          }
+          String g = tl.path("granularity").asText("");
+          if ((tl.hasNonNull("fixedStart") && ("month".equals(g) || "quarter".equals(g) || "year".equals(g)))
+              || (tl.hasNonNull("timelineName")
+                  && customStartMonthYearTimelineNames.contains(normTimeline(tl.get("timelineName").asText(""))))) {
+            hasCustomMonthYearStart = true;
+          }
+        }
         attrs.put(
             key(otName, aName),
-            new AttrMeta(otName, aName, dtype, temporal, "/model/objectTypes/" + i + "/attributes/" + j));
+            new AttrMeta(
+                otName, aName, dtype, temporal, hasCustomMonthYearStart, "/model/objectTypes/" + i + "/attributes/" + j));
+      }
+      JsonNode charList = ot.path("characteristics");
+      for (int j = 0; j < charList.size(); j++) {
+        JsonNode c = charList.get(j);
+        if (c.hasNonNull("timeline")) {
+          temporalChars.add(key(otName, c.path("name").asText("")));
+        }
       }
     }
 
@@ -129,8 +194,31 @@ public final class DivergenceDetector {
                         v.hasNonNull("condition")));
           }
         }
-        // Check condition for 3-state Boolean comparisons (EmptyKinds e4) and Snede 3 condition divergences
+        // Check condition for 3-state Boolean comparisons (EmptyKinds e4), Snede 3/4 condition divergences,
+        // and temporal condition on a non-temporal (scalar) rule target (ALF-DIV-TEMPORAL-COND-ON-SCALAR).
+        boolean targetIsTemporal = false;
+        if ("AttributeReference".equals(target.path("node").asText(""))) {
+          String targetAttr = target.path("attribute").asText("");
+          AttrMeta tm = attrs.get(key(targetSubjectOt, targetAttr));
+          targetIsTemporal =
+              (tm != null && tm.temporal())
+                  || temporalChars.contains(key(targetSubjectOt, targetAttr));
+        } else if ("CharacteristicReference".equals(target.path("node").asText(""))) {
+          targetIsTemporal = temporalChars.contains(key(targetSubjectOt, target.path("characteristic").asText("")));
+        }
         if (v.hasNonNull("condition")) {
+          if (!targetIsTemporal && conditionIsTemporal(v.path("condition"), targetSubjectOt, attrs, temporalChars, temporalParams)) {
+            findings.add(
+                new Finding(
+                    Finding.Severity.WARNING,
+                    "ALF-DIV-TEMPORAL-COND-ON-SCALAR",
+                    vPtr + "/condition",
+                    v.path("condition").path("source").path("snippet").asText(null),
+                    null,
+                    "Temporal condition (TimeWindow/WholePeriod or temporal reference) on non-temporal target in rule '"
+                        + ruleName
+                        + "': ALEF's typesystem (check_ActieIndienVoorwaarde) rejects temporal conditions on non-temporal targets and headless codegen ignores the computed IValidity, firing the rule unconditionally (as measured on jutterswet-premievenster, jutterswet-gehele-periode-leeg, and jutterswet-vast-startpunt)."));
+          }
           scanBooleanComparisons(
               v.path("condition"), vPtr + "/condition", attrs, booleanComparedAttrs, findings, mode);
           scanConditionDivergences(
@@ -138,11 +226,13 @@ public final class DivergenceDetector {
               vPtr + "/condition",
               targetSubjectOt,
               consistencySubjects,
+              declaredDayKinds,
+              attrs,
               findings,
               mode);
         }
-        // Check value expression for measured divergences (Let leeg-barrier, fractional date duration, Clamp, InstanceSetUnion)
-        scanExprDivergences(v.path("value"), vPtr + "/value", findings, mode);
+        // Check value expression for measured divergences (Let leeg-barrier, fractional date duration, Clamp, InstanceSetUnion, DayKind walk, temporal DayKind)
+        scanExprDivergences(v.path("value"), vPtr + "/value", declaredDayKinds, attrs, findings, mode);
       }
     }
 
@@ -171,6 +261,17 @@ public final class DivergenceDetector {
               null,
               null,
               "Uniqueness (Uniciteit) under route=eager (via Flow): ALEF compiles Uniciteit to MDelegateeRule (not MRuleBase), so it cannot be called by Flow.RuleTask and TeTestenFlow does not register a separate declarative Regelgroep context; use --mode lazy for Uniqueness rules."));
+    }
+    JsonNode startPointDeterminations = rulesRoot.path("startPointDeterminations");
+    if (mode == RouteMode.EAGER && startPointDeterminations.size() > 0) {
+      findings.add(
+          new Finding(
+              Finding.Severity.WARNING,
+              "ALF-DIV-EAGER-STARTPOINT",
+              "/rules/startPointDeterminations",
+              null,
+              null,
+              "StartPointDetermination (StartpuntBepaling) under route=eager (via Flow): ALEF's merlinGegevens.tijd does not pre-instantiate Startpunt_<tijdlijn> inside MObjectType.instantiate(MObject), so universe.getRuleExtent(StartpuntBepaling) is empty during Flow execution and eager generated Java throws NullPointerException on MProperty.get().toLocalDate(); use --mode lazy for variableStart timelines."));
     }
     for (int i = 0; i < objectCreations.size(); i++) {
       JsonNode oc = objectCreations.get(i);
@@ -211,13 +312,13 @@ public final class DivergenceDetector {
         }
         JsonNode assigns = v.path("assignments");
         for (int k = 0; k < assigns.size(); k++) {
-          scanExprDivergences(assigns.get(k).path("value"), vPtr + "/assignments/" + k + "/value", findings, mode);
+          scanExprDivergences(assigns.get(k).path("value"), vPtr + "/assignments/" + k + "/value", declaredDayKinds, attrs, findings, mode);
         }
         if (v.hasNonNull("condition")) {
           scanBooleanComparisons(
               v.path("condition"), vPtr + "/condition", attrs, booleanComparedAttrs, findings, mode);
           scanConditionDivergences(
-              v.path("condition"), vPtr + "/condition", subjOt, consistencySubjects, findings, mode);
+              v.path("condition"), vPtr + "/condition", subjOt, consistencySubjects, declaredDayKinds, attrs, findings, mode);
         }
       }
     }
@@ -310,6 +411,8 @@ public final class DivergenceDetector {
               vPtr + "/assertion",
               v.path("subject").asText(""),
               consistencySubjects,
+              declaredDayKinds,
+              attrs,
               findings,
               mode);
         }
@@ -333,6 +436,28 @@ public final class DivergenceDetector {
                           .computeIfAbsent(key(otName, aName), unused -> new LinkedHashSet<>())
                           .add(nc.name()));
         }
+      }
+    }
+
+    // Warn on case inputs directly populating a variableStart timeline attribute (ALEF Testspraak NPE)
+    for (String vsKey : varStartAttrs) {
+      Set<String> vsCases = inputCasesByAttr.getOrDefault(vsKey, Set.of());
+      if (!vsCases.isEmpty()) {
+        AttrMeta meta = attrs.get(vsKey);
+        findings.add(
+            new Finding(
+                Finding.Severity.WARNING,
+                "ALF-DIV-VARSTART-INPUT-NPE",
+                meta.pointer(),
+                null,
+                null,
+                "Variable-start timeline attribute "
+                    + meta.otName()
+                    + "."
+                    + meta.attrName()
+                    + " receives direct temporal input in case(s) "
+                    + String.join(", ", vsCases)
+                    + ": ALEF's Testspraak Java generator emits startpunt.getValueDirect().toLocalDate() immediately before its own null check, throwing NullPointerException in generated Java tests."));
       }
     }
 
@@ -525,7 +650,12 @@ public final class DivergenceDetector {
   }
 
   private static void scanExprDivergences(
-      JsonNode expr, String ptr, List<Finding> findings, RouteMode mode) {
+      JsonNode expr,
+      String ptr,
+      Set<String> declaredDayKinds,
+      Map<String, AttrMeta> attrs,
+      List<Finding> findings,
+      RouteMode mode) {
     if (expr == null || expr.isNull() || expr.isMissingNode() || !expr.isObject()) {
       return;
     }
@@ -546,8 +676,8 @@ public final class DivergenceDetector {
                     + "' lowered to ALEF Variabele (route="
                     + routeLabel
                     + "): ALEF's MLocalVar has no leeg-barrier (an empty variable read inside '+' coalesces to 0 in ALEF instead of making the enclosing Let empty, as measured on synth3-barrierebezit)."));
-        scanExprDivergences(expr.path("value"), ptr + "/value", findings, mode);
-        scanExprDivergences(expr.path("body"), ptr + "/body", findings, mode);
+        scanExprDivergences(expr.path("value"), ptr + "/value", declaredDayKinds, attrs, findings, mode);
+        scanExprDivergences(expr.path("body"), ptr + "/body", declaredDayKinds, attrs, findings, mode);
       }
       case "Binary" -> {
         String op = expr.path("op").asText("");
@@ -573,11 +703,35 @@ public final class DivergenceDetector {
                           + "): uchar truncates fractional durations toward zero, whereas ALEF rounds half-up (as measured on jutterswet-vervaltermijn)."));
             }
           }
+          // Check for DayKind unit on date + / - duration (no EF-009 reach fence in ALEF)
+          JsonNode rUnit = right.path("type").path("unit");
+          if (rUnit.isArray()) {
+            for (int i = 0; i < rUnit.size(); i++) {
+              String abbr = rUnit.get(i).path("abbreviation").asText("").trim().toLowerCase(java.util.Locale.ROOT);
+              if (declaredDayKinds.contains(abbr) && !"schrikkeldag".equals(abbr)) {
+                findings.add(
+                    new Finding(
+                        Finding.Severity.WARNING,
+                        "ALF-DIV-DAYKIND-UNBOUNDED-WALK",
+                        ptr,
+                        expr.path("source").path("snippet").asText(null),
+                        null,
+                        "Date "
+                            + op
+                            + " DayKind '"
+                            + rUnit.get(i).path("abbreviation").asText("")
+                            + "' (route="
+                            + routeLabel
+                            + "): ALEF has no 40,000-day reach fence (EF-009) and iterates instances in HashSet order in generated Java; an instance whose date has no reachable matching day enters an infinite loop (as measured on jutterswet-keurtermijn)."));
+                break;
+              }
+            }
+          }
         }
-        scanExprDivergences(expr.path("left"), ptr + "/left", findings, mode);
-        scanExprDivergences(expr.path("right"), ptr + "/right", findings, mode);
+        scanExprDivergences(expr.path("left"), ptr + "/left", declaredDayKinds, attrs, findings, mode);
+        scanExprDivergences(expr.path("right"), ptr + "/right", declaredDayKinds, attrs, findings, mode);
       }
-      case "Rounding" -> scanExprDivergences(expr.path("base"), ptr + "/base", findings, mode);
+      case "Rounding" -> scanExprDivergences(expr.path("base"), ptr + "/base", declaredDayKinds, attrs, findings, mode);
       case "Clamp" -> {
         findings.add(
             new Finding(
@@ -589,30 +743,57 @@ public final class DivergenceDetector {
                 "Clamp expression lowered to ALEF BegrensdeExpressie (route="
                     + routeLabel
                     + "): when the clamped argument evaluates to empty, ALEF's MPS interpreter throws NullPointerException in RegelspraakInterpreter.mapping_nodeBegrensdeExpressie, whereas ALEF's generated Java returns empty (as measured on jutterswet-grensbedrag)."));
-        scanExprDivergences(expr.path("base"), ptr + "/base", findings, mode);
+        scanExprDivergences(expr.path("base"), ptr + "/base", declaredDayKinds, attrs, findings, mode);
         if (expr.hasNonNull("minimum")) {
-          scanExprDivergences(expr.get("minimum"), ptr + "/minimum", findings, mode);
+          scanExprDivergences(expr.get("minimum"), ptr + "/minimum", declaredDayKinds, attrs, findings, mode);
         }
         if (expr.hasNonNull("maximum")) {
-          scanExprDivergences(expr.get("maximum"), ptr + "/maximum", findings, mode);
+          scanExprDivergences(expr.get("maximum"), ptr + "/maximum", declaredDayKinds, attrs, findings, mode);
         }
       }
       case "TextComposition" -> {
         JsonNode parts = expr.path("parts");
         for (int i = 0; i < parts.size(); i++) {
           if ("EmbeddedExpression".equals(parts.get(i).path("node").asText(""))) {
-            scanExprDivergences(parts.get(i).path("expr"), ptr + "/parts/" + i + "/expr", findings, mode);
+            scanExprDivergences(
+                parts.get(i).path("expr"), ptr + "/parts/" + i + "/expr", declaredDayKinds, attrs, findings, mode);
           }
         }
       }
       case "BuiltinCall" -> {
+        String kind = expr.path("kind").asText("");
+        if ("dayCount".equals(kind) && expr.hasNonNull("filter")) {
+          scanTemporalDayKindPredicates(expr.get("filter"), ptr + "/filter", findings, mode);
+        }
         JsonNode args = expr.path("arguments");
         for (int i = 0; i < args.size(); i++) {
-          scanExprDivergences(args.get(i), ptr + "/arguments/" + i, findings, mode);
+          scanExprDivergences(args.get(i), ptr + "/arguments/" + i, declaredDayKinds, attrs, findings, mode);
         }
       }
       case "Aggregation" -> {
         JsonNode args = expr.path("arguments");
+        if ("total".equals(expr.path("kind").asText("")) && expr.hasNonNull("filter") && args.size() == 1) {
+          JsonNode arg0 = args.get(0);
+          if ("AttributeReference".equals(arg0.path("node").asText(""))) {
+            AttrMeta am = attrs.get(key(arg0.path("subjectType").asText(""), arg0.path("attribute").asText("")));
+            if (am != null && am.hasCustomMonthYearStart()) {
+              findings.add(
+                  new Finding(
+                      Finding.Severity.WARNING,
+                      "ALF-DIV-TOTAL-NONMONTH-CLIP",
+                      ptr,
+                      expr.path("source").path("snippet").asText(null),
+                      null,
+                      "Filtered Aggregation(total) over custom-start month/year attribute "
+                          + am.otName()
+                          + "."
+                          + am.attrName()
+                          + " (route="
+                          + routeLabel
+                          + "): when the filter carries a day/week timeline, ALEF's Totaal inspects the combined timeline (inMaanden()==false) and drops the attribute's fixedStart, integrating on calendar years/months instead of the declared custom grid (as measured on jutterswet-vast-startpunt)."));
+            }
+          }
+        }
         if ("count".equals(expr.path("kind").asText(""))
             && args.size() == 1
             && "InstanceSetUnion".equals(args.get(0).path("node").asText(""))) {
@@ -628,7 +809,7 @@ public final class DivergenceDetector {
                       + "): ALEF counts concatenated bags without deduplicating overlapping object identities, whereas uchar deduplicates by instance identity (as measured on jutterswet-vondstunie and jutterswet-keurunie)."));
         } else {
           for (int i = 0; i < args.size(); i++) {
-            scanExprDivergences(args.get(i), ptr + "/arguments/" + i, findings, mode);
+            scanExprDivergences(args.get(i), ptr + "/arguments/" + i, declaredDayKinds, attrs, findings, mode);
           }
         }
       }
@@ -636,11 +817,122 @@ public final class DivergenceDetector {
     }
   }
 
+  private static void scanTemporalDayKindPredicates(
+      JsonNode cond, String ptr, List<Finding> findings, RouteMode mode) {
+    if (cond == null || !cond.isObject()) {
+      return;
+    }
+    String node = cond.path("node").asText("");
+    if ("Predicate".equals(node) && "dayKind".equals(cond.path("kind").asText(""))) {
+      String dk = cond.path("dayKind").asText("").trim().toLowerCase(java.util.Locale.ROOT);
+      if (!"schrikkeldag".equals(dk)) {
+        findings.add(
+            new Finding(
+                Finding.Severity.WARNING,
+                "ALF-DIV-TEMPORAL-DAYKIND",
+                ptr,
+                cond.path("source").path("snippet").asText(null),
+                null,
+                "Temporal DayKind predicate on '"
+                    + cond.path("dayKind").asText("")
+                    + "' inside dayCount (TijdsduurDat): ALEF only evaluates built-in 'schrikkeldag' in temporal IsDagsoort (RegelspraakTijdInterpreter.mapping_nodeIsDagsoort), stubbing all other Dagsoorten to ALWAYS/NEVER in interpreter and inverted polarity in Java."));
+      }
+    } else if ("Compound".equals(node)) {
+      JsonNode parts = cond.path("parts");
+      for (int i = 0; i < parts.size(); i++) {
+        scanTemporalDayKindPredicates(parts.get(i), ptr + "/parts/" + i, findings, mode);
+      }
+    }
+  }
+
+  private static boolean conditionIsTemporal(
+      JsonNode cond,
+      String subjectOt,
+      Map<String, AttrMeta> attrs,
+      Set<String> temporalChars,
+      Set<String> temporalParams) {
+    if (cond == null || !cond.isObject()) {
+      return false;
+    }
+    String node = cond.path("node").asText("");
+    return switch (node) {
+      case "TimeWindow" -> true;
+      case "Predicate" ->
+          cond.hasNonNull("wholePeriod")
+              || exprIsTemporal(cond.path("operand"), attrs, temporalParams);
+      case "CharacteristicCheck" -> {
+        String ot = cond.hasNonNull("subjectType") ? cond.get("subjectType").asText(subjectOt) : subjectOt;
+        yield cond.hasNonNull("wholePeriod")
+            || temporalChars.contains(key(ot, cond.path("characteristic").asText("")));
+      }
+      case "Comparison" ->
+          cond.hasNonNull("wholePeriod")
+              || exprIsTemporal(cond.path("left"), attrs, temporalParams)
+              || exprIsTemporal(cond.path("right"), attrs, temporalParams);
+      case "Compound" -> {
+        JsonNode parts = cond.path("parts");
+        for (int i = 0; i < parts.size(); i++) {
+          if (conditionIsTemporal(parts.get(i), subjectOt, attrs, temporalChars, temporalParams)) {
+            yield true;
+          }
+        }
+        yield false;
+      }
+      default -> false;
+    };
+  }
+
+  private static boolean exprIsTemporal(
+      JsonNode expr, Map<String, AttrMeta> attrs, Set<String> temporalParams) {
+    if (expr == null || !expr.isObject()) {
+      return false;
+    }
+    String node = expr.path("node").asText("");
+    return switch (node) {
+      case "AttributeReference" -> {
+        AttrMeta m = attrs.get(key(expr.path("subjectType").asText(""), expr.path("attribute").asText("")));
+        yield m != null && m.temporal();
+      }
+      case "ParameterReference" -> temporalParams.contains(expr.path("parameter").asText(""));
+      case "Binary" ->
+          exprIsTemporal(expr.path("left"), attrs, temporalParams)
+              || exprIsTemporal(expr.path("right"), attrs, temporalParams);
+      case "Unary", "Rounding", "Clamp" -> exprIsTemporal(expr.path("base"), attrs, temporalParams)
+          || exprIsTemporal(expr.path("operand"), attrs, temporalParams);
+      case "BuiltinCall" -> {
+        String k = expr.path("kind").asText("");
+        if ("timeProportionalPart".equals(k) || "dayCount".equals(k)) {
+          yield true;
+        }
+        JsonNode args = expr.path("arguments");
+        for (int i = 0; i < args.size(); i++) {
+          if (exprIsTemporal(args.get(i), attrs, temporalParams)) {
+            yield true;
+          }
+        }
+        yield false;
+      }
+      default -> false;
+    };
+  }
+
+  private static String normTimeline(String name) {
+    String s = name == null ? "" : name.trim().toLowerCase(java.util.Locale.ROOT);
+    if (s.startsWith("het ")) {
+      s = s.substring(4).trim();
+    } else if (s.startsWith("de ")) {
+      s = s.substring(3).trim();
+    }
+    return s;
+  }
+
   private static void scanConditionDivergences(
       JsonNode cond,
       String ptr,
       String ruleSubjectOt,
       Map<String, Set<String>> consistencySubjects,
+      Set<String> declaredDayKinds,
+      Map<String, AttrMeta> attrs,
       List<Finding> findings,
       RouteMode mode) {
     if (cond == null || cond.isNull() || cond.isMissingNode() || !cond.isObject()) {
@@ -687,23 +979,23 @@ public final class DivergenceDetector {
         }
         if (cond.hasNonNull("filter")) {
           scanConditionDivergences(
-              cond.get("filter"), ptr + "/filter", ruleSubjectOt, consistencySubjects, findings, mode);
+              cond.get("filter"), ptr + "/filter", ruleSubjectOt, consistencySubjects, declaredDayKinds, attrs, findings, mode);
         }
         scanConditionDivergences(
-            cond.path("test"), ptr + "/test", ruleSubjectOt, consistencySubjects, findings, mode);
+            cond.path("test"), ptr + "/test", ruleSubjectOt, consistencySubjects, declaredDayKinds, attrs, findings, mode);
       }
       case "Compound" -> {
         JsonNode parts = cond.path("parts");
         for (int i = 0; i < parts.size(); i++) {
           scanConditionDivergences(
-              parts.get(i), ptr + "/parts/" + i, ruleSubjectOt, consistencySubjects, findings, mode);
+              parts.get(i), ptr + "/parts/" + i, ruleSubjectOt, consistencySubjects, declaredDayKinds, attrs, findings, mode);
         }
       }
       case "Comparison" -> {
-        scanExprDivergences(cond.path("left"), ptr + "/left", findings, mode);
-        scanExprDivergences(cond.path("right"), ptr + "/right", findings, mode);
+        scanExprDivergences(cond.path("left"), ptr + "/left", declaredDayKinds, attrs, findings, mode);
+        scanExprDivergences(cond.path("right"), ptr + "/right", declaredDayKinds, attrs, findings, mode);
       }
-      case "Predicate" -> scanExprDivergences(cond.path("operand"), ptr + "/operand", findings, mode);
+      case "Predicate" -> scanExprDivergences(cond.path("operand"), ptr + "/operand", declaredDayKinds, attrs, findings, mode);
       default -> {}
     }
   }
@@ -724,7 +1016,12 @@ public final class DivergenceDetector {
   public record NamedCase(String name, JsonNode node) {}
 
   private record AttrMeta(
-      String otName, String attrName, String datatype, boolean temporal, String pointer) {}
+      String otName,
+      String attrName,
+      String datatype,
+      boolean temporal,
+      boolean hasCustomMonthYearStart,
+      String pointer) {}
 
   private record WriterInfo(
       int ruleIdx,

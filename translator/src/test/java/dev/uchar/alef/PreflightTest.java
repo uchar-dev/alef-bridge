@@ -438,7 +438,7 @@ final class PreflightTest {
             new RefusedCase("anchor/jutterswet-vondstdossier", "ALF-EXT-FUNCTIONAL"),
             new RefusedCase("anchor/jutterswet-tariefstelling", "ALF-EXT-FUNCTIONAL"),
             new RefusedCase("jutterswet-creatie-per-dag", "ALF-UNSUP-TIMELINE-CREATION"),
-            new RefusedCase("anchor/jutterswet-aanmeldquotum", "ALF-SLICE-EXPR"),
+            new RefusedCase("anchor/jutterswet-aanmeldquotum", "ALF-EXT-TEMPORAL-READ"),
             new RefusedCase("anchor/jutterswet-taxatie", "ALF-UNSUP-DIVIDED-BY-ABS"),
             new RefusedCase("anchor/jutterswet-jutleeftijd", "ALF-UNSUP-DURATION-QUARTER"),
             new RefusedCase("jutterswet-tekst-van-een-waarde", "ALF-SLICE-EXPR"));
@@ -854,5 +854,242 @@ final class PreflightTest {
     assertTrue(codes.contains("ALF-K3-COMPLETE-INPUT"));
     assertTrue(codes.contains("ALF-UNSUP-MODEL-ROLE-COUNT"));
     assertTrue(codes.contains("ALF-SLICE-CASE-FAULT"));
+  }
+
+  @Test
+  void snede4TimelinesPassAndHardRefusalsAndDivergencesFire() throws Exception {
+    PreflightChecker checker = new PreflightChecker();
+
+    // 1. Snede 4 fixture (variableStart, StartPointDetermination, count: 2, dayCount, total, TimeWindow)
+    JsonNode startpuntIr =
+        MAPPER.readTree(
+            PreflightTest.class.getResourceAsStream("/fixtures/jutterswet-snede4-startpunt/ir.json"));
+    JsonNode startpuntCase =
+        MAPPER.readTree(
+            PreflightTest.class.getResourceAsStream(
+                "/fixtures/jutterswet-snede4-startpunt/case1-startpunt-en-count2.json"));
+    PreflightChecker.Result spRes =
+        checker.check(
+            startpuntIr,
+            List.of(new NamedCase("case1-startpunt-en-count2.json", startpuntCase)),
+            RouteMode.LAZY,
+            OutputProfile.MODEL);
+    assertTrue(spRes.ok(), "Snede 4 fixture should pass preflight: " + spRes.errors());
+
+    // 2. Hard refusals: TemporalRead (ALF-EXT-TEMPORAL-READ) and duration with dayKind (ALF-UNSUP-DURATION-DAYKIND)
+    JsonNode badSnede4 =
+        MAPPER.readTree(
+            """
+            {
+              "format": "uchar-ir-v1",
+              "model": {
+                "objectTypes": [{
+                  "node": "ObjectType", "name": "Jutter", "animate": true, "plural": "Jutters",
+                  "attributes": [
+                    {"node": "Attribute", "name": "aanmelddatum", "datatype": {"node": "Date", "precision": "day"}},
+                    {"node": "Attribute", "name": "einddatum", "datatype": {"node": "Date", "precision": "day"}},
+                    {"node": "Attribute", "name": "jaarquotum", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"},
+                      "timeline": {"node": "TimelineFacet", "granularity": "year", "count": 1}},
+                    {"node": "Attribute", "name": "quotum op datum", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                    {"node": "Attribute", "name": "schouwdagen", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
+                  ],
+                  "characteristics": []
+                }],
+                "factTypes": [], "parameters": [], "domains": [], "unitSystems": [], "dimensions": [], "timelines": [],
+                "dayKinds": [{"node": "DayKind", "name": "schouwdag", "plural": "schouwdagen"}]
+              },
+              "rules": {
+                "rules": [
+                  {
+                    "node": "Rule", "name": "quotum op datum",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "quotum op datum", "subjectType": "Jutter"},
+                      "value": {
+                        "node": "TemporalRead",
+                        "base": {"node": "AttributeReference", "attribute": "jaarquotum", "subjectType": "Jutter"},
+                        "date": {"node": "AttributeReference", "attribute": "aanmelddatum", "subjectType": "Jutter"},
+                        "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}
+                      },
+                      "initialisation": false
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "schouwdagen tussen datums",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "schouwdagen", "subjectType": "Jutter"},
+                      "value": {
+                        "node": "BuiltinCall", "kind": "duration",
+                        "arguments": [
+                          {"node": "AttributeReference", "attribute": "aanmelddatum", "subjectType": "Jutter"},
+                          {"node": "AttributeReference", "attribute": "einddatum", "subjectType": "Jutter"}
+                        ],
+                        "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified", "unit": [{"abbreviation": "schouwdag", "exponent": 1}]}
+                      },
+                      "initialisation": false
+                    }]
+                  }
+                ],
+                "dayKindDefinitions": [], "objectCreations": [], "allocations": [],
+                "consistencies": [], "uniquenesses": [], "factCreations": [],
+                "startPointDeterminations": [], "ruleGroups": []
+              },
+              "diagnostics": []
+            }
+            """);
+    PreflightChecker.Result badRes = checker.check(badSnede4, List.of(), RouteMode.LAZY);
+    assertFalse(badRes.ok());
+    assertTrue(
+        badRes.errors().stream()
+            .anyMatch(
+                f ->
+                    "ALF-EXT-TEMPORAL-READ".equals(f.code())
+                        && "/rules/rules/0/versions/0/value".equals(f.jsonPointer())));
+    assertTrue(
+        badRes.errors().stream()
+            .anyMatch(
+                f ->
+                    "ALF-UNSUP-DURATION-DAYKIND".equals(f.code())
+                        && "/rules/rules/1/versions/0/value/type".equals(f.jsonPointer())));
+
+    // 3. Snede 4 divergence warnings: TEMPORAL-COND-ON-SCALAR, TEMPORAL-DAYKIND,
+    //    DAYKIND-UNBOUNDED-WALK, VARSTART-INPUT-NPE, TOTAL-NONMONTH-CLIP
+    JsonNode divIr =
+        MAPPER.readTree(
+            """
+            {
+              "format": "uchar-ir-v1",
+              "model": {
+                "objectTypes": [{
+                  "node": "ObjectType", "name": "Jutter", "animate": true, "plural": "Jutters",
+                  "attributes": [
+                    {"node": "Attribute", "name": "startdatum", "datatype": {"node": "Date", "precision": "day"}},
+                    {"node": "Attribute", "name": "keurdatum", "datatype": {"node": "Date", "precision": "day"}},
+                    {"node": "Attribute", "name": "premie", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                    {"node": "Attribute", "name": "totaalbedrag", "datatype": {"node": "Number", "whole": false, "decimals": 2, "sign": "unspecified"}},
+                    {"node": "Attribute", "name": "stormtoelage", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"},
+                      "timeline": {"node": "TimelineFacet", "granularity": "year", "count": 1, "fixedStart": "--10-01"}},
+                    {"node": "Attribute", "name": "getijloon", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"},
+                      "timeline": {"node": "TimelineFacet", "granularity": "year", "count": 1, "variableStart": true, "timeline": "getijjaar"}},
+                    {"node": "Attribute", "name": "schouw telling", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"},
+                      "timeline": {"node": "TimelineFacet", "granularity": "month", "count": 1}}
+                  ],
+                  "characteristics": [
+                    {"node": "Characteristic", "name": "wachtplichtig", "kind": "adjectival",
+                      "timeline": {"node": "TimelineFacet", "granularity": "day", "count": 1}}
+                  ]
+                }],
+                "factTypes": [], "parameters": [], "domains": [], "unitSystems": [], "dimensions": [],
+                "timelines": [{"node": "Timeline", "name": "getijjaar", "granularity": "year", "count": 1, "variableStart": true}],
+                "dayKinds": [{"node": "DayKind", "name": "schouwdag", "plural": "schouwdagen"}]
+              },
+              "rules": {
+                "rules": [
+                  {
+                    "node": "Rule", "name": "premie bij wacht",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "premie", "subjectType": "Jutter"},
+                      "value": {"node": "Literal", "value": {"number": "100"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                      "condition": {"node": "CharacteristicCheck", "characteristic": "wachtplichtig", "negated": false, "wholePeriod": {"granularity": "year"}},
+                      "initialisation": false
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "schouw telling per maand",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "schouw telling", "subjectType": "Jutter"},
+                      "value": {
+                        "node": "BuiltinCall", "kind": "dayCount", "arguments": [], "granularity": "month",
+                        "filter": {"node": "Predicate", "kind": "dayKind", "dayKind": "schouwdag", "negated": false, "operand": {"node": "BoundDay"}},
+                        "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}
+                      },
+                      "initialisation": false
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "keurdatum plus schouwdagen",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "keurdatum", "subjectType": "Jutter"},
+                      "value": {
+                        "node": "Binary", "op": "plus",
+                        "left": {"node": "AttributeReference", "attribute": "startdatum", "subjectType": "Jutter"},
+                        "right": {"node": "Literal", "value": {"number": "2"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified", "unit": [{"abbreviation": "schouwdag", "exponent": 1}]}},
+                        "type": {"node": "Date", "precision": "day"}
+                      },
+                      "initialisation": false
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "totaal stormtoelage",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "totaalbedrag", "subjectType": "Jutter"},
+                      "value": {
+                        "node": "Aggregation", "kind": "total",
+                        "arguments": [{"node": "AttributeReference", "attribute": "stormtoelage", "subjectType": "Jutter"}],
+                        "filter": {"node": "CharacteristicCheck", "characteristic": "wachtplichtig", "negated": false},
+                        "type": {"node": "Number", "whole": false, "decimals": 2, "sign": "unspecified"}
+                      },
+                      "initialisation": false
+                    }]
+                  }
+                ],
+                "dayKindDefinitions": [{
+                  "node": "DayKindDefinition", "dayKind": "schouwdag",
+                  "validity": {"node": "Validity"},
+                  "condition": {
+                    "node": "Comparison", "op": "equal",
+                    "left": {"node": "BuiltinCall", "kind": "dayOf", "arguments": [{"node": "BoundDay"}], "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                    "right": {"node": "Literal", "value": {"number": "1"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
+                  }
+                }],
+                "objectCreations": [], "allocations": [], "consistencies": [], "uniquenesses": [], "factCreations": [],
+                "startPointDeterminations": [{
+                  "node": "StartPointDetermination", "timeline": "getijjaar", "objectType": "Jutter", "member": "startdatum"
+                }],
+                "ruleGroups": []
+              },
+              "diagnostics": []
+            }
+            """);
+    JsonNode varStartInputCase =
+        MAPPER.readTree(
+            """
+            {
+              "format": "uchar-case-v0",
+              "asOfDate": "2025-07-01",
+              "input": {
+                "instances": [{
+                  "label": "J1", "objectType": "Jutter",
+                  "attributes": {
+                    "startdatum": {"date": "2025-04-15"},
+                    "getijloon": {"timeline": [{"from": "2025-04-15", "to": "2026-04-15", "value": {"number": "10"}}]}
+                  },
+                  "roles": {}, "characteristics": []
+                }],
+                "parameters": {}
+              },
+              "expected": []
+            }
+            """);
+    PreflightChecker.Result divRes =
+        checker.check(divIr, List.of(new NamedCase("case-div.json", varStartInputCase)), RouteMode.LAZY);
+    assertTrue(divRes.ok(), "Divergence classes must be warnings, not errors: " + divRes.errors());
+    Set<String> warnCodes = divRes.warnings().stream().map(Finding::code).collect(Collectors.toSet());
+    assertTrue(warnCodes.contains("ALF-DIV-TEMPORAL-COND-ON-SCALAR"), "Missing TEMPORAL-COND-ON-SCALAR: " + warnCodes);
+    assertTrue(warnCodes.contains("ALF-DIV-TEMPORAL-DAYKIND"), "Missing TEMPORAL-DAYKIND: " + warnCodes);
+    assertTrue(warnCodes.contains("ALF-DIV-DAYKIND-UNBOUNDED-WALK"), "Missing DAYKIND-UNBOUNDED-WALK: " + warnCodes);
+    assertTrue(warnCodes.contains("ALF-DIV-VARSTART-INPUT-NPE"), "Missing VARSTART-INPUT-NPE: " + warnCodes);
+    assertTrue(warnCodes.contains("ALF-DIV-TOTAL-NONMONTH-CLIP"), "Missing TOTAL-NONMONTH-CLIP: " + warnCodes);
+
+    PreflightChecker.Result eagerSpRes = checker.check(startpuntIr, List.of(), RouteMode.EAGER);
+    assertTrue(eagerSpRes.ok());
+    assertTrue(
+        eagerSpRes.warnings().stream().anyMatch(f -> "ALF-DIV-EAGER-STARTPOINT".equals(f.code())),
+        "Missing ALF-DIV-EAGER-STARTPOINT warning in EAGER mode");
   }
 }

@@ -1,0 +1,653 @@
+doc	case	instance	member	month	mode	route	reading	golden
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	strandloon	2025-07-01	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	strandloon	2025-07-01	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	voorjaarsloon	2025-02-28	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	voorjaarsloon	2025-02-28	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	voorjaarsloon	2025-03-01..2025-06-01	lazy	interpreter	20	20
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	voorjaarsloon	2025-03-01..2025-06-01	lazy	generated	20	20
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	voorjaarsloon	2025-06-01	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	voorjaarsloon	2025-06-01	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	zomerloon	2025-02-28	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	zomerloon	2025-02-28	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	zomerloon	2025-03-01..2025-06-01	lazy	interpreter	20	20
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	zomerloon	2025-03-01..2025-06-01	lazy	generated	20	20
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	zomerloon	2025-06-01	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	zomerloon	2025-06-01	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	wachtloon	2025-07-01	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	wachtloon	2025-07-01	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	kustloon	2025-02-28	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	kustloon	2025-02-28	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	kustloon	2025-03-01..2025-06-01	lazy	interpreter	20	20
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	kustloon	2025-03-01..2025-06-01	lazy	generated	20	20
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	kustloon	2025-06-01	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	kustloon	2025-06-01	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	havenloon	2025-02-28	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	havenloon	2025-02-28	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	havenloon	2025-03-01..2025-06-01	lazy	interpreter	20	20
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	havenloon	2025-03-01..2025-06-01	lazy	generated	20	20
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	havenloon	2025-06-01	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	havenloon	2025-06-01	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-01	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-01	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-02	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-02	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-03	lazy	interpreter	20	20
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-03	lazy	generated	20	20
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-05	lazy	interpreter	20	20
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-05	lazy	generated	20	20
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-06	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-06	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-08	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-08	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-09	lazy	interpreter	30	30
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-09	lazy	generated	30	30
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-10	lazy	interpreter	30	30
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-10	lazy	generated	30	30
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-11	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-11	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-12	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-12	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2026-01	lazy	interpreter	leeg	leeg
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2026-01	lazy	generated	leeg	leeg
+jutterswet-initialisatie-per-dag	case2-invoer	J2	strandloon	2025-07-01	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	strandloon	2025-07-01	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	voorjaarsloon	2024-12-31	lazy	interpreter	fout	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	voorjaarsloon	2024-12-31	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	voorjaarsloon	2025-01-01..2025-03-01	lazy	interpreter	fout	10
+jutterswet-initialisatie-per-dag	case2-invoer	J2	voorjaarsloon	2025-01-01..2025-03-01	lazy	generated	10	10
+jutterswet-initialisatie-per-dag	case2-invoer	J2	voorjaarsloon	2025-03-01..2025-06-01	lazy	interpreter	fout	20
+jutterswet-initialisatie-per-dag	case2-invoer	J2	voorjaarsloon	2025-03-01..2025-06-01	lazy	generated	fout	20
+jutterswet-initialisatie-per-dag	case2-invoer	J2	voorjaarsloon	2025-06-01	lazy	interpreter	fout	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	voorjaarsloon	2025-06-01	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	zomerloon	2025-02-28	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	zomerloon	2025-02-28	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	zomerloon	2025-03-01..2025-06-01	lazy	interpreter	20	20
+jutterswet-initialisatie-per-dag	case2-invoer	J2	zomerloon	2025-03-01..2025-06-01	lazy	generated	20	20
+jutterswet-initialisatie-per-dag	case2-invoer	J2	zomerloon	2025-06-01	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	zomerloon	2025-06-01	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	wachtloon	2025-02-28	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	wachtloon	2025-02-28	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	wachtloon	2025-03-01..2025-06-01	lazy	interpreter	10	10
+jutterswet-initialisatie-per-dag	case2-invoer	J2	wachtloon	2025-03-01..2025-06-01	lazy	generated	10	10
+jutterswet-initialisatie-per-dag	case2-invoer	J2	wachtloon	2025-06-01	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	wachtloon	2025-06-01	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	kustloon	2025-07-01	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	kustloon	2025-07-01	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	havenloon	2025-07-01	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	havenloon	2025-07-01	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2024-01	lazy	interpreter	7	7
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2024-01	lazy	generated	7	7
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-01	lazy	interpreter	7	7
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-01	lazy	generated	7	7
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-02	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-02	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-03	lazy	interpreter	20	20
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-03	lazy	generated	20	20
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-04	lazy	interpreter	20	20
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-04	lazy	generated	20	20
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-05	lazy	interpreter	20	20
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-05	lazy	generated	20	20
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-06	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-06	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-08	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-08	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-09	lazy	interpreter	30	30
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-09	lazy	generated	30	30
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-10	lazy	interpreter	30	30
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-10	lazy	generated	30	30
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-11	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-11	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-12	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-12	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2026-01	lazy	interpreter	leeg	leeg
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2026-01	lazy	generated	leeg	leeg
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	strandloon	2025-07-01	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	strandloon	2025-07-01	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	voorjaarsloon	2025-02-28	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	voorjaarsloon	2025-02-28	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	voorjaarsloon	2025-03-01..2025-06-01	lazy	interpreter	20	20
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	voorjaarsloon	2025-03-01..2025-06-01	lazy	generated	20	20
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	voorjaarsloon	2025-06-01	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	voorjaarsloon	2025-06-01	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	zomerloon	2025-02-28	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	zomerloon	2025-02-28	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	zomerloon	2025-03-01..2025-06-01	lazy	interpreter	20	20
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	zomerloon	2025-03-01..2025-06-01	lazy	generated	20	20
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	zomerloon	2025-06-01	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	zomerloon	2025-06-01	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	wachtloon	2025-07-01	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	wachtloon	2025-07-01	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	kustloon	2025-07-01	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	kustloon	2025-07-01	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	havenloon	2025-07-01	lazy	interpreter	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	havenloon	2025-07-01	lazy	generated	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	stormloon	2025-03	lazy	interpreter	20	20
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	stormloon	2025-03	lazy	generated	20	20
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	stormloon	2025-05	lazy	interpreter	20	20
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	stormloon	2025-05	lazy	generated	20	20
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	stormloon	2025-06	lazy	interpreter	leeg	leeg
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	stormloon	2025-06	lazy	generated	leeg	leeg
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	stormloon	2025-09	lazy	interpreter	30	30
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	stormloon	2025-09	lazy	generated	30	30
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	stormloon	2025-10	lazy	interpreter	30	30
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	stormloon	2025-10	lazy	generated	30	30
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	stormloon	2025-11	lazy	interpreter	leeg	leeg
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	stormloon	2025-11	lazy	generated	leeg	leeg
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	strandloon	2025-07-01	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	strandloon	2025-07-01	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	voorjaarsloon	2025-02-28	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	voorjaarsloon	2025-02-28	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	voorjaarsloon	2025-03-01..2025-06-01	eager	interpreter	20	20
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	voorjaarsloon	2025-03-01..2025-06-01	eager	generated	20	20
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	voorjaarsloon	2025-06-01	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	voorjaarsloon	2025-06-01	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	zomerloon	2025-02-28	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	zomerloon	2025-02-28	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	zomerloon	2025-03-01..2025-06-01	eager	interpreter	leeg	20
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	zomerloon	2025-03-01..2025-06-01	eager	generated	20	20
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	zomerloon	2025-06-01	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	zomerloon	2025-06-01	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	wachtloon	2025-07-01	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	wachtloon	2025-07-01	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	kustloon	2025-02-28	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	kustloon	2025-02-28	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	kustloon	2025-03-01..2025-06-01	eager	interpreter	20	20
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	kustloon	2025-03-01..2025-06-01	eager	generated	20	20
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	kustloon	2025-06-01	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	kustloon	2025-06-01	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	havenloon	2025-02-28	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	havenloon	2025-02-28	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	havenloon	2025-03-01..2025-06-01	eager	interpreter	leeg	20
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	havenloon	2025-03-01..2025-06-01	eager	generated	20	20
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	havenloon	2025-06-01	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	havenloon	2025-06-01	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-01	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-01	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-02	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-02	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-03	eager	interpreter	20	20
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-03	eager	generated	20	20
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-05	eager	interpreter	20	20
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-05	eager	generated	20	20
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-06	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-06	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-08	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-08	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-09	eager	interpreter	30	30
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-09	eager	generated	30	30
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-10	eager	interpreter	30	30
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-10	eager	generated	30	30
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-11	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-11	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-12	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2025-12	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2026-01	eager	interpreter	leeg	leeg
+jutterswet-initialisatie-per-dag	case1-zonder-invoer	J1	stormloon	2026-01	eager	generated	leeg	leeg
+jutterswet-initialisatie-per-dag	case2-invoer	J2	strandloon	2025-07-01	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	strandloon	2025-07-01	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	voorjaarsloon	2024-12-31	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	voorjaarsloon	2024-12-31	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	voorjaarsloon	2025-01-01..2025-03-01	eager	interpreter	10	10
+jutterswet-initialisatie-per-dag	case2-invoer	J2	voorjaarsloon	2025-01-01..2025-03-01	eager	generated	10	10
+jutterswet-initialisatie-per-dag	case2-invoer	J2	voorjaarsloon	2025-03-01..2025-06-01	eager	interpreter	fout	20
+jutterswet-initialisatie-per-dag	case2-invoer	J2	voorjaarsloon	2025-03-01..2025-06-01	eager	generated	fout	20
+jutterswet-initialisatie-per-dag	case2-invoer	J2	voorjaarsloon	2025-06-01	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	voorjaarsloon	2025-06-01	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	zomerloon	2025-02-28	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	zomerloon	2025-02-28	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	zomerloon	2025-03-01..2025-06-01	eager	interpreter	leeg	20
+jutterswet-initialisatie-per-dag	case2-invoer	J2	zomerloon	2025-03-01..2025-06-01	eager	generated	20	20
+jutterswet-initialisatie-per-dag	case2-invoer	J2	zomerloon	2025-06-01	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	zomerloon	2025-06-01	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	wachtloon	2025-02-28	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	wachtloon	2025-02-28	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	wachtloon	2025-03-01..2025-06-01	eager	interpreter	10	10
+jutterswet-initialisatie-per-dag	case2-invoer	J2	wachtloon	2025-03-01..2025-06-01	eager	generated	10	10
+jutterswet-initialisatie-per-dag	case2-invoer	J2	wachtloon	2025-06-01	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	wachtloon	2025-06-01	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	kustloon	2025-07-01	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	kustloon	2025-07-01	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	havenloon	2025-07-01	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	havenloon	2025-07-01	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2024-01	eager	interpreter	7	7
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2024-01	eager	generated	7	7
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-01	eager	interpreter	7	7
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-01	eager	generated	7	7
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-02	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-02	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-03	eager	interpreter	20	20
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-03	eager	generated	20	20
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-04	eager	interpreter	20	20
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-04	eager	generated	20	20
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-05	eager	interpreter	20	20
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-05	eager	generated	20	20
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-06	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-06	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-08	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-08	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-09	eager	interpreter	30	30
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-09	eager	generated	30	30
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-10	eager	interpreter	30	30
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-10	eager	generated	30	30
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-11	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-11	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-12	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2025-12	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2026-01	eager	interpreter	leeg	leeg
+jutterswet-initialisatie-per-dag	case2-invoer	J2	stormloon	2026-01	eager	generated	leeg	leeg
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	strandloon	2025-07-01	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	strandloon	2025-07-01	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	voorjaarsloon	2025-02-28	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	voorjaarsloon	2025-02-28	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	voorjaarsloon	2025-03-01..2025-06-01	eager	interpreter	20	20
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	voorjaarsloon	2025-03-01..2025-06-01	eager	generated	20	20
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	voorjaarsloon	2025-06-01	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	voorjaarsloon	2025-06-01	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	zomerloon	2025-02-28	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	zomerloon	2025-02-28	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	zomerloon	2025-03-01..2025-06-01	eager	interpreter	leeg	20
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	zomerloon	2025-03-01..2025-06-01	eager	generated	20	20
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	zomerloon	2025-06-01	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	zomerloon	2025-06-01	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	wachtloon	2025-07-01	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	wachtloon	2025-07-01	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	kustloon	2025-07-01	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	kustloon	2025-07-01	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	havenloon	2025-07-01	eager	interpreter	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	havenloon	2025-07-01	eager	generated	5	5
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	stormloon	2025-03	eager	interpreter	20	20
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	stormloon	2025-03	eager	generated	20	20
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	stormloon	2025-05	eager	interpreter	20	20
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	stormloon	2025-05	eager	generated	20	20
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	stormloon	2025-06	eager	interpreter	leeg	leeg
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	stormloon	2025-06	eager	generated	leeg	leeg
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	stormloon	2025-09	eager	interpreter	30	30
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	stormloon	2025-09	eager	generated	30	30
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	stormloon	2025-10	eager	interpreter	30	30
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	stormloon	2025-10	eager	generated	30	30
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	stormloon	2025-11	eager	interpreter	leeg	leeg
+jutterswet-initialisatie-per-dag	case3-zonder-stormwacht	J3	stormloon	2025-11	eager	generated	leeg	leeg
+jutterswet-dubbelwacht	case1-overlap	J1	dubbelwachtsom		lazy	interpreter	30	30
+jutterswet-dubbelwacht	case1-overlap	J1	dubbelwachtsom		lazy	generated	30	30
+jutterswet-dubbelwacht	case2-disjunct	J1	dubbelwachtsom		lazy	interpreter	0	0
+jutterswet-dubbelwacht	case2-disjunct	J1	dubbelwachtsom		lazy	generated	0	0
+jutterswet-dubbelwacht	case3-een-leeg	J1	dubbelwachtsom		lazy	interpreter	0	0
+jutterswet-dubbelwacht	case3-een-leeg	J1	dubbelwachtsom		lazy	generated	0	0
+jutterswet-dubbelwacht	case4-gespleten	J1	dubbelwachtsom		lazy	interpreter	30	30
+jutterswet-dubbelwacht	case4-gespleten	J1	dubbelwachtsom		lazy	generated	30	30
+jutterswet-dubbelwacht	case1-overlap	J1	dubbelwachtsom		eager	interpreter	30	30
+jutterswet-dubbelwacht	case1-overlap	J1	dubbelwachtsom		eager	generated	30	30
+jutterswet-dubbelwacht	case2-disjunct	J1	dubbelwachtsom		eager	interpreter	0	0
+jutterswet-dubbelwacht	case2-disjunct	J1	dubbelwachtsom		eager	generated	0	0
+jutterswet-dubbelwacht	case3-een-leeg	J1	dubbelwachtsom		eager	interpreter	0	0
+jutterswet-dubbelwacht	case3-een-leeg	J1	dubbelwachtsom		eager	generated	0	0
+jutterswet-dubbelwacht	case4-gespleten	J1	dubbelwachtsom		eager	interpreter	30	30
+jutterswet-dubbelwacht	case4-gespleten	J1	dubbelwachtsom		eager	generated	30	30
+jutterswet-borgdeel	case1	J1	borgdeel	2024-01-01..2025-01-01	lazy	interpreter	12	12
+jutterswet-borgdeel	case1	J1	borgdeel	2024-01-01..2025-01-01	lazy	generated	12	12
+jutterswet-borgdeel	case1	J1	borgdeel	2025-01	lazy	interpreter	18	18
+jutterswet-borgdeel	case1	J1	borgdeel	2025-01	lazy	generated	18	18
+jutterswet-borgdeel	case1	J1	borgdeel	2025-02	lazy	interpreter	4.5	4.5
+jutterswet-borgdeel	case1	J1	borgdeel	2025-02	lazy	generated	4.5	4.5
+jutterswet-borgdeel	case1	J1	borgdeel	2023-12-31	lazy	interpreter	leeg	leeg
+jutterswet-borgdeel	case1	J1	borgdeel	2023-12-31	lazy	generated	leeg	leeg
+jutterswet-borgdeel	case1	J1	borgdeel	2025-03-01	lazy	interpreter	leeg	leeg
+jutterswet-borgdeel	case1	J1	borgdeel	2025-03-01	lazy	generated	leeg	leeg
+jutterswet-borgdeel	case2	J1	borgdeel	2024-03-01	lazy	interpreter	leeg	leeg
+jutterswet-borgdeel	case2	J1	borgdeel	2024-03-01	lazy	generated	leeg	leeg
+jutterswet-borgdeel	case2	J1	borgdeel	2025-07-01	lazy	interpreter	leeg	leeg
+jutterswet-borgdeel	case2	J1	borgdeel	2025-07-01	lazy	generated	leeg	leeg
+jutterswet-borgdeel	case2	J2	borgdeel	2024-03-01	lazy	interpreter	leeg	leeg
+jutterswet-borgdeel	case2	J2	borgdeel	2024-03-01	lazy	generated	leeg	leeg
+jutterswet-borgdeel	case2	J2	borgdeel	2025-07-01	lazy	interpreter	leeg	leeg
+jutterswet-borgdeel	case2	J2	borgdeel	2025-07-01	lazy	generated	leeg	leeg
+jutterswet-borgdeel	case2	J3	borgdeel	2024-01	lazy	interpreter	leeg	leeg
+jutterswet-borgdeel	case2	J3	borgdeel	2024-01	lazy	generated	leeg	leeg
+jutterswet-borgdeel	case2	J3	borgdeel	2024-03	lazy	interpreter	12	12
+jutterswet-borgdeel	case2	J3	borgdeel	2024-03	lazy	generated	12	12
+jutterswet-borgdeel	case2	J3	borgdeel	2024-04	lazy	interpreter	leeg	leeg
+jutterswet-borgdeel	case2	J3	borgdeel	2024-04	lazy	generated	leeg	leeg
+jutterswet-borgdeel	case2	J3	borgdeel	2025-01	lazy	interpreter	leeg	leeg
+jutterswet-borgdeel	case2	J3	borgdeel	2025-01	lazy	generated	leeg	leeg
+jutterswet-borgdeel	case3	J1	borgdeel	2024-01	lazy	interpreter	leeg	leeg
+jutterswet-borgdeel	case3	J1	borgdeel	2024-01	lazy	generated	leeg	leeg
+jutterswet-borgdeel	case3	J1	borgdeel	2024-11	lazy	interpreter	6	6
+jutterswet-borgdeel	case3	J1	borgdeel	2024-11	lazy	generated	6	6
+jutterswet-borgdeel	case3	J1	borgdeel	2024-12	lazy	interpreter	12	12
+jutterswet-borgdeel	case3	J1	borgdeel	2024-12	lazy	generated	12	12
+jutterswet-borgdeel	case3	J1	borgdeel	2025-01	lazy	interpreter	leeg	leeg
+jutterswet-borgdeel	case3	J1	borgdeel	2025-01	lazy	generated	leeg	leeg
+jutterswet-borgdeel	case4	J1	borgdeel	2024-01	lazy	interpreter	leeg	leeg
+jutterswet-borgdeel	case4	J1	borgdeel	2024-01	lazy	generated	leeg	leeg
+jutterswet-borgdeel	case4	J1	borgdeel	2024-12	lazy	interpreter	10	10
+jutterswet-borgdeel	case4	J1	borgdeel	2024-12	lazy	generated	10	10
+jutterswet-borgdeel	case4	J1	borgdeel	2025-01	lazy	interpreter	leeg	leeg
+jutterswet-borgdeel	case4	J1	borgdeel	2025-01	lazy	generated	leeg	leeg
+jutterswet-borgdeel	case4	J1	jaardeel	2024-01-01..2025-01-01	lazy	interpreter	1	1
+jutterswet-borgdeel	case4	J1	jaardeel	2024-01-01..2025-01-01	lazy	generated	1	1
+jutterswet-borgdeel	case4	J1	jaardeel	2023-12-31	lazy	interpreter	leeg	leeg
+jutterswet-borgdeel	case4	J1	jaardeel	2023-12-31	lazy	generated	leeg	leeg
+jutterswet-borgdeel	case4	J1	jaardeel	2025-01-01	lazy	interpreter	leeg	leeg
+jutterswet-borgdeel	case4	J1	jaardeel	2025-01-01	lazy	generated	leeg	leeg
+jutterswet-borgdeel	case5-input-blijft	J1	borgdeel	2024-03	lazy	interpreter	7	7
+jutterswet-borgdeel	case5-input-blijft	J1	borgdeel	2024-03	lazy	generated	7	7
+jutterswet-borgdeel	case5-input-blijft	J1	borgdeel	2024-04	lazy	interpreter	7	7
+jutterswet-borgdeel	case5-input-blijft	J1	borgdeel	2024-04	lazy	generated	7	7
+jutterswet-borgdeel	case5-input-blijft	J1	borgdeel	2024-05	lazy	interpreter	leeg	leeg
+jutterswet-borgdeel	case5-input-blijft	J1	borgdeel	2024-05	lazy	generated	leeg	leeg
+jutterswet-borgdeel	case6-berekend-over-input	J1	borgdeel	2024-01	lazy	interpreter	12	12
+jutterswet-borgdeel	case6-berekend-over-input	J1	borgdeel	2024-01	lazy	generated	12	12
+jutterswet-borgdeel	case6-berekend-over-input	J1	borgdeel	2024-02	lazy	interpreter	12	12
+jutterswet-borgdeel	case6-berekend-over-input	J1	borgdeel	2024-02	lazy	generated	12	12
+jutterswet-borgdeel	case6-berekend-over-input	J1	borgdeel	2024-03	lazy	interpreter	99	99
+jutterswet-borgdeel	case6-berekend-over-input	J1	borgdeel	2024-03	lazy	generated	99	99
+jutterswet-borgdeel	case6-berekend-over-input	J1	borgdeel	2024-04	lazy	interpreter	leeg	leeg
+jutterswet-borgdeel	case6-berekend-over-input	J1	borgdeel	2024-04	lazy	generated	leeg	leeg
+jutterswet-borgdeel	case6-berekend-over-input	J1	borgdeel	2025-01	lazy	interpreter	leeg	leeg
+jutterswet-borgdeel	case6-berekend-over-input	J1	borgdeel	2025-01	lazy	generated	leeg	leeg
+jutterswet-borgdeel	case1	J1	borgdeel	2024-01-01..2025-01-01	eager	interpreter	12	12
+jutterswet-borgdeel	case1	J1	borgdeel	2024-01-01..2025-01-01	eager	generated	12	12
+jutterswet-borgdeel	case1	J1	borgdeel	2025-01	eager	interpreter	18	18
+jutterswet-borgdeel	case1	J1	borgdeel	2025-01	eager	generated	18	18
+jutterswet-borgdeel	case1	J1	borgdeel	2025-02	eager	interpreter	4.5	4.5
+jutterswet-borgdeel	case1	J1	borgdeel	2025-02	eager	generated	4.5	4.5
+jutterswet-borgdeel	case1	J1	borgdeel	2023-12-31	eager	interpreter	leeg	leeg
+jutterswet-borgdeel	case1	J1	borgdeel	2023-12-31	eager	generated	leeg	leeg
+jutterswet-borgdeel	case1	J1	borgdeel	2025-03-01	eager	interpreter	leeg	leeg
+jutterswet-borgdeel	case1	J1	borgdeel	2025-03-01	eager	generated	leeg	leeg
+jutterswet-borgdeel	case2	J1	borgdeel	2024-03-01	eager	interpreter	leeg	leeg
+jutterswet-borgdeel	case2	J1	borgdeel	2024-03-01	eager	generated	leeg	leeg
+jutterswet-borgdeel	case2	J1	borgdeel	2025-07-01	eager	interpreter	leeg	leeg
+jutterswet-borgdeel	case2	J1	borgdeel	2025-07-01	eager	generated	leeg	leeg
+jutterswet-borgdeel	case2	J2	borgdeel	2024-03-01	eager	interpreter	leeg	leeg
+jutterswet-borgdeel	case2	J2	borgdeel	2024-03-01	eager	generated	leeg	leeg
+jutterswet-borgdeel	case2	J2	borgdeel	2025-07-01	eager	interpreter	leeg	leeg
+jutterswet-borgdeel	case2	J2	borgdeel	2025-07-01	eager	generated	leeg	leeg
+jutterswet-borgdeel	case2	J3	borgdeel	2024-01	eager	interpreter	leeg	leeg
+jutterswet-borgdeel	case2	J3	borgdeel	2024-01	eager	generated	leeg	leeg
+jutterswet-borgdeel	case2	J3	borgdeel	2024-03	eager	interpreter	12	12
+jutterswet-borgdeel	case2	J3	borgdeel	2024-03	eager	generated	12	12
+jutterswet-borgdeel	case2	J3	borgdeel	2024-04	eager	interpreter	leeg	leeg
+jutterswet-borgdeel	case2	J3	borgdeel	2024-04	eager	generated	leeg	leeg
+jutterswet-borgdeel	case2	J3	borgdeel	2025-01	eager	interpreter	leeg	leeg
+jutterswet-borgdeel	case2	J3	borgdeel	2025-01	eager	generated	leeg	leeg
+jutterswet-borgdeel	case3	J1	borgdeel	2024-01	eager	interpreter	leeg	leeg
+jutterswet-borgdeel	case3	J1	borgdeel	2024-01	eager	generated	leeg	leeg
+jutterswet-borgdeel	case3	J1	borgdeel	2024-11	eager	interpreter	6	6
+jutterswet-borgdeel	case3	J1	borgdeel	2024-11	eager	generated	6	6
+jutterswet-borgdeel	case3	J1	borgdeel	2024-12	eager	interpreter	12	12
+jutterswet-borgdeel	case3	J1	borgdeel	2024-12	eager	generated	12	12
+jutterswet-borgdeel	case3	J1	borgdeel	2025-01	eager	interpreter	leeg	leeg
+jutterswet-borgdeel	case3	J1	borgdeel	2025-01	eager	generated	leeg	leeg
+jutterswet-borgdeel	case4	J1	borgdeel	2024-01	eager	interpreter	leeg	leeg
+jutterswet-borgdeel	case4	J1	borgdeel	2024-01	eager	generated	leeg	leeg
+jutterswet-borgdeel	case4	J1	borgdeel	2024-12	eager	interpreter	10	10
+jutterswet-borgdeel	case4	J1	borgdeel	2024-12	eager	generated	10	10
+jutterswet-borgdeel	case4	J1	borgdeel	2025-01	eager	interpreter	leeg	leeg
+jutterswet-borgdeel	case4	J1	borgdeel	2025-01	eager	generated	leeg	leeg
+jutterswet-borgdeel	case4	J1	jaardeel	2024-01-01..2025-01-01	eager	interpreter	1	1
+jutterswet-borgdeel	case4	J1	jaardeel	2024-01-01..2025-01-01	eager	generated	1	1
+jutterswet-borgdeel	case4	J1	jaardeel	2023-12-31	eager	interpreter	leeg	leeg
+jutterswet-borgdeel	case4	J1	jaardeel	2023-12-31	eager	generated	leeg	leeg
+jutterswet-borgdeel	case4	J1	jaardeel	2025-01-01	eager	interpreter	leeg	leeg
+jutterswet-borgdeel	case4	J1	jaardeel	2025-01-01	eager	generated	leeg	leeg
+jutterswet-borgdeel	case5-input-blijft	J1	borgdeel	2024-03	eager	interpreter	7	7
+jutterswet-borgdeel	case5-input-blijft	J1	borgdeel	2024-03	eager	generated	7	7
+jutterswet-borgdeel	case5-input-blijft	J1	borgdeel	2024-04	eager	interpreter	7	7
+jutterswet-borgdeel	case5-input-blijft	J1	borgdeel	2024-04	eager	generated	7	7
+jutterswet-borgdeel	case5-input-blijft	J1	borgdeel	2024-05	eager	interpreter	leeg	leeg
+jutterswet-borgdeel	case5-input-blijft	J1	borgdeel	2024-05	eager	generated	leeg	leeg
+jutterswet-borgdeel	case6-berekend-over-input	J1	borgdeel	2024-01	eager	interpreter	12	12
+jutterswet-borgdeel	case6-berekend-over-input	J1	borgdeel	2024-01	eager	generated	12	12
+jutterswet-borgdeel	case6-berekend-over-input	J1	borgdeel	2024-02	eager	interpreter	12	12
+jutterswet-borgdeel	case6-berekend-over-input	J1	borgdeel	2024-02	eager	generated	12	12
+jutterswet-borgdeel	case6-berekend-over-input	J1	borgdeel	2024-03	eager	interpreter	99	99
+jutterswet-borgdeel	case6-berekend-over-input	J1	borgdeel	2024-03	eager	generated	99	99
+jutterswet-borgdeel	case6-berekend-over-input	J1	borgdeel	2024-04	eager	interpreter	leeg	leeg
+jutterswet-borgdeel	case6-berekend-over-input	J1	borgdeel	2024-04	eager	generated	leeg	leeg
+jutterswet-borgdeel	case6-berekend-over-input	J1	borgdeel	2025-01	eager	interpreter	leeg	leeg
+jutterswet-borgdeel	case6-berekend-over-input	J1	borgdeel	2025-01	eager	generated	leeg	leeg
+jutterswet-dagentelling	case1-voorbeeld	J1	borgdagen	2023-12-31	lazy	interpreter	0	0
+jutterswet-dagentelling	case1-voorbeeld	J1	borgdagen	2023-12-31	lazy	generated	0	0
+jutterswet-dagentelling	case1-voorbeeld	J1	borgdagen	2024-01	lazy	interpreter	23	23
+jutterswet-dagentelling	case1-voorbeeld	J1	borgdagen	2024-01	lazy	generated	23	23
+jutterswet-dagentelling	case1-voorbeeld	J1	borgdagen	2024-02	lazy	interpreter	13	13
+jutterswet-dagentelling	case1-voorbeeld	J1	borgdagen	2024-02	lazy	generated	13	13
+jutterswet-dagentelling	case1-voorbeeld	J1	borgdagen	2024-03-01	lazy	interpreter	0	0
+jutterswet-dagentelling	case1-voorbeeld	J1	borgdagen	2024-03-01	lazy	generated	0	0
+jutterswet-dagentelling	case1-voorbeeld	J1	jaardagen	2023-12-31	lazy	interpreter	0	0
+jutterswet-dagentelling	case1-voorbeeld	J1	jaardagen	2023-12-31	lazy	generated	0	0
+jutterswet-dagentelling	case1-voorbeeld	J1	jaardagen	2024-01-01..2025-01-01	lazy	interpreter	36	36
+jutterswet-dagentelling	case1-voorbeeld	J1	jaardagen	2024-01-01..2025-01-01	lazy	generated	36	36
+jutterswet-dagentelling	case1-voorbeeld	J1	jaardagen	2025-01-01	lazy	interpreter	0	0
+jutterswet-dagentelling	case1-voorbeeld	J1	jaardagen	2025-01-01	lazy	generated	0	0
+jutterswet-dagentelling	case2-jaargrens	J1	borgdagen	2024-11-30	lazy	interpreter	0	0
+jutterswet-dagentelling	case2-jaargrens	J1	borgdagen	2024-11-30	lazy	generated	0	0
+jutterswet-dagentelling	case2-jaargrens	J1	borgdagen	2024-12-01..2025-02-01	lazy	interpreter	2	2
+jutterswet-dagentelling	case2-jaargrens	J1	borgdagen	2024-12-01..2025-02-01	lazy	generated	2	2
+jutterswet-dagentelling	case2-jaargrens	J1	borgdagen	2025-02-01	lazy	interpreter	0	0
+jutterswet-dagentelling	case2-jaargrens	J1	borgdagen	2025-02-01	lazy	generated	0	0
+jutterswet-dagentelling	case2-jaargrens	J1	jaardagen	2023-12-31	lazy	interpreter	0	0
+jutterswet-dagentelling	case2-jaargrens	J1	jaardagen	2023-12-31	lazy	generated	0	0
+jutterswet-dagentelling	case2-jaargrens	J1	jaardagen	2024-01-01..2026-01-01	lazy	interpreter	2	2
+jutterswet-dagentelling	case2-jaargrens	J1	jaardagen	2024-01-01..2026-01-01	lazy	generated	2	2
+jutterswet-dagentelling	case2-jaargrens	J1	jaardagen	2026-01-01	lazy	interpreter	0	0
+jutterswet-dagentelling	case2-jaargrens	J1	jaardagen	2026-01-01	lazy	generated	0	0
+jutterswet-dagentelling	case3-leeg	J1	borgdagen	2025-07-01	lazy	interpreter	0	0
+jutterswet-dagentelling	case3-leeg	J1	borgdagen	2025-07-01	lazy	generated	0	0
+jutterswet-dagentelling	case3-leeg	J1	jaardagen	2025-07-01	lazy	interpreter	0	0
+jutterswet-dagentelling	case3-leeg	J1	jaardagen	2025-07-01	lazy	generated	0	0
+jutterswet-dagentelling	case4-input-blijft	J1	borgdagen	2025-07-01	lazy	interpreter	fout	0
+jutterswet-dagentelling	case4-input-blijft	J1	borgdagen	2025-07-01	lazy	generated	0	0
+jutterswet-dagentelling	case1-voorbeeld	J1	borgdagen	2023-12-31	eager	interpreter	0	0
+jutterswet-dagentelling	case1-voorbeeld	J1	borgdagen	2023-12-31	eager	generated	0	0
+jutterswet-dagentelling	case1-voorbeeld	J1	borgdagen	2024-01	eager	interpreter	23	23
+jutterswet-dagentelling	case1-voorbeeld	J1	borgdagen	2024-01	eager	generated	23	23
+jutterswet-dagentelling	case1-voorbeeld	J1	borgdagen	2024-02	eager	interpreter	13	13
+jutterswet-dagentelling	case1-voorbeeld	J1	borgdagen	2024-02	eager	generated	13	13
+jutterswet-dagentelling	case1-voorbeeld	J1	borgdagen	2024-03-01	eager	interpreter	0	0
+jutterswet-dagentelling	case1-voorbeeld	J1	borgdagen	2024-03-01	eager	generated	0	0
+jutterswet-dagentelling	case1-voorbeeld	J1	jaardagen	2023-12-31	eager	interpreter	0	0
+jutterswet-dagentelling	case1-voorbeeld	J1	jaardagen	2023-12-31	eager	generated	0	0
+jutterswet-dagentelling	case1-voorbeeld	J1	jaardagen	2024-01-01..2025-01-01	eager	interpreter	36	36
+jutterswet-dagentelling	case1-voorbeeld	J1	jaardagen	2024-01-01..2025-01-01	eager	generated	36	36
+jutterswet-dagentelling	case1-voorbeeld	J1	jaardagen	2025-01-01	eager	interpreter	0	0
+jutterswet-dagentelling	case1-voorbeeld	J1	jaardagen	2025-01-01	eager	generated	0	0
+jutterswet-dagentelling	case2-jaargrens	J1	borgdagen	2024-11-30	eager	interpreter	0	0
+jutterswet-dagentelling	case2-jaargrens	J1	borgdagen	2024-11-30	eager	generated	0	0
+jutterswet-dagentelling	case2-jaargrens	J1	borgdagen	2024-12-01..2025-02-01	eager	interpreter	2	2
+jutterswet-dagentelling	case2-jaargrens	J1	borgdagen	2024-12-01..2025-02-01	eager	generated	2	2
+jutterswet-dagentelling	case2-jaargrens	J1	borgdagen	2025-02-01	eager	interpreter	0	0
+jutterswet-dagentelling	case2-jaargrens	J1	borgdagen	2025-02-01	eager	generated	0	0
+jutterswet-dagentelling	case2-jaargrens	J1	jaardagen	2023-12-31	eager	interpreter	0	0
+jutterswet-dagentelling	case2-jaargrens	J1	jaardagen	2023-12-31	eager	generated	0	0
+jutterswet-dagentelling	case2-jaargrens	J1	jaardagen	2024-01-01..2026-01-01	eager	interpreter	2	2
+jutterswet-dagentelling	case2-jaargrens	J1	jaardagen	2024-01-01..2026-01-01	eager	generated	2	2
+jutterswet-dagentelling	case2-jaargrens	J1	jaardagen	2026-01-01	eager	interpreter	0	0
+jutterswet-dagentelling	case2-jaargrens	J1	jaardagen	2026-01-01	eager	generated	0	0
+jutterswet-dagentelling	case3-leeg	J1	borgdagen	2025-07-01	eager	interpreter	0	0
+jutterswet-dagentelling	case3-leeg	J1	borgdagen	2025-07-01	eager	generated	0	0
+jutterswet-dagentelling	case3-leeg	J1	jaardagen	2025-07-01	eager	interpreter	0	0
+jutterswet-dagentelling	case3-leeg	J1	jaardagen	2025-07-01	eager	generated	0	0
+jutterswet-dagentelling	case4-input-blijft	J1	borgdagen	2025-07-01	eager	interpreter	0	0
+jutterswet-dagentelling	case4-input-blijft	J1	borgdagen	2025-07-01	eager	generated	0	0
+jutterswet-verzuimrente-dagen	case1-voorbeeld	A1	dagrente	2026-01-31	lazy	interpreter	400	400
+jutterswet-verzuimrente-dagen	case1-voorbeeld	A1	dagrente	2026-01-31	lazy	generated	400	400
+jutterswet-verzuimrente-dagen	case1-voorbeeld	A1	dagrente	2026-02-01	lazy	interpreter	500	500
+jutterswet-verzuimrente-dagen	case1-voorbeeld	A1	dagrente	2026-02-01	lazy	generated	500	500
+jutterswet-verzuimrente-dagen	case1-voorbeeld	A1	verzuimrente		lazy	interpreter	10160/73	10160/73
+jutterswet-verzuimrente-dagen	case1-voorbeeld	A1	verzuimrente		lazy	generated	10160/73	10160/73
+jutterswet-verzuimrente-dagen	case2-schrikkeljaar	A1	dagrente	2026-01-31	lazy	interpreter	400	400
+jutterswet-verzuimrente-dagen	case2-schrikkeljaar	A1	dagrente	2026-01-31	lazy	generated	400	400
+jutterswet-verzuimrente-dagen	case2-schrikkeljaar	A1	dagrente	2026-02-01	lazy	interpreter	500	500
+jutterswet-verzuimrente-dagen	case2-schrikkeljaar	A1	dagrente	2026-02-01	lazy	generated	500	500
+jutterswet-verzuimrente-dagen	case2-schrikkeljaar	A1	verzuimrente		lazy	interpreter	4500/61	4500/61
+jutterswet-verzuimrente-dagen	case2-schrikkeljaar	A1	verzuimrente		lazy	generated	4500/61	4500/61
+jutterswet-verzuimrente-dagen	case1-voorbeeld	A1	dagrente	2026-01-31	eager	interpreter	400	400
+jutterswet-verzuimrente-dagen	case1-voorbeeld	A1	dagrente	2026-01-31	eager	generated	400	400
+jutterswet-verzuimrente-dagen	case1-voorbeeld	A1	dagrente	2026-02-01	eager	interpreter	500	500
+jutterswet-verzuimrente-dagen	case1-voorbeeld	A1	dagrente	2026-02-01	eager	generated	500	500
+jutterswet-verzuimrente-dagen	case1-voorbeeld	A1	verzuimrente		eager	interpreter	10160/73	10160/73
+jutterswet-verzuimrente-dagen	case1-voorbeeld	A1	verzuimrente		eager	generated	10160/73	10160/73
+jutterswet-verzuimrente-dagen	case2-schrikkeljaar	A1	dagrente	2026-01-31	eager	interpreter	400	400
+jutterswet-verzuimrente-dagen	case2-schrikkeljaar	A1	dagrente	2026-01-31	eager	generated	400	400
+jutterswet-verzuimrente-dagen	case2-schrikkeljaar	A1	dagrente	2026-02-01	eager	interpreter	500	500
+jutterswet-verzuimrente-dagen	case2-schrikkeljaar	A1	dagrente	2026-02-01	eager	generated	500	500
+jutterswet-verzuimrente-dagen	case2-schrikkeljaar	A1	verzuimrente		eager	interpreter	4500/61	4500/61
+jutterswet-verzuimrente-dagen	case2-schrikkeljaar	A1	verzuimrente		eager	generated	4500/61	4500/61
+jutterswet-schouwrooster	case1	S1	schouwplicht		lazy	interpreter	15	15
+jutterswet-schouwrooster	case1	S1	schouwplicht		lazy	generated	15	15
+jutterswet-schouwrooster	case1	S2	schouwplicht		lazy	interpreter	24	24
+jutterswet-schouwrooster	case1	S2	schouwplicht		lazy	generated	24	24
+jutterswet-schouwrooster	case1	S3	schouwplicht		lazy	interpreter	20	20
+jutterswet-schouwrooster	case1	S3	schouwplicht		lazy	generated	20	20
+jutterswet-schouwrooster	case1	S1	schouwvrij		lazy	interpreter	true	true
+jutterswet-schouwrooster	case1	S1	schouwvrij		lazy	generated	true	true
+jutterswet-schouwrooster	case1	S2	schouwvrij		lazy	interpreter	false	false
+jutterswet-schouwrooster	case1	S2	schouwvrij		lazy	generated	false	false
+jutterswet-schouwrooster	case1	S3	schouwvrij		lazy	interpreter	false	false
+jutterswet-schouwrooster	case1	S3	schouwvrij		lazy	generated	false	false
+jutterswet-schouwrooster	case2	S4	schouwplicht		lazy	interpreter	9	9
+jutterswet-schouwrooster	case2	S4	schouwplicht		lazy	generated	9	9
+jutterswet-schouwrooster	case2	S4	schouwvrij		lazy	interpreter	true	true
+jutterswet-schouwrooster	case2	S4	schouwvrij		lazy	generated	true	true
+jutterswet-schouwrooster	case1	S1	schouwplicht		eager	interpreter	15	15
+jutterswet-schouwrooster	case1	S1	schouwplicht		eager	generated	15	15
+jutterswet-schouwrooster	case1	S2	schouwplicht		eager	interpreter	24	24
+jutterswet-schouwrooster	case1	S2	schouwplicht		eager	generated	24	24
+jutterswet-schouwrooster	case1	S3	schouwplicht		eager	interpreter	20	20
+jutterswet-schouwrooster	case1	S3	schouwplicht		eager	generated	20	20
+jutterswet-schouwrooster	case1	S1	schouwvrij		eager	interpreter	true	true
+jutterswet-schouwrooster	case1	S1	schouwvrij		eager	generated	true	true
+jutterswet-schouwrooster	case1	S2	schouwvrij		eager	interpreter	false	false
+jutterswet-schouwrooster	case1	S2	schouwvrij		eager	generated	false	false
+jutterswet-schouwrooster	case1	S3	schouwvrij		eager	interpreter	false	false
+jutterswet-schouwrooster	case1	S3	schouwvrij		eager	generated	false	false
+jutterswet-schouwrooster	case2	S4	schouwplicht		eager	interpreter	9	9
+jutterswet-schouwrooster	case2	S4	schouwplicht		eager	generated	9	9
+jutterswet-schouwrooster	case2	S4	schouwvrij		eager	interpreter	true	true
+jutterswet-schouwrooster	case2	S4	schouwvrij		eager	generated	true	true
+jutterswet-penningjaar	case	J1	totaal aangemelde vondsten		lazy	interpreter	14	14
+jutterswet-penningjaar	case	J1	totaal aangemelde vondsten		lazy	generated	14	14
+jutterswet-penningjaar	case	J1	penninggerechtigd		lazy	interpreter	true	true
+jutterswet-penningjaar	case	J1	penninggerechtigd		lazy	generated	true	true
+jutterswet-penningjaar	case	J1	aanmeldplichtig		lazy	interpreter	false	false
+jutterswet-penningjaar	case	J1	aanmeldplichtig		lazy	generated	false	false
+jutterswet-penningjaar	case	J2	totaal aangemelde vondsten		lazy	interpreter	3	3
+jutterswet-penningjaar	case	J2	totaal aangemelde vondsten		lazy	generated	3	3
+jutterswet-penningjaar	case	J2	penninggerechtigd		lazy	interpreter	false	false
+jutterswet-penningjaar	case	J2	penninggerechtigd		lazy	generated	false	false
+jutterswet-penningjaar	case	J2	aanmeldplichtig		lazy	interpreter	true	true
+jutterswet-penningjaar	case	J2	aanmeldplichtig		lazy	generated	true	true
+jutterswet-penningjaar	case	J3	totaal aangemelde vondsten		lazy	interpreter	0	0
+jutterswet-penningjaar	case	J3	totaal aangemelde vondsten		lazy	generated	0	0
+jutterswet-penningjaar	case	J3	penninggerechtigd		lazy	interpreter	false	false
+jutterswet-penningjaar	case	J3	penninggerechtigd		lazy	generated	false	false
+jutterswet-penningjaar	case	J3	aanmeldplichtig		lazy	interpreter	true	true
+jutterswet-penningjaar	case	J3	aanmeldplichtig		lazy	generated	true	true
+jutterswet-penningjaar	case	J1	totaal aangemelde vondsten		eager	interpreter	14	14
+jutterswet-penningjaar	case	J1	totaal aangemelde vondsten		eager	generated	14	14
+jutterswet-penningjaar	case	J1	penninggerechtigd		eager	interpreter	true	true
+jutterswet-penningjaar	case	J1	penninggerechtigd		eager	generated	true	true
+jutterswet-penningjaar	case	J1	aanmeldplichtig		eager	interpreter	false	false
+jutterswet-penningjaar	case	J1	aanmeldplichtig		eager	generated	false	false
+jutterswet-penningjaar	case	J2	totaal aangemelde vondsten		eager	interpreter	3	3
+jutterswet-penningjaar	case	J2	totaal aangemelde vondsten		eager	generated	3	3
+jutterswet-penningjaar	case	J2	penninggerechtigd		eager	interpreter	false	false
+jutterswet-penningjaar	case	J2	penninggerechtigd		eager	generated	false	false
+jutterswet-penningjaar	case	J2	aanmeldplichtig		eager	interpreter	true	true
+jutterswet-penningjaar	case	J2	aanmeldplichtig		eager	generated	true	true
+jutterswet-penningjaar	case	J3	totaal aangemelde vondsten		eager	interpreter	0	0
+jutterswet-penningjaar	case	J3	totaal aangemelde vondsten		eager	generated	0	0
+jutterswet-penningjaar	case	J3	penninggerechtigd		eager	interpreter	false	false
+jutterswet-penningjaar	case	J3	penninggerechtigd		eager	generated	false	false
+jutterswet-penningjaar	case	J3	aanmeldplichtig		eager	interpreter	true	true
+jutterswet-penningjaar	case	J3	aanmeldplichtig		eager	generated	true	true
+jutterswet-tempototaal	case1-totaal-en-som-naast-elkaar	J1	bewaarlast		lazy	interpreter	19	19
+jutterswet-tempototaal	case1-totaal-en-som-naast-elkaar	J1	bewaarlast		lazy	generated	19	19
+jutterswet-tempototaal	case1-totaal-en-som-naast-elkaar	J1	bewaarsom		lazy	interpreter	19	19
+jutterswet-tempototaal	case1-totaal-en-som-naast-elkaar	J1	bewaarsom		lazy	generated	19	19
+jutterswet-tempototaal	case1-totaal-en-som-naast-elkaar	J1	bewaargeld		lazy	interpreter	10	10
+jutterswet-tempototaal	case1-totaal-en-som-naast-elkaar	J1	bewaargeld		lazy	generated	10	10
+jutterswet-tempototaal	case1-totaal-en-som-naast-elkaar	J2	bewaarlast		lazy	interpreter	0	0
+jutterswet-tempototaal	case1-totaal-en-som-naast-elkaar	J2	bewaarlast		lazy	generated	0	0
+jutterswet-tempototaal	case1-totaal-en-som-naast-elkaar	J2	bewaarsom		lazy	interpreter	leeg	leeg
+jutterswet-tempototaal	case1-totaal-en-som-naast-elkaar	J2	bewaarsom		lazy	generated	leeg	leeg
+jutterswet-tempototaal	case1-totaal-en-som-naast-elkaar	J2	bewaargeld		lazy	interpreter	0	0
+jutterswet-tempototaal	case1-totaal-en-som-naast-elkaar	J2	bewaargeld		lazy	generated	0	0
+jutterswet-tempototaal	case1-totaal-en-som-naast-elkaar	J1	bewaarlast		eager	interpreter	19	19
+jutterswet-tempototaal	case1-totaal-en-som-naast-elkaar	J1	bewaarlast		eager	generated	19	19
+jutterswet-tempototaal	case1-totaal-en-som-naast-elkaar	J1	bewaarsom		eager	interpreter	19	19
+jutterswet-tempototaal	case1-totaal-en-som-naast-elkaar	J1	bewaarsom		eager	generated	19	19
+jutterswet-tempototaal	case1-totaal-en-som-naast-elkaar	J1	bewaargeld		eager	interpreter	10	10
+jutterswet-tempototaal	case1-totaal-en-som-naast-elkaar	J1	bewaargeld		eager	generated	10	10
+jutterswet-tempototaal	case1-totaal-en-som-naast-elkaar	J2	bewaarlast		eager	interpreter	0	0
+jutterswet-tempototaal	case1-totaal-en-som-naast-elkaar	J2	bewaarlast		eager	generated	0	0
+jutterswet-tempototaal	case1-totaal-en-som-naast-elkaar	J2	bewaarsom		eager	interpreter	leeg	leeg
+jutterswet-tempototaal	case1-totaal-en-som-naast-elkaar	J2	bewaarsom		eager	generated	leeg	leeg
+jutterswet-tempototaal	case1-totaal-en-som-naast-elkaar	J2	bewaargeld		eager	interpreter	0	0
+jutterswet-tempototaal	case1-totaal-en-som-naast-elkaar	J2	bewaargeld		eager	generated	0	0
+jutterswet-tempovouw	case1-drie-vondsten-over-drie-maanden	J1	bewaarlast		lazy	interpreter	48	48
+jutterswet-tempovouw	case1-drie-vondsten-over-drie-maanden	J1	bewaarlast		lazy	generated	48	48
+jutterswet-tempovouw	case1-drie-vondsten-over-drie-maanden	J2	bewaarlast		lazy	interpreter	0	0
+jutterswet-tempovouw	case1-drie-vondsten-over-drie-maanden	J2	bewaarlast		lazy	generated	0	0
+jutterswet-tempovouw	case1-drie-vondsten-over-drie-maanden	J1	bewaarlast		eager	interpreter	48	48
+jutterswet-tempovouw	case1-drie-vondsten-over-drie-maanden	J1	bewaarlast		eager	generated	48	48
+jutterswet-tempovouw	case1-drie-vondsten-over-drie-maanden	J2	bewaarlast		eager	interpreter	0	0
+jutterswet-tempovouw	case1-drie-vondsten-over-drie-maanden	J2	bewaarlast		eager	generated	0	0
+let-bound-period-arithmetic-total	case1-voorbeeld	J1	loonproduct	2024-03-31	lazy	interpreter	0	0
+let-bound-period-arithmetic-total	case1-voorbeeld	J1	loonproduct	2024-03-31	lazy	generated	0	0
+let-bound-period-arithmetic-total	case1-voorbeeld	J1	loonproduct	2024-04-01..2024-07-01	lazy	interpreter	2500	2500
+let-bound-period-arithmetic-total	case1-voorbeeld	J1	loonproduct	2024-04-01..2024-07-01	lazy	generated	2500	2500
+let-bound-period-arithmetic-total	case1-voorbeeld	J1	loonproduct	2024-07-01	lazy	interpreter	0	0
+let-bound-period-arithmetic-total	case1-voorbeeld	J1	loonproduct	2024-07-01	lazy	generated	0	0
+let-bound-period-arithmetic-total	case1-voorbeeld	J1	jaarproduct		lazy	interpreter	227500	227500
+let-bound-period-arithmetic-total	case1-voorbeeld	J1	jaarproduct		lazy	generated	227500	227500
+let-bound-period-arithmetic-total	case2-zonder-tijdlijnen	J1	loonproduct	2025-07-01	lazy	interpreter	0	0
+let-bound-period-arithmetic-total	case2-zonder-tijdlijnen	J1	loonproduct	2025-07-01	lazy	generated	0	0
+let-bound-period-arithmetic-total	case2-zonder-tijdlijnen	J1	jaarproduct		lazy	interpreter	0	0
+let-bound-period-arithmetic-total	case2-zonder-tijdlijnen	J1	jaarproduct		lazy	generated	0	0
+let-bound-period-arithmetic-total	case1-voorbeeld	J1	loonproduct	2024-03-31	eager	interpreter	0	0
+let-bound-period-arithmetic-total	case1-voorbeeld	J1	loonproduct	2024-03-31	eager	generated	0	0
+let-bound-period-arithmetic-total	case1-voorbeeld	J1	loonproduct	2024-04-01..2024-07-01	eager	interpreter	2500	2500
+let-bound-period-arithmetic-total	case1-voorbeeld	J1	loonproduct	2024-04-01..2024-07-01	eager	generated	2500	2500
+let-bound-period-arithmetic-total	case1-voorbeeld	J1	loonproduct	2024-07-01	eager	interpreter	0	0
+let-bound-period-arithmetic-total	case1-voorbeeld	J1	loonproduct	2024-07-01	eager	generated	0	0
+let-bound-period-arithmetic-total	case1-voorbeeld	J1	jaarproduct		eager	interpreter	227500	227500
+let-bound-period-arithmetic-total	case1-voorbeeld	J1	jaarproduct		eager	generated	227500	227500
+let-bound-period-arithmetic-total	case2-zonder-tijdlijnen	J1	loonproduct	2025-07-01	eager	interpreter	0	0
+let-bound-period-arithmetic-total	case2-zonder-tijdlijnen	J1	loonproduct	2025-07-01	eager	generated	0	0
+let-bound-period-arithmetic-total	case2-zonder-tijdlijnen	J1	jaarproduct		eager	interpreter	0	0
+let-bound-period-arithmetic-total	case2-zonder-tijdlijnen	J1	jaarproduct		eager	generated	0	0
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijbonus	2025-04-15..2026-04-15	lazy	interpreter	150	150
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijbonus	2025-04-15..2026-04-15	lazy	generated	150	150
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijbonus	2025-04-14	lazy	interpreter	leeg	leeg
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijbonus	2025-04-14	lazy	generated	leeg	leeg
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijbonus	2026-04-15	lazy	interpreter	leeg	leeg
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijbonus	2026-04-15	lazy	generated	leeg	leeg
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijdagen	2024-04-14	lazy	interpreter	0	0
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijdagen	2024-04-14	lazy	generated	0	0
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijdagen	2024-04-15..2026-04-15	lazy	interpreter	5	5
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijdagen	2024-04-15..2026-04-15	lazy	generated	5	5
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijdagen	2026-04-15	lazy	interpreter	0	0
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijdagen	2026-04-15	lazy	generated	0	0
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijtotaal		lazy	interpreter	150	150
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijtotaal		lazy	generated	150	150
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	dubbelmaandtotaal		lazy	interpreter	100	100
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	dubbelmaandtotaal		lazy	generated	100	100
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijbonus	2025-04-15..2026-04-15	eager	interpreter	150	150
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijbonus	2025-04-15..2026-04-15	eager	generated	fout	150
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijbonus	2025-04-14	eager	interpreter	leeg	leeg
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijbonus	2025-04-14	eager	generated	fout	leeg
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijbonus	2026-04-15	eager	interpreter	leeg	leeg
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijbonus	2026-04-15	eager	generated	fout	leeg
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijdagen	2024-04-14	eager	interpreter	0	0
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijdagen	2024-04-14	eager	generated	fout	0
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijdagen	2024-04-15..2026-04-15	eager	interpreter	5	5
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijdagen	2024-04-15..2026-04-15	eager	generated	fout	5
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijdagen	2026-04-15	eager	interpreter	0	0
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijdagen	2026-04-15	eager	generated	fout	0
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijtotaal		eager	interpreter	150	150
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	getijtotaal		eager	generated	fout	150
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	dubbelmaandtotaal		eager	interpreter	100	100
+jutterswet-snede4-startpunt	case1-startpunt-en-count2	J1	dubbelmaandtotaal		eager	generated	fout	100

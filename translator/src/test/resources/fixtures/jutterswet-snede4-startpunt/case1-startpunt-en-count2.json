@@ -1,0 +1,106 @@
+{
+  "format": "uchar-case-v0",
+  "asOfDate": "2025-07-01",
+  "input": {
+    "instances": [
+      {
+        "label": "J1",
+        "objectType": "Jutter",
+        "attributes": {
+          "inschrijfdatum": {
+            "date": "2025-04-15"
+          },
+          "einddatum": {
+            "date": "2026-04-15"
+          },
+          "getijbasis": {
+            "number": "120"
+          },
+          "dubbelmaandtoelage": {
+            "timeline": [
+              {
+                "from": "2025-01-01",
+                "to": "2025-05-01",
+                "value": {
+                  "number": "50"
+                }
+              }
+            ]
+          }
+        },
+        "roles": {},
+        "characteristics": [],
+        "characteristicTimelines": {
+          "wachtplichtig": [
+            {
+              "from": "2025-04-10",
+              "to": "2025-04-20"
+            }
+          ]
+        }
+      }
+    ],
+    "parameters": {}
+  },
+  "expected": [
+    {
+      "kind": "attributeTimeline",
+      "label": "J1",
+      "attribute": "getijbonus",
+      "timeline": [
+        {
+          "from": "2025-04-15",
+          "to": "2026-04-15",
+          "value": {
+            "number": "150"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "attributeTimeline",
+      "label": "J1",
+      "attribute": "getijdagen",
+      "timeline": [
+        {
+          "to": "2024-04-15",
+          "value": {
+            "number": "0"
+          }
+        },
+        {
+          "from": "2024-04-15",
+          "to": "2026-04-15",
+          "value": {
+            "number": "5"
+          }
+        },
+        {
+          "from": "2026-04-15",
+          "value": {
+            "number": "0"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "attributeValue",
+      "label": "J1",
+      "attribute": "getijtotaal",
+      "value": {
+        "number": "150"
+      }
+    },
+    {
+      "kind": "attributeValue",
+      "label": "J1",
+      "attribute": "dubbelmaandtotaal",
+      "value": {
+        "number": "100"
+      }
+    },
+    {
+      "kind": "consistent"
+    }
+  ]
+}

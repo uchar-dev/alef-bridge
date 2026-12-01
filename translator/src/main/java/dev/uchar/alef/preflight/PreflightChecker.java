@@ -59,7 +59,9 @@ public final class PreflightChecker {
           "yearOf",
           "monthOf",
           "dayOf",
-          "dateWith");
+          "dateWith",
+          "timeProportionalPart",
+          "dayCount");
 
   private static final Set<String> SUPPORTED_DURATION_GRANULARITIES =
       Set.of("day", "week", "month", "year");
@@ -68,7 +70,7 @@ public final class PreflightChecker {
       Set.of("evaluationDate", "evaluationYear");
 
   private static final Set<String> SUPPORTED_PREDICATE_KINDS =
-      Set.of("empty", "filled", "exactDigits");
+      Set.of("empty", "filled", "exactDigits", "dayKind");
 
   private static final Set<String> SUPPORTED_COMPARISON_OPS =
       Set.of(
@@ -87,10 +89,13 @@ public final class PreflightChecker {
       Set.of("the", "all", "none", "atLeast", "atMost", "exactly");
 
   private static final Set<String> SUPPORTED_GRANULARITIES =
-      Set.of("day", "month", "quarter", "year");
+      Set.of("day", "week", "month", "quarter", "year");
+
+  private static final Set<String> SUPPORTED_WHOLE_PERIOD_GRANULARITIES =
+      Set.of("month", "year");
 
   private static final Set<String> SUPPORTED_AGGREGATION_KINDS =
-      Set.of("sum", "count", "minimum", "maximum", "first", "last", "filledCount");
+      Set.of("sum", "count", "minimum", "maximum", "first", "last", "filledCount", "total");
 
   private static final Set<String> SUPPORTED_QUANTIFIER_FOLDS =
       Set.of("all", "none", "atLeast", "atMost", "exactly");
@@ -117,7 +122,14 @@ public final class PreflightChecker {
   private static final Set<String> K3_INSTANCE_FIELDS =
       Set.of("rolesEmpty", "rolesClosed", "attributesEmpty", "characteristicsAbsent");
 
-  private static final Pattern DECIMAL_PATTERN = Pattern.compile("^-?[0-9]+(\\.[0-9]+)?$");
+  private static final Pattern RATIONAL_OR_DECIMAL_PATTERN =
+      Pattern.compile("^-?[0-9]+(\\.[0-9]+|/[1-9][0-9]*)?$");
+
+  private static final Pattern FIXED_START_MONTH_DAY =
+      Pattern.compile("^--(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$");
+
+  private static final Pattern FIXED_START_FULL_DATE =
+      Pattern.compile("^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$");
 
   private static String normIdent(String s) {
     return s == null ? "" : s.trim().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
@@ -127,10 +139,18 @@ public final class PreflightChecker {
 
   private record FactTypeDecl(String name, boolean reciprocal, List<RoleDecl> roles) {}
 
+  private record TimelineDecl(
+      String name, boolean variableStart, String granularity, int count, String fixedStart) {}
+
   private static final class ModelMeta {
     final Set<String> timelinesSeen = new LinkedHashSet<>();
+    final Map<String, TimelineDecl> namedTimelines = new LinkedHashMap<>();
+    final Set<String> dayKindNames = new LinkedHashSet<>();
+    final Map<String, String> dayKindBySpelling = new LinkedHashMap<>();
     final Set<String> timelineAttrKeys = new LinkedHashSet<>();
     final Set<String> timelineCharKeys = new LinkedHashSet<>();
+    final Set<String> timelineParams = new LinkedHashSet<>();
+    final Map<String, String> attrDatatypeNode = new LinkedHashMap<>();
     final Set<String> objectTypes = new LinkedHashSet<>();
     final Map<String, String> canonicalObjectType = new LinkedHashMap<>();
     final Map<String, Set<String>> declaredUnits = new LinkedHashMap<>();
@@ -139,6 +159,15 @@ public final class PreflightChecker {
     final Set<String> consistencyRuleNames = new LinkedHashSet<>();
     final Map<String, String> canonicalConsistencyRule = new LinkedHashMap<>();
     final Set<String> allRuleNames = new LinkedHashSet<>();
+
+    boolean isDayKindSpelling(String spelling) {
+      String n = normIdent(spelling);
+      return dayKindBySpelling.containsKey(n) || "schrikkeldag".equals(n);
+    }
+
+    TimelineDecl lookupTimeline(String raw) {
+      return namedTimelines.get(MpsModelBuilder.normTimelineName(raw));
+    }
 
     String resolveObjectType(String raw) {
       if (objectTypes.contains(raw)) {
@@ -337,21 +366,6 @@ public final class PreflightChecker {
 
     checkRules(rules, meta, findings);
 
-    if (meta.timelinesSeen.size() > 1) {
-      findings.add(
-          new Finding(
-              Severity.ERROR,
-              "ALF-SLICE-MULTI-TIMELINE",
-              "/model/timelines",
-              null,
-              null,
-              "This translator slice supports at most one timeline granularity per document; found "
-                  + meta.timelinesSeen.size()
-                  + " ("
-                  + String.join(", ", meta.timelinesSeen)
-                  + ")."));
-    }
-
     if (cases != null) {
       for (NamedCase nc : cases) {
         checkCase(nc, meta, profile, findings);
@@ -386,6 +400,58 @@ public final class PreflightChecker {
     JsonNode unitSystems = model.path("unitSystems");
     for (int i = 0; i < unitSystems.size(); i++) {
       checkUnitSystem(unitSystems.get(i), "/model/unitSystems/" + i, meta.declaredUnits, findings);
+    }
+
+    // DayKinds (validated before datatypes so Number.unit can reference DayKind spellings)
+    JsonNode dayKinds = model.path("dayKinds");
+    for (int i = 0; i < dayKinds.size(); i++) {
+      JsonNode dk = dayKinds.get(i);
+      String dkPtr = "/model/dayKinds/" + i;
+      String dkName = dk.path("name").asText("");
+      if (dkName.isBlank()) {
+        findings.add(
+            new Finding(
+                Severity.ERROR,
+                "ALF-INVALID-FORMAT",
+                dkPtr + "/name",
+                null,
+                null,
+                "DayKind must declare a non-empty name."));
+        continue;
+      }
+      meta.dayKindNames.add(dkName);
+      meta.dayKindBySpelling.put(normIdent(dkName), dkName);
+      if (dk.hasNonNull("plural") && !dk.get("plural").asText("").isBlank()) {
+        meta.dayKindBySpelling.put(normIdent(dk.get("plural").asText()), dkName);
+      }
+    }
+
+    // Named Timelines (validated before ObjectTypes/Parameters so TimelineFacet.timelineName resolves)
+    JsonNode timelines = model.path("timelines");
+    for (int i = 0; i < timelines.size(); i++) {
+      JsonNode tl = timelines.get(i);
+      String tlPtr = "/model/timelines/" + i;
+      boolean varStart = tl.path("variableStart").asBoolean(false);
+      String gran = tl.path("granularity").asText("");
+      int count = tl.path("count").asInt(1);
+      String fixedStart = tl.hasNonNull("fixedStart") ? tl.get("fixedStart").asText() : null;
+      if (varStart && fixedStart != null) {
+        findings.add(
+            new Finding(
+                Severity.ERROR,
+                "ALF-INVALID-FORMAT",
+                tlPtr + "/fixedStart",
+                null,
+                null,
+                "Timeline '" + tl.path("name").asText("") + "' cannot specify both variableStart and fixedStart."));
+      }
+      checkTimelineFacet(tl, tlPtr, meta, findings);
+      String tlName = tl.hasNonNull("name") ? tl.get("name").asText("") : "";
+      if (!tlName.isBlank()) {
+        meta.namedTimelines.put(
+            MpsModelBuilder.normTimelineName(tlName),
+            new TimelineDecl(tlName, varStart, gran, count, fixedStart));
+      }
     }
 
     // ObjectTypes
@@ -446,10 +512,11 @@ public final class PreflightChecker {
                       + "' is outside this translator slice."));
         }
         if (a.hasNonNull("datatype")) {
-          checkDatatype(a.get("datatype"), aPtr + "/datatype", meta.declaredUnits, findings);
+          meta.attrDatatypeNode.put(otName + "\0" + aName, a.get("datatype").path("node").asText(""));
+          checkDatatype(a.get("datatype"), aPtr + "/datatype", meta, findings);
         }
         if (a.hasNonNull("timeline")) {
-          checkTimelineFacet(a.get("timeline"), aPtr + "/timeline", meta.timelinesSeen, findings);
+          checkTimelineFacet(a.get("timeline"), aPtr + "/timeline", meta, findings);
           meta.timelineAttrKeys.add(otName + "\0" + aName);
         }
         notePresentationSkip(a, aPtr, findings);
@@ -475,7 +542,7 @@ public final class PreflightChecker {
                       + "' carries completeInput (complete: true), which requires Kleene K3 semantics not present in ALEF."));
         }
         if (c.hasNonNull("timeline")) {
-          checkTimelineFacet(c.get("timeline"), cPtr + "/timeline", meta.timelinesSeen, findings);
+          checkTimelineFacet(c.get("timeline"), cPtr + "/timeline", meta, findings);
           meta.timelineCharKeys.add(otName + "\0" + cName);
         }
         notePresentationSkip(c, cPtr, findings);
@@ -557,25 +624,18 @@ public final class PreflightChecker {
       meta.factTypes.put(ftName, new FactTypeDecl(ftName, reciprocal, roleDecls));
     }
 
-    // Parameters
+    // Parameters (including temporal parameters in Snede 4)
     JsonNode params = model.path("parameters");
     for (int i = 0; i < params.size(); i++) {
       JsonNode p = params.get(i);
       String pPtr = "/model/parameters/" + i;
+      String pName = p.path("name").asText("");
       if (p.hasNonNull("datatype")) {
-        checkDatatype(p.get("datatype"), pPtr + "/datatype", meta.declaredUnits, findings);
+        checkDatatype(p.get("datatype"), pPtr + "/datatype", meta, findings);
       }
       if (p.hasNonNull("timeline")) {
-        findings.add(
-            new Finding(
-                Severity.ERROR,
-                "ALF-SLICE-TIMELINE-PARAM",
-                pPtr + "/timeline",
-                null,
-                null,
-                "Temporal parameter '"
-                    + p.path("name").asText("")
-                    + "' is outside this translator slice."));
+        checkTimelineFacet(p.get("timeline"), pPtr + "/timeline", meta, findings);
+        meta.timelineParams.add(pName);
       }
       notePresentationSkip(p, pPtr, findings);
     }
@@ -587,7 +647,7 @@ public final class PreflightChecker {
       String dPtr = "/model/domains/" + i;
       if (d.hasNonNull("datatype")) {
         JsonNode dt = d.get("datatype");
-        checkDatatype(dt, dPtr + "/datatype", meta.declaredUnits, findings);
+        checkDatatype(dt, dPtr + "/datatype", meta, findings);
         if (dt.has("valueDesignations") && !dt.get("valueDesignations").isEmpty()) {
           findings.add(
               new Finding(
@@ -603,7 +663,7 @@ public final class PreflightChecker {
       }
     }
 
-    // Dimensions
+    // Dimensions (Snede 5)
     JsonNode dimensions = model.path("dimensions");
     for (int i = 0; i < dimensions.size(); i++) {
       findings.add(
@@ -615,41 +675,6 @@ public final class PreflightChecker {
               null,
               "Dimension '"
                   + dimensions.get(i).path("name").asText("")
-                  + "' is outside this translator slice."));
-    }
-
-    // Named Timelines
-    JsonNode timelines = model.path("timelines");
-    for (int i = 0; i < timelines.size(); i++) {
-      JsonNode tl = timelines.get(i);
-      String tlPtr = "/model/timelines/" + i;
-      if (tl.path("variableStart").asBoolean(false) || tl.hasNonNull("fixedStart")) {
-        findings.add(
-            new Finding(
-                Severity.ERROR,
-                "ALF-SLICE-TIMELINE-START",
-                tlPtr,
-                null,
-                null,
-                "Timeline '"
-                    + tl.path("name").asText("")
-                    + "' with variableStart/fixedStart is outside this translator slice."));
-      }
-      checkTimelineFacet(tl, tlPtr, meta.timelinesSeen, findings);
-    }
-
-    // DayKinds
-    JsonNode dayKinds = model.path("dayKinds");
-    for (int i = 0; i < dayKinds.size(); i++) {
-      findings.add(
-          new Finding(
-              Severity.ERROR,
-              "ALF-SLICE-DAY-KIND",
-              "/model/dayKinds/" + i,
-              null,
-              null,
-              "DayKind '"
-                  + dayKinds.get(i).path("name").asText("")
                   + "' is outside this translator slice."));
     }
   }
@@ -670,6 +695,19 @@ public final class PreflightChecker {
               null,
               null,
               "UnitSystem '" + sysName + "' declares no units."));
+      return;
+    }
+    // Calendar-only UnitSystems (e.g. Tijd, Rentetijd, Bewaartijd, Termijn) map directly to
+    // gegevensspraak.base's built-in Tijdseenheid family and may span both day and month families.
+    if (MpsModelBuilder.isCalendarUnitSystem(us)) {
+      Set<String> abbrs = new LinkedHashSet<>();
+      for (int i = 0; i < units.size(); i++) {
+        String abbr = units.get(i).path("abbreviation").asText("");
+        if (!abbr.isEmpty()) {
+          abbrs.add(abbr);
+        }
+      }
+      declaredUnits.put(sysName, abbrs);
       return;
     }
     Set<String> abbrs = new LinkedHashSet<>();
@@ -801,10 +839,10 @@ public final class PreflightChecker {
   }
 
   private void checkTimelineFacet(
-      JsonNode facet, String ptr, Set<String> timelinesSeen, List<Finding> findings) {
+      JsonNode facet, String ptr, ModelMeta meta, List<Finding> findings) {
     String gran = facet.path("granularity").asText("");
     int count = facet.path("count").asInt(1);
-    if (!SUPPORTED_GRANULARITIES.contains(gran) || count != 1) {
+    if (!SUPPORTED_GRANULARITIES.contains(gran) || count < 1) {
       findings.add(
           new Finding(
               Severity.ERROR,
@@ -816,24 +854,38 @@ public final class PreflightChecker {
                   + gran
                   + "' with count "
                   + count
-                  + " is outside this translator slice (supported: day/month/quarter/year with count 1)."));
+                  + " is unsupported (supported: day/week/month/quarter/year with count >= 1)."));
       return;
     }
     if (facet.hasNonNull("fixedStart")) {
-      findings.add(
-          new Finding(
-              Severity.ERROR,
-              "ALF-SLICE-TIMELINE-START",
-              ptr + "/fixedStart",
-              null,
-              null,
-              "Timeline fixedStart is outside this translator slice."));
+      String fs = facet.get("fixedStart").asText("");
+      boolean okMonthDay =
+          FIXED_START_MONTH_DAY.matcher(fs).matches()
+              && count == 1
+              && ("month".equals(gran) || "quarter".equals(gran) || "year".equals(gran));
+      boolean okFullDate = FIXED_START_FULL_DATE.matcher(fs).matches();
+      if (!okMonthDay && !okFullDate) {
+        findings.add(
+            new Finding(
+                Severity.ERROR,
+                "ALF-INVALID-FORMAT",
+                ptr + "/fixedStart",
+                null,
+                null,
+                "Invalid timeline fixedStart '"
+                    + fs
+                    + "' for granularity '"
+                    + gran
+                    + "' (count="
+                    + count
+                    + ")."));
+      }
     }
-    timelinesSeen.add(gran + ":" + count);
+    meta.timelinesSeen.add(gran + ":" + count);
   }
 
   private void checkDatatype(
-      JsonNode dt, String ptr, Map<String, Set<String>> declaredUnits, List<Finding> findings) {
+      JsonNode dt, String ptr, ModelMeta meta, List<Finding> findings) {
     String node = dt.path("node").asText("");
     if (FUNCTIONAL_DATATYPES.contains(node)) {
       findings.add(
@@ -870,7 +922,7 @@ public final class PreflightChecker {
               }
             } else if (u.hasNonNull("system")) {
               String sys = u.get("system").asText();
-              if (!declaredUnits.getOrDefault(sys, Set.of()).contains(abbr)) {
+              if (!meta.declaredUnits.getOrDefault(sys, Set.of()).contains(abbr)) {
                 findings.add(
                     new Finding(
                         Severity.ERROR,
@@ -885,7 +937,8 @@ public final class PreflightChecker {
                             + "'."));
               }
             } else {
-              if (MpsModelBuilder.canonicalCalendarUnitKey(abbr) == null) {
+              if (MpsModelBuilder.canonicalCalendarUnitKey(abbr) == null
+                  && !meta.isDayKindSpelling(abbr)) {
                 findings.add(
                     new Finding(
                         Severity.ERROR,
@@ -895,7 +948,7 @@ public final class PreflightChecker {
                         null,
                         "Unknown bare unit '"
                             + abbr
-                            + "' (expected '%', a declared UnitSystem unit, or a built-in calendar unit)."));
+                            + "' (expected '%', a declared UnitSystem unit, a built-in calendar unit, or a declared DayKind)."));
               }
             }
           }
@@ -963,21 +1016,69 @@ public final class PreflightChecker {
       }
     }
 
-    // Rule forms outside slice 3 (Snede 4 temporal definitions)
-    for (String listKey : List.of("dayKindDefinitions", "startPointDeterminations")) {
-      JsonNode arr = rules.path(listKey);
-      for (int i = 0; i < arr.size(); i++) {
-        JsonNode item = arr.get(i);
+    // DayKindDefinitions (Snede 4)
+    JsonNode dkDefs = rules.path("dayKindDefinitions");
+    for (int i = 0; i < dkDefs.size(); i++) {
+      JsonNode dkd = dkDefs.get(i);
+      String dkdPtr = "/rules/dayKindDefinitions/" + i;
+      String dkName = dkd.path("dayKind").asText("");
+      if (!meta.isDayKindSpelling(dkName)) {
         findings.add(
             errorWithSource(
-                "ALF-SLICE-RULE-KIND",
-                "/rules/" + listKey + "/" + i,
-                item,
-                "Rule form '"
-                    + listKey
-                    + "' ('"
-                    + item.path("name").asText(item.path("dayKind").asText(""))
-                    + "') is outside this translator slice."));
+                "ALF-INVALID-FORMAT",
+                dkdPtr + "/dayKind",
+                dkd,
+                "DayKindDefinition references unknown DayKind '" + dkName + "'."));
+      }
+      if (dkd.hasNonNull("condition")) {
+        checkCondition(dkd.get("condition"), dkdPtr + "/condition", meta, false, false, true, findings);
+      } else {
+        findings.add(
+            errorWithSource(
+                "ALF-INVALID-FORMAT",
+                dkdPtr + "/condition",
+                dkd,
+                "DayKindDefinition for '" + dkName + "' is missing its condition."));
+      }
+    }
+
+    // StartPointDeterminations (Snede 4)
+    JsonNode spds = rules.path("startPointDeterminations");
+    for (int i = 0; i < spds.size(); i++) {
+      JsonNode spd = spds.get(i);
+      String spdPtr = "/rules/startPointDeterminations/" + i;
+      String tlName = spd.path("timeline").asText("");
+      String otName = spd.path("objectType").asText("");
+      String member = spd.path("member").asText("");
+      TimelineDecl tlDecl = meta.lookupTimeline(tlName);
+      if (tlDecl == null || !tlDecl.variableStart()) {
+        findings.add(
+            errorWithSource(
+                "ALF-INVALID-FORMAT",
+                spdPtr + "/timeline",
+                spd,
+                "StartPointDetermination references timeline '"
+                    + tlName
+                    + "', which is not a declared variableStart timeline."));
+      }
+      if (!meta.objectTypes.contains(otName)) {
+        findings.add(
+            errorWithSource(
+                "ALF-INVALID-FORMAT",
+                spdPtr + "/objectType",
+                spd,
+                "StartPointDetermination references unknown ObjectType '" + otName + "'."));
+      } else if (!"Date".equals(meta.attrDatatypeNode.get(otName + "\0" + member))) {
+        findings.add(
+            errorWithSource(
+                "ALF-INVALID-FORMAT",
+                spdPtr + "/member",
+                spd,
+                "StartPointDetermination member '"
+                    + otName
+                    + "."
+                    + member
+                    + "' must be a declared Date attribute."));
       }
     }
 
@@ -1374,6 +1475,18 @@ public final class PreflightChecker {
       Set<String> activeBinders,
       Set<String> ruleBinders,
       List<Finding> findings) {
+    checkExpr(expr, ptr, meta, allowLet, activeBinders, ruleBinders, false, findings);
+  }
+
+  private void checkExpr(
+      JsonNode expr,
+      String ptr,
+      ModelMeta meta,
+      boolean allowLet,
+      Set<String> activeBinders,
+      Set<String> ruleBinders,
+      boolean allowBoundDay,
+      List<Finding> findings) {
     if (expr == null || expr.isNull() || expr.isMissingNode()) {
       findings.add(
           new Finding(
@@ -1392,11 +1505,30 @@ public final class PreflightChecker {
                   + "' is outside ALEF's RegelSpraak v2.3.0 core."));
       return;
     }
+    if ("TemporalRead".equals(node)) {
+      findings.add(
+          errorWithSource(
+              "ALF-EXT-TEMPORAL-READ",
+              ptr,
+              expr,
+              "TemporalRead (point-in-time read on a timeline) is a uchar IR extension node with no equivalent expression in ALEF's RegelSpraak v2.3.0 core (no silent lowering)."));
+      return;
+    }
     if (expr.hasNonNull("type")) {
-      checkDatatype(expr.get("type"), ptr + "/type", meta.declaredUnits, findings);
+      checkDatatype(expr.get("type"), ptr + "/type", meta, findings);
     }
     switch (node) {
       case "Literal" -> checkLiteralValue(expr.path("value"), ptr + "/value", expr, findings);
+      case "BoundDay" -> {
+        if (!allowBoundDay) {
+          findings.add(
+              errorWithSource(
+                  "ALF-SLICE-EXPR",
+                  ptr,
+                  expr,
+                  "BoundDay ('de dag') is only valid inside a DayKindDefinition condition or BuiltinCall(dayCount) filter."));
+        }
+      }
       case "AttributeReference" -> {
         if (expr.has("dimensionSelections")
             && expr.get("dimensionSelections").isArray()
@@ -1454,8 +1586,8 @@ public final class PreflightChecker {
                   expr,
                   "Binary operator '" + op + "' is outside this translator slice."));
         }
-        checkExpr(expr.path("left"), ptr + "/left", meta, allowLet, activeBinders, ruleBinders, findings);
-        checkExpr(expr.path("right"), ptr + "/right", meta, allowLet, activeBinders, ruleBinders, findings);
+        checkExpr(expr.path("left"), ptr + "/left", meta, allowLet, activeBinders, ruleBinders, allowBoundDay, findings);
+        checkExpr(expr.path("right"), ptr + "/right", meta, allowLet, activeBinders, ruleBinders, allowBoundDay, findings);
       }
       case "Rounding" -> {
         String mode = expr.path("mode").asText("");
@@ -1476,7 +1608,7 @@ public final class PreflightChecker {
                   expr,
                   "Negative rounding decimals (" + dec + ") is outside this translator slice."));
         }
-        checkExpr(expr.path("base"), ptr + "/base", meta, allowLet, activeBinders, ruleBinders, findings);
+        checkExpr(expr.path("base"), ptr + "/base", meta, allowLet, activeBinders, ruleBinders, allowBoundDay, findings);
       }
       case "Clamp" -> {
         boolean hasMin = expr.hasNonNull("minimum");
@@ -1489,12 +1621,12 @@ public final class PreflightChecker {
                   expr,
                   "Clamp expression must specify at least one of minimum or maximum."));
         }
-        checkExpr(expr.path("base"), ptr + "/base", meta, allowLet, activeBinders, ruleBinders, findings);
+        checkExpr(expr.path("base"), ptr + "/base", meta, allowLet, activeBinders, ruleBinders, allowBoundDay, findings);
         if (hasMin) {
-          checkExpr(expr.get("minimum"), ptr + "/minimum", meta, allowLet, activeBinders, ruleBinders, findings);
+          checkExpr(expr.get("minimum"), ptr + "/minimum", meta, allowLet, activeBinders, ruleBinders, allowBoundDay, findings);
         }
         if (hasMax) {
-          checkExpr(expr.get("maximum"), ptr + "/maximum", meta, allowLet, activeBinders, ruleBinders, findings);
+          checkExpr(expr.get("maximum"), ptr + "/maximum", meta, allowLet, activeBinders, ruleBinders, allowBoundDay, findings);
         }
       }
       case "TextComposition" -> {
@@ -1529,7 +1661,7 @@ public final class PreflightChecker {
                         expr,
                         "EmbeddedExpression with unit: true cannot be represented in ALEF's TekstDeel without semantic loss."));
               }
-              checkExpr(part.path("expr"), pPtr + "/expr", meta, allowLet, activeBinders, ruleBinders, findings);
+              checkExpr(part.path("expr"), pPtr + "/expr", meta, allowLet, activeBinders, ruleBinders, allowBoundDay, findings);
             } else {
               findings.add(
                   errorWithSource(
@@ -1552,13 +1684,14 @@ public final class PreflightChecker {
                   "BuiltinCall kind '" + kind + "' is outside this translator slice."));
           return;
         }
-        if (expr.hasNonNull("filter")) {
+        boolean expectsFilter = "timeProportionalPart".equals(kind) || "dayCount".equals(kind);
+        if (!expectsFilter && expr.hasNonNull("filter")) {
           findings.add(
               errorWithSource(
                   "ALF-SLICE-EXPR",
                   ptr + "/filter",
                   expr,
-                  "BuiltinCall filter is outside this translator slice."));
+                  "BuiltinCall filter on '" + kind + "' is outside this translator slice."));
         }
         JsonNode args = expr.path("arguments");
         int nArgs = args.isArray() ? args.size() : 0;
@@ -1602,33 +1735,105 @@ public final class PreflightChecker {
                       expr,
                       "BuiltinCall '" + kind + "' expects 2 arguments, got " + nArgs + "."));
             }
-            String gran = resolveDurationGranularity(expr);
-            if ("quarter".equals(gran)) {
+            String dayKindUnit = resolveDurationDayKindUnit(expr, meta);
+            if (dayKindUnit != null) {
               findings.add(
                   errorWithSource(
-                      "ALF-UNSUP-DURATION-QUARTER",
+                      "ALF-UNSUP-DURATION-DAYKIND",
                       ptr + "/type",
                       expr,
                       "BuiltinCall '"
                           + kind
-                          + "' with granularity 'quarter' is unsupported by ALEF's runtime (Timespan.chronoUnit throws IllegalArgumentException: QUARTER is geen valide granulariteit voor een tijdsduur)."));
-            } else if (gran == null || !SUPPORTED_DURATION_GRANULARITIES.contains(gran)) {
+                          + "' with DayKind unit '"
+                          + dayKindUnit
+                          + "' is unsupported by ALEF: DatumTijdVerschil only accepts fixed TijdsGranulariteit (DAG/WEEK/MAAND/KWARTAAL/JAAR), not Dagsoort."));
+            } else {
+              String gran = resolveDurationGranularity(expr);
+              if ("quarter".equals(gran)) {
+                findings.add(
+                    errorWithSource(
+                        "ALF-UNSUP-DURATION-QUARTER",
+                        ptr + "/type",
+                        expr,
+                        "BuiltinCall '"
+                            + kind
+                            + "' with granularity 'quarter' is unsupported by ALEF's runtime (Timespan.chronoUnit throws IllegalArgumentException: QUARTER is geen valide granulariteit voor een tijdsduur)."));
+              } else if (gran == null || !SUPPORTED_DURATION_GRANULARITIES.contains(gran)) {
+                findings.add(
+                    errorWithSource(
+                        "ALF-SLICE-EXPR",
+                        ptr + "/type",
+                        expr,
+                        "BuiltinCall '"
+                            + kind
+                            + "' duration granularity '"
+                            + (gran == null ? "" : gran)
+                            + "' is unsupported (expected day/week/month/year)."));
+              }
+            }
+          }
+          case "timeProportionalPart" -> {
+            if (nArgs != 1) {
               findings.add(
                   errorWithSource(
                       "ALF-SLICE-EXPR",
-                      ptr + "/type",
+                      ptr + "/arguments",
                       expr,
-                      "BuiltinCall '"
-                          + kind
-                          + "' duration granularity '"
-                          + (gran == null ? "" : gran)
-                          + "' is unsupported (expected day/week/month/year)."));
+                      "BuiltinCall 'timeProportionalPart' expects 1 argument, got " + nArgs + "."));
+            }
+            String gran = expr.path("granularity").asText("");
+            if (!SUPPORTED_GRANULARITIES.contains(gran)) {
+              findings.add(
+                  errorWithSource(
+                      "ALF-SLICE-EXPR",
+                      ptr + "/granularity",
+                      expr,
+                      "BuiltinCall 'timeProportionalPart' has unsupported granularity '" + gran + "'."));
+            }
+            if (!expr.hasNonNull("filter")) {
+              findings.add(
+                  errorWithSource(
+                      "ALF-INVALID-FORMAT",
+                      ptr + "/filter",
+                      expr,
+                      "BuiltinCall 'timeProportionalPart' requires a filter condition."));
+            } else {
+              checkCondition(expr.get("filter"), ptr + "/filter", meta, false, false, false, findings);
+            }
+          }
+          case "dayCount" -> {
+            if (nArgs != 0) {
+              findings.add(
+                  errorWithSource(
+                      "ALF-SLICE-EXPR",
+                      ptr + "/arguments",
+                      expr,
+                      "BuiltinCall 'dayCount' expects 0 arguments, got " + nArgs + "."));
+            }
+            String gran = expr.path("granularity").asText("");
+            if (!SUPPORTED_GRANULARITIES.contains(gran)) {
+              findings.add(
+                  errorWithSource(
+                      "ALF-SLICE-EXPR",
+                      ptr + "/granularity",
+                      expr,
+                      "BuiltinCall 'dayCount' has unsupported granularity '" + gran + "'."));
+            }
+            if (!expr.hasNonNull("filter")) {
+              findings.add(
+                  errorWithSource(
+                      "ALF-INVALID-FORMAT",
+                      ptr + "/filter",
+                      expr,
+                      "BuiltinCall 'dayCount' requires a filter condition."));
+            } else {
+              checkCondition(expr.get("filter"), ptr + "/filter", meta, false, false, true, findings);
             }
           }
           default -> {}
         }
         for (int i = 0; i < nArgs; i++) {
-          checkExpr(args.get(i), ptr + "/arguments/" + i, meta, allowLet, activeBinders, ruleBinders, findings);
+          checkExpr(args.get(i), ptr + "/arguments/" + i, meta, allowLet, activeBinders, ruleBinders, allowBoundDay, findings);
         }
       }
       case "Aggregation" -> checkAggregation(expr, ptr, meta, allowLet, activeBinders, ruleBinders, findings);
@@ -1665,7 +1870,7 @@ public final class PreflightChecker {
                       + "' cannot be lowered flat to ALEF ActieIndienVoorwaarde.var."));
           return;
         }
-        checkExpr(expr.path("value"), ptr + "/value", meta, true, activeBinders, ruleBinders, findings);
+        checkExpr(expr.path("value"), ptr + "/value", meta, true, activeBinders, ruleBinders, allowBoundDay, findings);
         if (!containsBinderRef(expr.path("body"), binder)) {
           findings.add(
               errorWithSource(
@@ -1680,7 +1885,7 @@ public final class PreflightChecker {
         ruleBinders.add(binder);
         Set<String> nextActive = new LinkedHashSet<>(activeBinders);
         nextActive.add(binder);
-        checkExpr(expr.path("body"), ptr + "/body", meta, true, nextActive, ruleBinders, findings);
+        checkExpr(expr.path("body"), ptr + "/body", meta, true, nextActive, ruleBinders, allowBoundDay, findings);
       }
       case "BinderRef" -> {
         String name = expr.path("name").asText("");
@@ -1762,6 +1967,22 @@ public final class PreflightChecker {
     boolean hasSourceRole = expr.hasNonNull("sourceRole");
     boolean hasSourcePath =
         expr.has("sourcePath") && expr.get("sourcePath").isArray() && !expr.get("sourcePath").isEmpty();
+
+    // Mode 0: Temporal total over own temporal expression (no sourceRole/sourcePath)
+    if ("total".equals(kind) && nArgs == 1 && !hasSourceRole && !hasSourcePath) {
+      checkExpr(
+          args.get(0),
+          ptr + "/arguments/0",
+          meta,
+          allowLet,
+          activeBinders,
+          ruleBinders,
+          findings);
+      if (expr.hasNonNull("filter")) {
+        checkCondition(expr.get("filter"), ptr + "/filter", meta, false, false, false, findings);
+      }
+      return;
+    }
 
     // Mode 1: InstanceSetUnion count
     if ("count".equals(kind)
@@ -1915,15 +2136,15 @@ public final class PreflightChecker {
               "Millisecond dateTime literal is outside this translator slice."));
     } else if (val.has("number")) {
       String lex = val.get("number").asText("");
-      if (!DECIMAL_PATTERN.matcher(lex).matches()) {
+      if (!RATIONAL_OR_DECIMAL_PATTERN.matcher(lex).matches()) {
         findings.add(
             errorWithSource(
                 "ALF-SLICE-EXPR",
                 ptr + "/number",
                 parent,
-                "Non-decimal rational literal '"
+                "Invalid numeric literal '"
                     + lex
-                    + "' cannot be written directly as an ALEF NumeriekeLiteral."));
+                    + "' (expected decimal or exact rational num/den)."));
       }
     }
   }
@@ -1934,6 +2155,17 @@ public final class PreflightChecker {
       ModelMeta meta,
       boolean inElementScope,
       boolean allowHost,
+      List<Finding> findings) {
+    checkCondition(cond, ptr, meta, inElementScope, allowHost, false, findings);
+  }
+
+  private void checkCondition(
+      JsonNode cond,
+      String ptr,
+      ModelMeta meta,
+      boolean inElementScope,
+      boolean allowHost,
+      boolean allowBoundDay,
       List<Finding> findings) {
     if (cond == null || cond.isNull() || cond.isMissingNode()) {
       return;
@@ -1951,15 +2183,10 @@ public final class PreflightChecker {
                   "Comparison operator '" + op + "' is outside this translator slice."));
         }
         if (cond.hasNonNull("wholePeriod")) {
-          findings.add(
-              errorWithSource(
-                  "ALF-SLICE-COND",
-                  ptr + "/wholePeriod",
-                  cond,
-                  "WholePeriod modifier on Comparison is outside this translator slice."));
+          checkWholePeriod(cond.get("wholePeriod"), ptr + "/wholePeriod", cond, findings);
         }
-        checkExpr(cond.path("left"), ptr + "/left", meta, false, Set.of(), Set.of(), findings);
-        checkExpr(cond.path("right"), ptr + "/right", meta, false, Set.of(), Set.of(), findings);
+        checkExpr(cond.path("left"), ptr + "/left", meta, false, Set.of(), Set.of(), allowBoundDay, findings);
+        checkExpr(cond.path("right"), ptr + "/right", meta, false, Set.of(), Set.of(), allowBoundDay, findings);
       }
       case "CharacteristicCheck" -> {
         if (cond.hasNonNull("navigation")) {
@@ -1982,12 +2209,7 @@ public final class PreflightChecker {
                   "CharacteristicCheck.host outside FactCreation condition is unsupported."));
         }
         if (cond.hasNonNull("wholePeriod")) {
-          findings.add(
-              errorWithSource(
-                  "ALF-SLICE-COND",
-                  ptr + "/wholePeriod",
-                  cond,
-                  "WholePeriod modifier on CharacteristicCheck is outside this translator slice."));
+          checkWholePeriod(cond.get("wholePeriod"), ptr + "/wholePeriod", cond, findings);
         }
       }
       case "RoleMembership" -> {
@@ -2125,20 +2347,39 @@ public final class PreflightChecker {
                     cond,
                     "Predicate 'exactDigits' requires a positive integer 'digits'."));
           }
+        } else if ("dayKind".equals(kind)) {
+          String dk = cond.path("dayKind").asText("");
+          if (!meta.isDayKindSpelling(dk)) {
+            findings.add(
+                errorWithSource(
+                    "ALF-INVALID-FORMAT",
+                    ptr + "/dayKind",
+                    cond,
+                    "Predicate 'dayKind' references unknown DayKind '" + dk + "'."));
+          }
         }
         if (cond.hasNonNull("wholePeriod")) {
-          findings.add(
-              errorWithSource(
-                  "ALF-SLICE-COND",
-                  ptr + "/wholePeriod",
-                  cond,
-                  "WholePeriod modifier on Predicate is outside this translator slice."));
+          checkWholePeriod(cond.get("wholePeriod"), ptr + "/wholePeriod", cond, findings);
         }
-        checkExpr(cond.path("operand"), ptr + "/operand", meta, false, Set.of(), Set.of(), findings);
+        checkExpr(cond.path("operand"), ptr + "/operand", meta, false, Set.of(), Set.of(), allowBoundDay, findings);
       }
       case "TimeWindow" -> {
-        checkDateLiteral(cond.path("from"), ptr + "/from", findings);
-        checkDateLiteral(cond.path("to"), ptr + "/to", findings);
+        boolean hasFrom = cond.hasNonNull("from");
+        boolean hasTo = cond.hasNonNull("to");
+        if (!hasFrom && !hasTo) {
+          findings.add(
+              errorWithSource(
+                  "ALF-INVALID-FORMAT",
+                  ptr,
+                  cond,
+                  "TimeWindow must specify at least one of 'from' or 'to'."));
+        }
+        if (hasFrom) {
+          checkExpr(cond.get("from"), ptr + "/from", meta, false, Set.of(), Set.of(), allowBoundDay, findings);
+        }
+        if (hasTo) {
+          checkExpr(cond.get("to"), ptr + "/to", meta, false, Set.of(), Set.of(), allowBoundDay, findings);
+        }
       }
       case "Compound" -> {
         String q = cond.path("quantifier").asText("");
@@ -2152,7 +2393,7 @@ public final class PreflightChecker {
         }
         JsonNode parts = cond.path("parts");
         for (int i = 0; i < parts.size(); i++) {
-          checkCondition(parts.get(i), ptr + "/parts/" + i, meta, inElementScope, false, findings);
+          checkCondition(parts.get(i), ptr + "/parts/" + i, meta, inElementScope, false, allowBoundDay, findings);
         }
       }
       default ->
@@ -2165,14 +2406,16 @@ public final class PreflightChecker {
     }
   }
 
-  private void checkDateLiteral(JsonNode expr, String ptr, List<Finding> findings) {
-    if (!"Literal".equals(expr.path("node").asText("")) || !expr.path("value").has("date")) {
+  private void checkWholePeriod(
+      JsonNode wp, String ptr, JsonNode parent, List<Finding> findings) {
+    String gran = wp.path("granularity").asText("");
+    if (!SUPPORTED_WHOLE_PERIOD_GRANULARITIES.contains(gran)) {
       findings.add(
           errorWithSource(
               "ALF-SLICE-COND",
-              ptr,
-              expr,
-              "TimeWindow boundary must be a day-precision date literal in this translator slice."));
+              ptr + "/granularity",
+              parent,
+              "WholePeriod granularity '" + gran + "' is unsupported (expected 'month' or 'year')."));
     }
   }
 
@@ -2419,7 +2662,8 @@ public final class PreflightChecker {
               null,
               null,
               "Millisecond dateTime input is outside the first translator slice."));
-    } else if (val.has("number") && !DECIMAL_PATTERN.matcher(val.get("number").asText("")).matches()) {
+    } else if (val.has("number")
+        && !RATIONAL_OR_DECIMAL_PATTERN.matcher(val.get("number").asText("")).matches()) {
       findings.add(
           new Finding(
               Severity.ERROR,
@@ -2427,8 +2671,24 @@ public final class PreflightChecker {
               ptr + "/number",
               null,
               null,
-              "Non-decimal rational input '" + val.get("number").asText("") + "' is outside the first translator slice."));
+              "Invalid numeric input '"
+                  + val.get("number").asText("")
+                  + "' (expected decimal or exact rational num/den)."));
     }
+  }
+
+  private static String resolveDurationDayKindUnit(JsonNode expr, ModelMeta meta) {
+    JsonNode unit = expr.path("type").path("unit");
+    if (unit.isArray() && unit.size() == 1) {
+      JsonNode u0 = unit.get(0);
+      if (u0.path("exponent").asInt(1) == 1 && !u0.hasNonNull("system")) {
+        String abbr = u0.path("abbreviation").asText("");
+        if (MpsModelBuilder.canonicalCalendarUnitKey(abbr) == null && meta.isDayKindSpelling(abbr)) {
+          return abbr;
+        }
+      }
+    }
+    return null;
   }
 
   private void notePresentationSkip(JsonNode node, String ptr, List<Finding> findings) {

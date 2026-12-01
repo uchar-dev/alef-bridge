@@ -1,0 +1,665 @@
+doc	case	instance	member	month	mode	route	reading	golden
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	stormwachtdagen	2023-09-30	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	stormwachtdagen	2023-09-30	lazy	generated	0	0
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	stormwachtdagen	2023-10-01..2024-10-01	lazy	interpreter	3	3
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	stormwachtdagen	2023-10-01..2024-10-01	lazy	generated	3	3
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	stormwachtdagen	2024-10-01..2025-10-01	lazy	interpreter	2	2
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	stormwachtdagen	2024-10-01..2025-10-01	lazy	generated	2	2
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	stormwachtdagen	2025-10-01	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	stormwachtdagen	2025-10-01	lazy	generated	0	0
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	maandwachtdagen	2024-08-30	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	maandwachtdagen	2024-08-30	lazy	generated	0	0
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	maandwachtdagen	2024-08-31..2024-09-30	lazy	interpreter	2	2
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	maandwachtdagen	2024-08-31..2024-09-30	lazy	generated	2	2
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	maandwachtdagen	2024-09-30..2024-10-31	lazy	interpreter	3	3
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	maandwachtdagen	2024-09-30..2024-10-31	lazy	generated	3	3
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	maandwachtdagen	2024-10-31	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	maandwachtdagen	2024-10-31	lazy	generated	0	0
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	toelagesom		lazy	interpreter	1.37	1.37
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	toelagesom		lazy	generated	1.37	1.37
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	stormwachtdagen	2024-09-30	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	stormwachtdagen	2024-09-30	lazy	generated	0	0
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	stormwachtdagen	2024-10-01..2025-10-01	lazy	interpreter	365	365
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	stormwachtdagen	2024-10-01..2025-10-01	lazy	generated	365	365
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	stormwachtdagen	2025-10-01	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	stormwachtdagen	2025-10-01	lazy	generated	0	0
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2024-09-29	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2024-09-29	lazy	generated	0	0
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2024-09-30..2024-11-30	lazy	interpreter	30	30
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2024-09-30..2024-11-30	lazy	generated	30	30
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2024-11-30..2025-01-31	lazy	interpreter	31	31
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2024-11-30..2025-01-31	lazy	generated	31	31
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-01-31..2025-02-28	lazy	interpreter	28	28
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-01-31..2025-02-28	lazy	generated	28	28
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-02-28..2025-03-31	lazy	interpreter	31	31
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-02-28..2025-03-31	lazy	generated	31	31
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-03-31..2025-04-30	lazy	interpreter	30	30
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-03-31..2025-04-30	lazy	generated	30	30
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-04-30..2025-05-31	lazy	interpreter	31	31
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-04-30..2025-05-31	lazy	generated	31	31
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-05-31..2025-06-30	lazy	interpreter	30	30
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-05-31..2025-06-30	lazy	generated	30	30
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-06-30..2025-08-31	lazy	interpreter	31	31
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-06-30..2025-08-31	lazy	generated	31	31
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-08-31..2025-09-30	lazy	interpreter	30	30
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-08-31..2025-09-30	lazy	generated	30	30
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-09-30..2025-10-31	lazy	interpreter	1	1
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-09-30..2025-10-31	lazy	generated	1	1
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-10-31	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-10-31	lazy	generated	0	0
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	toelagesom		lazy	interpreter	fout	120
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	toelagesom		lazy	generated	fout	120
+jutterswet-vast-startpunt	case4-geen-wacht	J1	stormwachtdagen	2025-04-01	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case4-geen-wacht	J1	stormwachtdagen	2025-04-01	lazy	generated	0	0
+jutterswet-vast-startpunt	case4-geen-wacht	J1	maandwachtdagen	2025-04-01	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case4-geen-wacht	J1	maandwachtdagen	2025-04-01	lazy	generated	0	0
+jutterswet-vast-startpunt	case4-geen-wacht	J1	toelagesom		lazy	interpreter	0	0
+jutterswet-vast-startpunt	case4-geen-wacht	J1	toelagesom		lazy	generated	0	0
+jutterswet-vast-startpunt	case4-geen-wacht	J1	maandtoelagesom		lazy	interpreter	0	0
+jutterswet-vast-startpunt	case4-geen-wacht	J1	maandtoelagesom		lazy	generated	0	0
+jutterswet-vast-startpunt	case4-geen-wacht	J1	weektoelagesom		lazy	interpreter	0	0
+jutterswet-vast-startpunt	case4-geen-wacht	J1	weektoelagesom		lazy	generated	0	0
+jutterswet-vast-startpunt	case4-geen-wacht	J1	kwartaaltoelagesom		lazy	interpreter	0	0
+jutterswet-vast-startpunt	case4-geen-wacht	J1	kwartaaltoelagesom		lazy	generated	0	0
+jutterswet-vast-startpunt	case4-geen-wacht	J1	stormpremie		lazy	interpreter	50	50
+jutterswet-vast-startpunt	case4-geen-wacht	J1	stormpremie		lazy	generated	50	50
+jutterswet-vast-startpunt	case4-geen-wacht	J1	maandpremie		lazy	interpreter	leeg	leeg
+jutterswet-vast-startpunt	case4-geen-wacht	J1	maandpremie		lazy	generated	20	leeg
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	stormwachtdagen	2023-09-30	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	stormwachtdagen	2023-09-30	lazy	generated	0	0
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	stormwachtdagen	2023-10-01..2024-10-01	lazy	interpreter	4	4
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	stormwachtdagen	2023-10-01..2024-10-01	lazy	generated	4	4
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	stormwachtdagen	2024-10-01	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	stormwachtdagen	2024-10-01	lazy	generated	0	0
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	maandwachtdagen	2024-01-30	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	maandwachtdagen	2024-01-30	lazy	generated	0	0
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	maandwachtdagen	2024-01-31..2024-03-31	lazy	interpreter	2	2
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	maandwachtdagen	2024-01-31..2024-03-31	lazy	generated	2	2
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	maandwachtdagen	2024-03-31	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	maandwachtdagen	2024-03-31	lazy	generated	0	0
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	toelagesom		lazy	interpreter	0	0
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	toelagesom		lazy	generated	0	0
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	stormwachtdagen	2023-09-30	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	stormwachtdagen	2023-09-30	lazy	generated	0	0
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	stormwachtdagen	2023-10-01..2024-10-01	lazy	interpreter	2	2
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	stormwachtdagen	2023-10-01..2024-10-01	lazy	generated	2	2
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	stormwachtdagen	2024-10-01	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	stormwachtdagen	2024-10-01	lazy	generated	0	0
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	maandwachtdagen	2024-01-30	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	maandwachtdagen	2024-01-30	lazy	generated	0	0
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	maandwachtdagen	2024-01-31..2024-03-31	lazy	interpreter	1	1
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	maandwachtdagen	2024-01-31..2024-03-31	lazy	generated	1	1
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	maandwachtdagen	2024-03-31	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	maandwachtdagen	2024-03-31	lazy	generated	0	0
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	toelagesom		lazy	interpreter	0	0
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	toelagesom		lazy	generated	0	0
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	maandtoelagesom		lazy	interpreter	10	10
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	maandtoelagesom		lazy	generated	10	10
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	stormwachtdagen	2024-09-30	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	stormwachtdagen	2024-09-30	lazy	generated	0	0
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	stormwachtdagen	2024-10-01..2025-10-01	lazy	interpreter	273	273
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	stormwachtdagen	2024-10-01..2025-10-01	lazy	generated	273	273
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	stormwachtdagen	2025-10-01..2026-10-01	lazy	interpreter	92	92
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	stormwachtdagen	2025-10-01..2026-10-01	lazy	generated	92	92
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	stormwachtdagen	2026-10-01	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	stormwachtdagen	2026-10-01	lazy	generated	0	0
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2024-12-30	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2024-12-30	lazy	generated	0	0
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2024-12-31..2025-01-31	lazy	interpreter	30	30
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2024-12-31..2025-01-31	lazy	generated	30	30
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-01-31..2025-02-28	lazy	interpreter	28	28
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-01-31..2025-02-28	lazy	generated	28	28
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-02-28..2025-03-31	lazy	interpreter	31	31
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-02-28..2025-03-31	lazy	generated	31	31
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-03-31..2025-04-30	lazy	interpreter	30	30
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-03-31..2025-04-30	lazy	generated	30	30
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-04-30..2025-05-31	lazy	interpreter	31	31
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-04-30..2025-05-31	lazy	generated	31	31
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-05-31..2025-06-30	lazy	interpreter	30	30
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-05-31..2025-06-30	lazy	generated	30	30
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-06-30..2025-08-31	lazy	interpreter	31	31
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-06-30..2025-08-31	lazy	generated	31	31
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-08-31..2025-09-30	lazy	interpreter	30	30
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-08-31..2025-09-30	lazy	generated	30	30
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-09-30..2025-10-31	lazy	interpreter	31	31
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-09-30..2025-10-31	lazy	generated	31	31
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-10-31..2025-11-30	lazy	interpreter	30	30
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-10-31..2025-11-30	lazy	generated	30	30
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-11-30..2025-12-31	lazy	interpreter	31	31
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-11-30..2025-12-31	lazy	generated	31	31
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-12-31..2026-01-31	lazy	interpreter	1	1
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-12-31..2026-01-31	lazy	generated	1	1
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2026-01-31	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2026-01-31	lazy	generated	0	0
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	toelagesom		lazy	interpreter	0	0
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	toelagesom		lazy	generated	0	0
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandtoelagesom		lazy	interpreter	0	0
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandtoelagesom		lazy	generated	0	0
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	stormpremie		lazy	interpreter	50	50
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	stormpremie		lazy	generated	50	50
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandpremie		lazy	interpreter	20	leeg
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandpremie		lazy	generated	20	leeg
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	stormwachtdagen	2024-09-30	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	stormwachtdagen	2024-09-30	lazy	generated	0	0
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	stormwachtdagen	2024-10-01..2025-10-01	lazy	interpreter	7	7
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	stormwachtdagen	2024-10-01..2025-10-01	lazy	generated	7	7
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	stormwachtdagen	2025-10-01	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	stormwachtdagen	2025-10-01	lazy	generated	0	0
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	maandwachtdagen	2025-01-30	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	maandwachtdagen	2025-01-30	lazy	generated	0	0
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	maandwachtdagen	2025-01-31..2025-02-28	lazy	interpreter	7	7
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	maandwachtdagen	2025-01-31..2025-02-28	lazy	generated	7	7
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	maandwachtdagen	2025-02-28	lazy	interpreter	0	0
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	maandwachtdagen	2025-02-28	lazy	generated	0	0
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	toelagesom		lazy	interpreter	0	0
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	toelagesom		lazy	generated	0	0
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	maandtoelagesom		lazy	interpreter	10	10
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	maandtoelagesom		lazy	generated	10	10
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	weektoelagesom		lazy	interpreter	7	7
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	weektoelagesom		lazy	generated	7	7
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	kwartaaltoelagesom		lazy	interpreter	30	30
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	kwartaaltoelagesom		lazy	generated	30	30
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	stormpremie		lazy	interpreter	50	50
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	stormpremie		lazy	generated	50	50
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	maandpremie		lazy	interpreter	leeg	leeg
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	maandpremie		lazy	generated	20	leeg
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	stormwachtdagen	2023-09-30	eager	interpreter	0	0
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	stormwachtdagen	2023-09-30	eager	generated	0	0
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	stormwachtdagen	2023-10-01..2024-10-01	eager	interpreter	3	3
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	stormwachtdagen	2023-10-01..2024-10-01	eager	generated	3	3
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	stormwachtdagen	2024-10-01..2025-10-01	eager	interpreter	2	2
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	stormwachtdagen	2024-10-01..2025-10-01	eager	generated	2	2
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	stormwachtdagen	2025-10-01	eager	interpreter	0	0
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	stormwachtdagen	2025-10-01	eager	generated	0	0
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	maandwachtdagen	2024-08-30	eager	interpreter	0	0
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	maandwachtdagen	2024-08-30	eager	generated	0	0
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	maandwachtdagen	2024-08-31..2024-09-30	eager	interpreter	2	2
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	maandwachtdagen	2024-08-31..2024-09-30	eager	generated	2	2
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	maandwachtdagen	2024-09-30..2024-10-31	eager	interpreter	3	3
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	maandwachtdagen	2024-09-30..2024-10-31	eager	generated	3	3
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	maandwachtdagen	2024-10-31	eager	interpreter	0	0
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	maandwachtdagen	2024-10-31	eager	generated	0	0
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	toelagesom		eager	interpreter	1.37	1.37
+jutterswet-vast-startpunt	case1-stormjaargrens	J1	toelagesom		eager	generated	1.37	1.37
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	stormwachtdagen	2024-09-30	eager	interpreter	0	0
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	stormwachtdagen	2024-09-30	eager	generated	0	0
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	stormwachtdagen	2024-10-01..2025-10-01	eager	interpreter	365	365
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	stormwachtdagen	2024-10-01..2025-10-01	eager	generated	365	365
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	stormwachtdagen	2025-10-01	eager	interpreter	0	0
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	stormwachtdagen	2025-10-01	eager	generated	0	0
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2024-09-29	eager	interpreter	0	0
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2024-09-29	eager	generated	0	0
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2024-09-30..2024-11-30	eager	interpreter	30	30
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2024-09-30..2024-11-30	eager	generated	30	30
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2024-11-30..2025-01-31	eager	interpreter	31	31
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2024-11-30..2025-01-31	eager	generated	31	31
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-01-31..2025-02-28	eager	interpreter	28	28
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-01-31..2025-02-28	eager	generated	28	28
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-02-28..2025-03-31	eager	interpreter	31	31
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-02-28..2025-03-31	eager	generated	31	31
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-03-31..2025-04-30	eager	interpreter	30	30
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-03-31..2025-04-30	eager	generated	30	30
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-04-30..2025-05-31	eager	interpreter	31	31
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-04-30..2025-05-31	eager	generated	31	31
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-05-31..2025-06-30	eager	interpreter	30	30
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-05-31..2025-06-30	eager	generated	30	30
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-06-30..2025-08-31	eager	interpreter	31	31
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-06-30..2025-08-31	eager	generated	31	31
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-08-31..2025-09-30	eager	interpreter	30	30
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-08-31..2025-09-30	eager	generated	30	30
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-09-30..2025-10-31	eager	interpreter	1	1
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-09-30..2025-10-31	eager	generated	1	1
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-10-31	eager	interpreter	0	0
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	maandwachtdagen	2025-10-31	eager	generated	0	0
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	toelagesom		eager	interpreter	fout	120
+jutterswet-vast-startpunt	case2-heel-stormjaar	J1	toelagesom		eager	generated	fout	120
+jutterswet-vast-startpunt	case4-geen-wacht	J1	stormwachtdagen	2025-04-01	eager	interpreter	0	0
+jutterswet-vast-startpunt	case4-geen-wacht	J1	stormwachtdagen	2025-04-01	eager	generated	0	0
+jutterswet-vast-startpunt	case4-geen-wacht	J1	maandwachtdagen	2025-04-01	eager	interpreter	0	0
+jutterswet-vast-startpunt	case4-geen-wacht	J1	maandwachtdagen	2025-04-01	eager	generated	0	0
+jutterswet-vast-startpunt	case4-geen-wacht	J1	toelagesom		eager	interpreter	0	0
+jutterswet-vast-startpunt	case4-geen-wacht	J1	toelagesom		eager	generated	0	0
+jutterswet-vast-startpunt	case4-geen-wacht	J1	maandtoelagesom		eager	interpreter	0	0
+jutterswet-vast-startpunt	case4-geen-wacht	J1	maandtoelagesom		eager	generated	0	0
+jutterswet-vast-startpunt	case4-geen-wacht	J1	weektoelagesom		eager	interpreter	0	0
+jutterswet-vast-startpunt	case4-geen-wacht	J1	weektoelagesom		eager	generated	0	0
+jutterswet-vast-startpunt	case4-geen-wacht	J1	kwartaaltoelagesom		eager	interpreter	0	0
+jutterswet-vast-startpunt	case4-geen-wacht	J1	kwartaaltoelagesom		eager	generated	0	0
+jutterswet-vast-startpunt	case4-geen-wacht	J1	stormpremie		eager	interpreter	50	50
+jutterswet-vast-startpunt	case4-geen-wacht	J1	stormpremie		eager	generated	50	50
+jutterswet-vast-startpunt	case4-geen-wacht	J1	maandpremie		eager	interpreter	leeg	leeg
+jutterswet-vast-startpunt	case4-geen-wacht	J1	maandpremie		eager	generated	20	leeg
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	stormwachtdagen	2023-09-30	eager	interpreter	0	0
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	stormwachtdagen	2023-09-30	eager	generated	0	0
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	stormwachtdagen	2023-10-01..2024-10-01	eager	interpreter	4	4
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	stormwachtdagen	2023-10-01..2024-10-01	eager	generated	4	4
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	stormwachtdagen	2024-10-01	eager	interpreter	0	0
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	stormwachtdagen	2024-10-01	eager	generated	0	0
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	maandwachtdagen	2024-01-30	eager	interpreter	0	0
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	maandwachtdagen	2024-01-30	eager	generated	0	0
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	maandwachtdagen	2024-01-31..2024-03-31	eager	interpreter	2	2
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	maandwachtdagen	2024-01-31..2024-03-31	eager	generated	2	2
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	maandwachtdagen	2024-03-31	eager	interpreter	0	0
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	maandwachtdagen	2024-03-31	eager	generated	0	0
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	toelagesom		eager	interpreter	0	0
+jutterswet-vast-startpunt	case3-schrikkelmaand	J1	toelagesom		eager	generated	0	0
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	stormwachtdagen	2023-09-30	eager	interpreter	0	0
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	stormwachtdagen	2023-09-30	eager	generated	0	0
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	stormwachtdagen	2023-10-01..2024-10-01	eager	interpreter	2	2
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	stormwachtdagen	2023-10-01..2024-10-01	eager	generated	2	2
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	stormwachtdagen	2024-10-01	eager	interpreter	0	0
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	stormwachtdagen	2024-10-01	eager	generated	0	0
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	maandwachtdagen	2024-01-30	eager	interpreter	0	0
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	maandwachtdagen	2024-01-30	eager	generated	0	0
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	maandwachtdagen	2024-01-31..2024-03-31	eager	interpreter	1	1
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	maandwachtdagen	2024-01-31..2024-03-31	eager	generated	1	1
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	maandwachtdagen	2024-03-31	eager	interpreter	0	0
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	maandwachtdagen	2024-03-31	eager	generated	0	0
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	toelagesom		eager	interpreter	0	0
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	toelagesom		eager	generated	0	0
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	maandtoelagesom		eager	interpreter	10	10
+jutterswet-vast-startpunt	case5-geklemde-maand	J1	maandtoelagesom		eager	generated	10	10
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	stormwachtdagen	2024-09-30	eager	interpreter	0	0
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	stormwachtdagen	2024-09-30	eager	generated	0	0
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	stormwachtdagen	2024-10-01..2025-10-01	eager	interpreter	273	273
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	stormwachtdagen	2024-10-01..2025-10-01	eager	generated	273	273
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	stormwachtdagen	2025-10-01..2026-10-01	eager	interpreter	92	92
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	stormwachtdagen	2025-10-01..2026-10-01	eager	generated	92	92
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	stormwachtdagen	2026-10-01	eager	interpreter	0	0
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	stormwachtdagen	2026-10-01	eager	generated	0	0
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2024-12-30	eager	interpreter	0	0
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2024-12-30	eager	generated	0	0
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2024-12-31..2025-01-31	eager	interpreter	30	30
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2024-12-31..2025-01-31	eager	generated	30	30
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-01-31..2025-02-28	eager	interpreter	28	28
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-01-31..2025-02-28	eager	generated	28	28
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-02-28..2025-03-31	eager	interpreter	31	31
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-02-28..2025-03-31	eager	generated	31	31
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-03-31..2025-04-30	eager	interpreter	30	30
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-03-31..2025-04-30	eager	generated	30	30
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-04-30..2025-05-31	eager	interpreter	31	31
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-04-30..2025-05-31	eager	generated	31	31
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-05-31..2025-06-30	eager	interpreter	30	30
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-05-31..2025-06-30	eager	generated	30	30
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-06-30..2025-08-31	eager	interpreter	31	31
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-06-30..2025-08-31	eager	generated	31	31
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-08-31..2025-09-30	eager	interpreter	30	30
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-08-31..2025-09-30	eager	generated	30	30
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-09-30..2025-10-31	eager	interpreter	31	31
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-09-30..2025-10-31	eager	generated	31	31
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-10-31..2025-11-30	eager	interpreter	30	30
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-10-31..2025-11-30	eager	generated	30	30
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-11-30..2025-12-31	eager	interpreter	31	31
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-11-30..2025-12-31	eager	generated	31	31
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-12-31..2026-01-31	eager	interpreter	1	1
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2025-12-31..2026-01-31	eager	generated	1	1
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2026-01-31	eager	interpreter	0	0
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandwachtdagen	2026-01-31	eager	generated	0	0
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	toelagesom		eager	interpreter	0	0
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	toelagesom		eager	generated	0	0
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandtoelagesom		eager	interpreter	0	0
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandtoelagesom		eager	generated	0	0
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	stormpremie		eager	interpreter	50	50
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	stormpremie		eager	generated	50	50
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandpremie		eager	interpreter	20	leeg
+jutterswet-vast-startpunt	case6-heel-kalenderjaar	J1	maandpremie		eager	generated	20	leeg
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	stormwachtdagen	2024-09-30	eager	interpreter	0	0
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	stormwachtdagen	2024-09-30	eager	generated	0	0
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	stormwachtdagen	2024-10-01..2025-10-01	eager	interpreter	7	7
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	stormwachtdagen	2024-10-01..2025-10-01	eager	generated	7	7
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	stormwachtdagen	2025-10-01	eager	interpreter	0	0
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	stormwachtdagen	2025-10-01	eager	generated	0	0
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	maandwachtdagen	2025-01-30	eager	interpreter	0	0
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	maandwachtdagen	2025-01-30	eager	generated	0	0
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	maandwachtdagen	2025-01-31..2025-02-28	eager	interpreter	7	7
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	maandwachtdagen	2025-01-31..2025-02-28	eager	generated	7	7
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	maandwachtdagen	2025-02-28	eager	interpreter	0	0
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	maandwachtdagen	2025-02-28	eager	generated	0	0
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	toelagesom		eager	interpreter	0	0
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	toelagesom		eager	generated	0	0
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	maandtoelagesom		eager	interpreter	10	10
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	maandtoelagesom		eager	generated	10	10
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	weektoelagesom		eager	interpreter	7	7
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	weektoelagesom		eager	generated	7	7
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	kwartaaltoelagesom		eager	interpreter	30	30
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	kwartaaltoelagesom		eager	generated	30	30
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	stormpremie		eager	interpreter	50	50
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	stormpremie		eager	generated	50	50
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	maandpremie		eager	interpreter	leeg	leeg
+jutterswet-vast-startpunt	case7-week-en-kwartaal	J1	maandpremie		eager	generated	20	leeg
+jutterswet-premievenster	case1-binnen-venster	V1	basispremie		lazy	interpreter	1	1
+jutterswet-premievenster	case1-binnen-venster	V1	basispremie		lazy	generated	1	1
+jutterswet-premievenster	case1-binnen-venster	V1	vondstpremie		lazy	interpreter	50	50
+jutterswet-premievenster	case1-binnen-venster	V1	vondstpremie		lazy	generated	50	50
+jutterswet-premievenster	case1-binnen-venster	V1	naseizoenpremie		lazy	interpreter	20	20
+jutterswet-premievenster	case1-binnen-venster	V1	naseizoenpremie		lazy	generated	20	20
+jutterswet-premievenster	case1-binnen-venster	V1	overgangspremie		lazy	interpreter	30	leeg
+jutterswet-premievenster	case1-binnen-venster	V1	overgangspremie		lazy	generated	30	leeg
+jutterswet-premievenster	case1-binnen-venster	V1	aanlooppremie		lazy	interpreter	10	leeg
+jutterswet-premievenster	case1-binnen-venster	V1	aanlooppremie		lazy	generated	10	leeg
+jutterswet-premievenster	case1-binnen-venster	V2	basispremie		lazy	interpreter	1	1
+jutterswet-premievenster	case1-binnen-venster	V2	basispremie		lazy	generated	1	1
+jutterswet-premievenster	case1-binnen-venster	V2	vondstpremie		lazy	interpreter	50	50
+jutterswet-premievenster	case1-binnen-venster	V2	vondstpremie		lazy	generated	50	50
+jutterswet-premievenster	case1-binnen-venster	V2	naseizoenpremie		lazy	interpreter	20	20
+jutterswet-premievenster	case1-binnen-venster	V2	naseizoenpremie		lazy	generated	20	20
+jutterswet-premievenster	case1-binnen-venster	V2	overgangspremie		lazy	interpreter	30	leeg
+jutterswet-premievenster	case1-binnen-venster	V2	overgangspremie		lazy	generated	30	leeg
+jutterswet-premievenster	case1-binnen-venster	V2	aanlooppremie		lazy	interpreter	10	leeg
+jutterswet-premievenster	case1-binnen-venster	V2	aanlooppremie		lazy	generated	10	leeg
+jutterswet-premievenster	case1-binnen-venster	V1	bergloon		lazy	interpreter	5	5
+jutterswet-premievenster	case1-binnen-venster	V1	bergloon		lazy	generated	5	5
+jutterswet-premievenster	case1-binnen-venster	V2	bergloon		lazy	interpreter	leeg	leeg
+jutterswet-premievenster	case1-binnen-venster	V2	bergloon		lazy	generated	5	leeg
+jutterswet-premievenster	case1-binnen-venster	V1	borgpremie		lazy	interpreter	15	15
+jutterswet-premievenster	case1-binnen-venster	V1	borgpremie		lazy	generated	15	15
+jutterswet-premievenster	case1-binnen-venster	V2	borgpremie		lazy	interpreter	leeg	leeg
+jutterswet-premievenster	case1-binnen-venster	V2	borgpremie		lazy	generated	15	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	basispremie		lazy	interpreter	1	1
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	basispremie		lazy	generated	1	1
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	vondstpremie		lazy	interpreter	50	50
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	vondstpremie		lazy	generated	50	50
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	naseizoenpremie		lazy	interpreter	20	20
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	naseizoenpremie		lazy	generated	20	20
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	overgangspremie		lazy	interpreter	30	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	overgangspremie		lazy	generated	30	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	aanlooppremie		lazy	interpreter	10	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	aanlooppremie		lazy	generated	10	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	basispremie		lazy	interpreter	1	1
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	basispremie		lazy	generated	1	1
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	vondstpremie		lazy	interpreter	50	50
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	vondstpremie		lazy	generated	50	50
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	naseizoenpremie		lazy	interpreter	20	20
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	naseizoenpremie		lazy	generated	20	20
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	overgangspremie		lazy	interpreter	30	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	overgangspremie		lazy	generated	30	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	aanlooppremie		lazy	interpreter	10	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	aanlooppremie		lazy	generated	10	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	bergloon		lazy	interpreter	5	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	bergloon		lazy	generated	5	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	bergloon		lazy	interpreter	leeg	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	bergloon		lazy	generated	5	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	borgpremie		lazy	interpreter	15	15
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	borgpremie		lazy	generated	15	15
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	borgpremie		lazy	interpreter	leeg	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	borgpremie		lazy	generated	15	leeg
+jutterswet-premievenster	case3-laatste-dag	V1	basispremie		lazy	interpreter	1	1
+jutterswet-premievenster	case3-laatste-dag	V1	basispremie		lazy	generated	1	1
+jutterswet-premievenster	case3-laatste-dag	V1	vondstpremie		lazy	interpreter	50	50
+jutterswet-premievenster	case3-laatste-dag	V1	vondstpremie		lazy	generated	50	50
+jutterswet-premievenster	case3-laatste-dag	V1	naseizoenpremie		lazy	interpreter	20	20
+jutterswet-premievenster	case3-laatste-dag	V1	naseizoenpremie		lazy	generated	20	20
+jutterswet-premievenster	case3-laatste-dag	V1	overgangspremie		lazy	interpreter	30	leeg
+jutterswet-premievenster	case3-laatste-dag	V1	overgangspremie		lazy	generated	30	leeg
+jutterswet-premievenster	case3-laatste-dag	V1	aanlooppremie		lazy	interpreter	10	leeg
+jutterswet-premievenster	case3-laatste-dag	V1	aanlooppremie		lazy	generated	10	leeg
+jutterswet-premievenster	case3-laatste-dag	V2	basispremie		lazy	interpreter	1	1
+jutterswet-premievenster	case3-laatste-dag	V2	basispremie		lazy	generated	1	1
+jutterswet-premievenster	case3-laatste-dag	V2	vondstpremie		lazy	interpreter	50	50
+jutterswet-premievenster	case3-laatste-dag	V2	vondstpremie		lazy	generated	50	50
+jutterswet-premievenster	case3-laatste-dag	V2	naseizoenpremie		lazy	interpreter	20	20
+jutterswet-premievenster	case3-laatste-dag	V2	naseizoenpremie		lazy	generated	20	20
+jutterswet-premievenster	case3-laatste-dag	V2	overgangspremie		lazy	interpreter	30	leeg
+jutterswet-premievenster	case3-laatste-dag	V2	overgangspremie		lazy	generated	30	leeg
+jutterswet-premievenster	case3-laatste-dag	V2	aanlooppremie		lazy	interpreter	10	leeg
+jutterswet-premievenster	case3-laatste-dag	V2	aanlooppremie		lazy	generated	10	leeg
+jutterswet-premievenster	case3-laatste-dag	V1	bergloon		lazy	interpreter	5	5
+jutterswet-premievenster	case3-laatste-dag	V1	bergloon		lazy	generated	5	5
+jutterswet-premievenster	case3-laatste-dag	V2	bergloon		lazy	interpreter	leeg	leeg
+jutterswet-premievenster	case3-laatste-dag	V2	bergloon		lazy	generated	5	leeg
+jutterswet-premievenster	case3-laatste-dag	V1	borgpremie		lazy	interpreter	15	15
+jutterswet-premievenster	case3-laatste-dag	V1	borgpremie		lazy	generated	15	15
+jutterswet-premievenster	case3-laatste-dag	V2	borgpremie		lazy	interpreter	leeg	leeg
+jutterswet-premievenster	case3-laatste-dag	V2	borgpremie		lazy	generated	15	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V1	basispremie		lazy	interpreter	1	1
+jutterswet-premievenster	case4-op-de-totgrens	V1	basispremie		lazy	generated	1	1
+jutterswet-premievenster	case4-op-de-totgrens	V1	vondstpremie		lazy	interpreter	50	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V1	vondstpremie		lazy	generated	50	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V1	naseizoenpremie		lazy	interpreter	20	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V1	naseizoenpremie		lazy	generated	20	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V1	overgangspremie		lazy	interpreter	30	30
+jutterswet-premievenster	case4-op-de-totgrens	V1	overgangspremie		lazy	generated	30	30
+jutterswet-premievenster	case4-op-de-totgrens	V1	aanlooppremie		lazy	interpreter	10	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V1	aanlooppremie		lazy	generated	10	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V2	basispremie		lazy	interpreter	1	1
+jutterswet-premievenster	case4-op-de-totgrens	V2	basispremie		lazy	generated	1	1
+jutterswet-premievenster	case4-op-de-totgrens	V2	vondstpremie		lazy	interpreter	50	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V2	vondstpremie		lazy	generated	50	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V2	naseizoenpremie		lazy	interpreter	20	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V2	naseizoenpremie		lazy	generated	20	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V2	overgangspremie		lazy	interpreter	30	30
+jutterswet-premievenster	case4-op-de-totgrens	V2	overgangspremie		lazy	generated	30	30
+jutterswet-premievenster	case4-op-de-totgrens	V2	aanlooppremie		lazy	interpreter	10	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V2	aanlooppremie		lazy	generated	10	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V1	bergloon		lazy	interpreter	5	5
+jutterswet-premievenster	case4-op-de-totgrens	V1	bergloon		lazy	generated	5	5
+jutterswet-premievenster	case4-op-de-totgrens	V2	bergloon		lazy	interpreter	leeg	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V2	bergloon		lazy	generated	5	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V1	borgpremie		lazy	interpreter	15	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V1	borgpremie		lazy	generated	15	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V2	borgpremie		lazy	interpreter	leeg	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V2	borgpremie		lazy	generated	15	leeg
+jutterswet-premievenster	case5-voor-het-venster	V1	basispremie		lazy	interpreter	1	1
+jutterswet-premievenster	case5-voor-het-venster	V1	basispremie		lazy	generated	1	1
+jutterswet-premievenster	case5-voor-het-venster	V1	vondstpremie		lazy	interpreter	50	leeg
+jutterswet-premievenster	case5-voor-het-venster	V1	vondstpremie		lazy	generated	50	leeg
+jutterswet-premievenster	case5-voor-het-venster	V1	naseizoenpremie		lazy	interpreter	20	leeg
+jutterswet-premievenster	case5-voor-het-venster	V1	naseizoenpremie		lazy	generated	20	leeg
+jutterswet-premievenster	case5-voor-het-venster	V1	overgangspremie		lazy	interpreter	30	leeg
+jutterswet-premievenster	case5-voor-het-venster	V1	overgangspremie		lazy	generated	30	leeg
+jutterswet-premievenster	case5-voor-het-venster	V1	aanlooppremie		lazy	interpreter	10	10
+jutterswet-premievenster	case5-voor-het-venster	V1	aanlooppremie		lazy	generated	10	10
+jutterswet-premievenster	case5-voor-het-venster	V2	basispremie		lazy	interpreter	1	1
+jutterswet-premievenster	case5-voor-het-venster	V2	basispremie		lazy	generated	1	1
+jutterswet-premievenster	case5-voor-het-venster	V2	vondstpremie		lazy	interpreter	50	leeg
+jutterswet-premievenster	case5-voor-het-venster	V2	vondstpremie		lazy	generated	50	leeg
+jutterswet-premievenster	case5-voor-het-venster	V2	naseizoenpremie		lazy	interpreter	20	leeg
+jutterswet-premievenster	case5-voor-het-venster	V2	naseizoenpremie		lazy	generated	20	leeg
+jutterswet-premievenster	case5-voor-het-venster	V2	overgangspremie		lazy	interpreter	30	leeg
+jutterswet-premievenster	case5-voor-het-venster	V2	overgangspremie		lazy	generated	30	leeg
+jutterswet-premievenster	case5-voor-het-venster	V2	aanlooppremie		lazy	interpreter	10	10
+jutterswet-premievenster	case5-voor-het-venster	V2	aanlooppremie		lazy	generated	10	10
+jutterswet-premievenster	case5-voor-het-venster	V1	bergloon		lazy	interpreter	5	leeg
+jutterswet-premievenster	case5-voor-het-venster	V1	bergloon		lazy	generated	5	leeg
+jutterswet-premievenster	case5-voor-het-venster	V2	bergloon		lazy	interpreter	leeg	leeg
+jutterswet-premievenster	case5-voor-het-venster	V2	bergloon		lazy	generated	5	leeg
+jutterswet-premievenster	case5-voor-het-venster	V1	borgpremie		lazy	interpreter	15	leeg
+jutterswet-premievenster	case5-voor-het-venster	V1	borgpremie		lazy	generated	15	leeg
+jutterswet-premievenster	case5-voor-het-venster	V2	borgpremie		lazy	interpreter	leeg	leeg
+jutterswet-premievenster	case5-voor-het-venster	V2	borgpremie		lazy	generated	15	leeg
+jutterswet-premievenster	case6-tijdvrij	V1	basispremie		lazy	interpreter	1	1
+jutterswet-premievenster	case6-tijdvrij	V1	basispremie		lazy	generated	1	1
+jutterswet-premievenster	case6-tijdvrij	V1	vondstpremie		lazy	interpreter	50	leeg
+jutterswet-premievenster	case6-tijdvrij	V1	vondstpremie		lazy	generated	50	leeg
+jutterswet-premievenster	case6-tijdvrij	V1	naseizoenpremie		lazy	interpreter	20	leeg
+jutterswet-premievenster	case6-tijdvrij	V1	naseizoenpremie		lazy	generated	20	leeg
+jutterswet-premievenster	case6-tijdvrij	V1	overgangspremie		lazy	interpreter	30	leeg
+jutterswet-premievenster	case6-tijdvrij	V1	overgangspremie		lazy	generated	30	leeg
+jutterswet-premievenster	case6-tijdvrij	V1	aanlooppremie		lazy	interpreter	10	leeg
+jutterswet-premievenster	case6-tijdvrij	V1	aanlooppremie		lazy	generated	10	leeg
+jutterswet-premievenster	case6-tijdvrij	V2	basispremie		lazy	interpreter	1	1
+jutterswet-premievenster	case6-tijdvrij	V2	basispremie		lazy	generated	1	1
+jutterswet-premievenster	case6-tijdvrij	V2	vondstpremie		lazy	interpreter	50	leeg
+jutterswet-premievenster	case6-tijdvrij	V2	vondstpremie		lazy	generated	50	leeg
+jutterswet-premievenster	case6-tijdvrij	V2	naseizoenpremie		lazy	interpreter	20	leeg
+jutterswet-premievenster	case6-tijdvrij	V2	naseizoenpremie		lazy	generated	20	leeg
+jutterswet-premievenster	case6-tijdvrij	V2	overgangspremie		lazy	interpreter	30	leeg
+jutterswet-premievenster	case6-tijdvrij	V2	overgangspremie		lazy	generated	30	leeg
+jutterswet-premievenster	case6-tijdvrij	V2	aanlooppremie		lazy	interpreter	10	leeg
+jutterswet-premievenster	case6-tijdvrij	V2	aanlooppremie		lazy	generated	10	leeg
+jutterswet-premievenster	case6-tijdvrij	V1	bergloon		lazy	interpreter	5	leeg
+jutterswet-premievenster	case6-tijdvrij	V1	bergloon		lazy	generated	5	leeg
+jutterswet-premievenster	case6-tijdvrij	V2	bergloon		lazy	interpreter	leeg	leeg
+jutterswet-premievenster	case6-tijdvrij	V2	bergloon		lazy	generated	5	leeg
+jutterswet-premievenster	case6-tijdvrij	V1	borgpremie		lazy	interpreter	15	leeg
+jutterswet-premievenster	case6-tijdvrij	V1	borgpremie		lazy	generated	15	leeg
+jutterswet-premievenster	case6-tijdvrij	V2	borgpremie		lazy	interpreter	leeg	leeg
+jutterswet-premievenster	case6-tijdvrij	V2	borgpremie		lazy	generated	15	leeg
+jutterswet-premievenster	case1-binnen-venster	V1	basispremie		eager	interpreter	1	1
+jutterswet-premievenster	case1-binnen-venster	V1	basispremie		eager	generated	1	1
+jutterswet-premievenster	case1-binnen-venster	V1	vondstpremie		eager	interpreter	50	50
+jutterswet-premievenster	case1-binnen-venster	V1	vondstpremie		eager	generated	50	50
+jutterswet-premievenster	case1-binnen-venster	V1	naseizoenpremie		eager	interpreter	20	20
+jutterswet-premievenster	case1-binnen-venster	V1	naseizoenpremie		eager	generated	20	20
+jutterswet-premievenster	case1-binnen-venster	V1	overgangspremie		eager	interpreter	30	leeg
+jutterswet-premievenster	case1-binnen-venster	V1	overgangspremie		eager	generated	30	leeg
+jutterswet-premievenster	case1-binnen-venster	V1	aanlooppremie		eager	interpreter	10	leeg
+jutterswet-premievenster	case1-binnen-venster	V1	aanlooppremie		eager	generated	10	leeg
+jutterswet-premievenster	case1-binnen-venster	V2	basispremie		eager	interpreter	1	1
+jutterswet-premievenster	case1-binnen-venster	V2	basispremie		eager	generated	1	1
+jutterswet-premievenster	case1-binnen-venster	V2	vondstpremie		eager	interpreter	50	50
+jutterswet-premievenster	case1-binnen-venster	V2	vondstpremie		eager	generated	50	50
+jutterswet-premievenster	case1-binnen-venster	V2	naseizoenpremie		eager	interpreter	20	20
+jutterswet-premievenster	case1-binnen-venster	V2	naseizoenpremie		eager	generated	20	20
+jutterswet-premievenster	case1-binnen-venster	V2	overgangspremie		eager	interpreter	30	leeg
+jutterswet-premievenster	case1-binnen-venster	V2	overgangspremie		eager	generated	30	leeg
+jutterswet-premievenster	case1-binnen-venster	V2	aanlooppremie		eager	interpreter	10	leeg
+jutterswet-premievenster	case1-binnen-venster	V2	aanlooppremie		eager	generated	10	leeg
+jutterswet-premievenster	case1-binnen-venster	V1	bergloon		eager	interpreter	5	5
+jutterswet-premievenster	case1-binnen-venster	V1	bergloon		eager	generated	5	5
+jutterswet-premievenster	case1-binnen-venster	V2	bergloon		eager	interpreter	leeg	leeg
+jutterswet-premievenster	case1-binnen-venster	V2	bergloon		eager	generated	5	leeg
+jutterswet-premievenster	case1-binnen-venster	V1	borgpremie		eager	interpreter	15	15
+jutterswet-premievenster	case1-binnen-venster	V1	borgpremie		eager	generated	15	15
+jutterswet-premievenster	case1-binnen-venster	V2	borgpremie		eager	interpreter	leeg	leeg
+jutterswet-premievenster	case1-binnen-venster	V2	borgpremie		eager	generated	15	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	basispremie		eager	interpreter	1	1
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	basispremie		eager	generated	1	1
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	vondstpremie		eager	interpreter	50	50
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	vondstpremie		eager	generated	50	50
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	naseizoenpremie		eager	interpreter	20	20
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	naseizoenpremie		eager	generated	20	20
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	overgangspremie		eager	interpreter	30	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	overgangspremie		eager	generated	30	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	aanlooppremie		eager	interpreter	10	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	aanlooppremie		eager	generated	10	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	basispremie		eager	interpreter	1	1
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	basispremie		eager	generated	1	1
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	vondstpremie		eager	interpreter	50	50
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	vondstpremie		eager	generated	50	50
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	naseizoenpremie		eager	interpreter	20	20
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	naseizoenpremie		eager	generated	20	20
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	overgangspremie		eager	interpreter	30	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	overgangspremie		eager	generated	30	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	aanlooppremie		eager	interpreter	10	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	aanlooppremie		eager	generated	10	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	bergloon		eager	interpreter	5	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	bergloon		eager	generated	5	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	bergloon		eager	interpreter	leeg	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	bergloon		eager	generated	5	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	borgpremie		eager	interpreter	15	15
+jutterswet-premievenster	case2-op-de-vanafgrens	V1	borgpremie		eager	generated	15	15
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	borgpremie		eager	interpreter	leeg	leeg
+jutterswet-premievenster	case2-op-de-vanafgrens	V2	borgpremie		eager	generated	15	leeg
+jutterswet-premievenster	case3-laatste-dag	V1	basispremie		eager	interpreter	1	1
+jutterswet-premievenster	case3-laatste-dag	V1	basispremie		eager	generated	1	1
+jutterswet-premievenster	case3-laatste-dag	V1	vondstpremie		eager	interpreter	50	50
+jutterswet-premievenster	case3-laatste-dag	V1	vondstpremie		eager	generated	50	50
+jutterswet-premievenster	case3-laatste-dag	V1	naseizoenpremie		eager	interpreter	20	20
+jutterswet-premievenster	case3-laatste-dag	V1	naseizoenpremie		eager	generated	20	20
+jutterswet-premievenster	case3-laatste-dag	V1	overgangspremie		eager	interpreter	30	leeg
+jutterswet-premievenster	case3-laatste-dag	V1	overgangspremie		eager	generated	30	leeg
+jutterswet-premievenster	case3-laatste-dag	V1	aanlooppremie		eager	interpreter	10	leeg
+jutterswet-premievenster	case3-laatste-dag	V1	aanlooppremie		eager	generated	10	leeg
+jutterswet-premievenster	case3-laatste-dag	V2	basispremie		eager	interpreter	1	1
+jutterswet-premievenster	case3-laatste-dag	V2	basispremie		eager	generated	1	1
+jutterswet-premievenster	case3-laatste-dag	V2	vondstpremie		eager	interpreter	50	50
+jutterswet-premievenster	case3-laatste-dag	V2	vondstpremie		eager	generated	50	50
+jutterswet-premievenster	case3-laatste-dag	V2	naseizoenpremie		eager	interpreter	20	20
+jutterswet-premievenster	case3-laatste-dag	V2	naseizoenpremie		eager	generated	20	20
+jutterswet-premievenster	case3-laatste-dag	V2	overgangspremie		eager	interpreter	30	leeg
+jutterswet-premievenster	case3-laatste-dag	V2	overgangspremie		eager	generated	30	leeg
+jutterswet-premievenster	case3-laatste-dag	V2	aanlooppremie		eager	interpreter	10	leeg
+jutterswet-premievenster	case3-laatste-dag	V2	aanlooppremie		eager	generated	10	leeg
+jutterswet-premievenster	case3-laatste-dag	V1	bergloon		eager	interpreter	5	5
+jutterswet-premievenster	case3-laatste-dag	V1	bergloon		eager	generated	5	5
+jutterswet-premievenster	case3-laatste-dag	V2	bergloon		eager	interpreter	leeg	leeg
+jutterswet-premievenster	case3-laatste-dag	V2	bergloon		eager	generated	5	leeg
+jutterswet-premievenster	case3-laatste-dag	V1	borgpremie		eager	interpreter	15	15
+jutterswet-premievenster	case3-laatste-dag	V1	borgpremie		eager	generated	15	15
+jutterswet-premievenster	case3-laatste-dag	V2	borgpremie		eager	interpreter	leeg	leeg
+jutterswet-premievenster	case3-laatste-dag	V2	borgpremie		eager	generated	15	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V1	basispremie		eager	interpreter	1	1
+jutterswet-premievenster	case4-op-de-totgrens	V1	basispremie		eager	generated	1	1
+jutterswet-premievenster	case4-op-de-totgrens	V1	vondstpremie		eager	interpreter	50	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V1	vondstpremie		eager	generated	50	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V1	naseizoenpremie		eager	interpreter	20	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V1	naseizoenpremie		eager	generated	20	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V1	overgangspremie		eager	interpreter	30	30
+jutterswet-premievenster	case4-op-de-totgrens	V1	overgangspremie		eager	generated	30	30
+jutterswet-premievenster	case4-op-de-totgrens	V1	aanlooppremie		eager	interpreter	10	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V1	aanlooppremie		eager	generated	10	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V2	basispremie		eager	interpreter	1	1
+jutterswet-premievenster	case4-op-de-totgrens	V2	basispremie		eager	generated	1	1
+jutterswet-premievenster	case4-op-de-totgrens	V2	vondstpremie		eager	interpreter	50	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V2	vondstpremie		eager	generated	50	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V2	naseizoenpremie		eager	interpreter	20	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V2	naseizoenpremie		eager	generated	20	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V2	overgangspremie		eager	interpreter	30	30
+jutterswet-premievenster	case4-op-de-totgrens	V2	overgangspremie		eager	generated	30	30
+jutterswet-premievenster	case4-op-de-totgrens	V2	aanlooppremie		eager	interpreter	10	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V2	aanlooppremie		eager	generated	10	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V1	bergloon		eager	interpreter	5	5
+jutterswet-premievenster	case4-op-de-totgrens	V1	bergloon		eager	generated	5	5
+jutterswet-premievenster	case4-op-de-totgrens	V2	bergloon		eager	interpreter	leeg	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V2	bergloon		eager	generated	5	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V1	borgpremie		eager	interpreter	15	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V1	borgpremie		eager	generated	15	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V2	borgpremie		eager	interpreter	leeg	leeg
+jutterswet-premievenster	case4-op-de-totgrens	V2	borgpremie		eager	generated	15	leeg
+jutterswet-premievenster	case5-voor-het-venster	V1	basispremie		eager	interpreter	1	1
+jutterswet-premievenster	case5-voor-het-venster	V1	basispremie		eager	generated	1	1
+jutterswet-premievenster	case5-voor-het-venster	V1	vondstpremie		eager	interpreter	50	leeg
+jutterswet-premievenster	case5-voor-het-venster	V1	vondstpremie		eager	generated	50	leeg
+jutterswet-premievenster	case5-voor-het-venster	V1	naseizoenpremie		eager	interpreter	20	leeg
+jutterswet-premievenster	case5-voor-het-venster	V1	naseizoenpremie		eager	generated	20	leeg
+jutterswet-premievenster	case5-voor-het-venster	V1	overgangspremie		eager	interpreter	30	leeg
+jutterswet-premievenster	case5-voor-het-venster	V1	overgangspremie		eager	generated	30	leeg
+jutterswet-premievenster	case5-voor-het-venster	V1	aanlooppremie		eager	interpreter	10	10
+jutterswet-premievenster	case5-voor-het-venster	V1	aanlooppremie		eager	generated	10	10
+jutterswet-premievenster	case5-voor-het-venster	V2	basispremie		eager	interpreter	1	1
+jutterswet-premievenster	case5-voor-het-venster	V2	basispremie		eager	generated	1	1
+jutterswet-premievenster	case5-voor-het-venster	V2	vondstpremie		eager	interpreter	50	leeg
+jutterswet-premievenster	case5-voor-het-venster	V2	vondstpremie		eager	generated	50	leeg
+jutterswet-premievenster	case5-voor-het-venster	V2	naseizoenpremie		eager	interpreter	20	leeg
+jutterswet-premievenster	case5-voor-het-venster	V2	naseizoenpremie		eager	generated	20	leeg
+jutterswet-premievenster	case5-voor-het-venster	V2	overgangspremie		eager	interpreter	30	leeg
+jutterswet-premievenster	case5-voor-het-venster	V2	overgangspremie		eager	generated	30	leeg
+jutterswet-premievenster	case5-voor-het-venster	V2	aanlooppremie		eager	interpreter	10	10
+jutterswet-premievenster	case5-voor-het-venster	V2	aanlooppremie		eager	generated	10	10
+jutterswet-premievenster	case5-voor-het-venster	V1	bergloon		eager	interpreter	5	leeg
+jutterswet-premievenster	case5-voor-het-venster	V1	bergloon		eager	generated	5	leeg
+jutterswet-premievenster	case5-voor-het-venster	V2	bergloon		eager	interpreter	leeg	leeg
+jutterswet-premievenster	case5-voor-het-venster	V2	bergloon		eager	generated	5	leeg
+jutterswet-premievenster	case5-voor-het-venster	V1	borgpremie		eager	interpreter	15	leeg
+jutterswet-premievenster	case5-voor-het-venster	V1	borgpremie		eager	generated	15	leeg
+jutterswet-premievenster	case5-voor-het-venster	V2	borgpremie		eager	interpreter	leeg	leeg
+jutterswet-premievenster	case5-voor-het-venster	V2	borgpremie		eager	generated	15	leeg
+jutterswet-premievenster	case6-tijdvrij	V1	basispremie		eager	interpreter	1	1
+jutterswet-premievenster	case6-tijdvrij	V1	basispremie		eager	generated	1	1
+jutterswet-premievenster	case6-tijdvrij	V1	vondstpremie		eager	interpreter	50	leeg
+jutterswet-premievenster	case6-tijdvrij	V1	vondstpremie		eager	generated	50	leeg
+jutterswet-premievenster	case6-tijdvrij	V1	naseizoenpremie		eager	interpreter	20	leeg
+jutterswet-premievenster	case6-tijdvrij	V1	naseizoenpremie		eager	generated	20	leeg
+jutterswet-premievenster	case6-tijdvrij	V1	overgangspremie		eager	interpreter	30	leeg
+jutterswet-premievenster	case6-tijdvrij	V1	overgangspremie		eager	generated	30	leeg
+jutterswet-premievenster	case6-tijdvrij	V1	aanlooppremie		eager	interpreter	10	leeg
+jutterswet-premievenster	case6-tijdvrij	V1	aanlooppremie		eager	generated	10	leeg
+jutterswet-premievenster	case6-tijdvrij	V2	basispremie		eager	interpreter	1	1
+jutterswet-premievenster	case6-tijdvrij	V2	basispremie		eager	generated	1	1
+jutterswet-premievenster	case6-tijdvrij	V2	vondstpremie		eager	interpreter	50	leeg
+jutterswet-premievenster	case6-tijdvrij	V2	vondstpremie		eager	generated	50	leeg
+jutterswet-premievenster	case6-tijdvrij	V2	naseizoenpremie		eager	interpreter	20	leeg
+jutterswet-premievenster	case6-tijdvrij	V2	naseizoenpremie		eager	generated	20	leeg
+jutterswet-premievenster	case6-tijdvrij	V2	overgangspremie		eager	interpreter	30	leeg
+jutterswet-premievenster	case6-tijdvrij	V2	overgangspremie		eager	generated	30	leeg
+jutterswet-premievenster	case6-tijdvrij	V2	aanlooppremie		eager	interpreter	10	leeg
+jutterswet-premievenster	case6-tijdvrij	V2	aanlooppremie		eager	generated	10	leeg
+jutterswet-premievenster	case6-tijdvrij	V1	bergloon		eager	interpreter	5	leeg
+jutterswet-premievenster	case6-tijdvrij	V1	bergloon		eager	generated	5	leeg
+jutterswet-premievenster	case6-tijdvrij	V2	bergloon		eager	interpreter	leeg	leeg
+jutterswet-premievenster	case6-tijdvrij	V2	bergloon		eager	generated	5	leeg
+jutterswet-premievenster	case6-tijdvrij	V1	borgpremie		eager	interpreter	15	leeg
+jutterswet-premievenster	case6-tijdvrij	V1	borgpremie		eager	generated	15	leeg
+jutterswet-premievenster	case6-tijdvrij	V2	borgpremie		eager	interpreter	leeg	leeg
+jutterswet-premievenster	case6-tijdvrij	V2	borgpremie		eager	generated	15	leeg
