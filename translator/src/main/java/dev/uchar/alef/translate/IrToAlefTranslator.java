@@ -74,8 +74,44 @@ public final class IrToAlefTranslator {
   private static final String CLAMP_MIN = "7GpC0jq9vfN/minimum";
   private static final String CLAMP_MAX = "7GpC0jq9vx4/maximum";
 
+  // Note: in ALEF's merlinRegels Java generator, Aggregatie only switches on som/aantal/min/max
+  // (eerste/laatste fall through to som in Java codegen); min/max handle both BigRational and LocalDateTime.
+  private static final Map<String, String> AGGREGATION_FUNCS =
+      Map.of(
+          "count", "5LWgGAyF6dY/aantal",
+          "filledCount", "5LWgGAyF6dY/aantal",
+          "minimum", "m6IgfsA3FG/min",
+          "maximum", "m6IgfsA3FD/max",
+          "first", "m6IgfsA3FG/min",
+          "last", "m6IgfsA3FD/max");
+
   public record TranslatedModel(
       String modelName, String xml, List<ProbeManifest.Entry> probes) {}
+
+  private record RoleMeta(
+      String factType,
+      String name,
+      String plural,
+      String objectType,
+      boolean many,
+      MpsNode node) {}
+
+  private record FactTypeMeta(String name, boolean reciprocal, List<RoleMeta> roles) {}
+
+  private record ScopeCtx(
+      MpsNode current, String currentType, MpsNode formAnchor, String formAnchorType) {
+    static ScopeCtx root(MpsNode univ, String otName) {
+      return new ScopeCtx(univ, otName, univ, otName);
+    }
+  }
+
+  private record NavResult(MpsNode selectie, MpsNode lastRolSel, String targetType) {}
+
+  private record RoleCountProbeKey(String subjectOt, String factType, String roleName) {}
+
+  private record AllocRestSinkKey(String sourceOt, String sourceAttr, String allocName) {}
+
+  private record RuleGroupsResult(List<MpsNode> allGroups, List<MpsNode> flowGroups) {}
 
   private final MpsRegistry registry;
 
@@ -94,27 +130,41 @@ public final class IrToAlefTranslator {
     String modelName = solutionName + "." + docSlug + "." + mode.cliName();
     MpsModelBuilder m = new MpsModelBuilder(registry, modelName);
 
-    ModelIndex idx = buildObjectModel(m, ir.path("model"));
+    Set<RoleCountProbeKey> roleCountProbes =
+        profile == OutputProfile.ORACLE
+            ? collectNeededRoleCountProbes(ir.path("model"), cases)
+            : Set.of();
+    Set<AllocRestSinkKey> allocRestSinks = collectNeededAllocRestSinks(ir.path("rules"));
+
+    ModelIndex idx = buildObjectModel(m, ir.path("model"), roleCountProbes, allocRestSinks);
     collectIrNumbers(ir.path("rules"), idx.irNumberLiterals);
-    MpsNode ruleGroup = buildRuleGroup(m, docSlug, ir.path("rules"), idx, mode);
-    m.addRoot(ruleGroup);
+    RuleGroupsResult rgResult =
+        buildRuleGroups(m, docSlug, ir.path("rules"), idx, mode, roleCountProbes);
+    List<MpsNode> ruleGroups = rgResult.allGroups();
+    for (MpsNode rg : ruleGroups) {
+      m.addRoot(rg);
+    }
 
     MpsNode flow = null;
     if (mode == RouteMode.EAGER) {
-      flow = buildFlow(m, docSlug, ruleGroup, idx);
+      flow = buildFlow(m, docSlug, rgResult.flowGroups(), idx);
       m.addRoot(flow);
     }
 
     List<ProbeManifest.Entry> probes = new ArrayList<>();
     if (cases != null && !cases.isEmpty()) {
       if (profile == OutputProfile.MODEL) {
-        buildCleanTestSets(m, docSlug, cases, idx, mode, ruleGroup, flow);
+        buildCleanTestSets(m, docSlug, cases, idx, mode, ruleGroups, flow);
       } else {
-        buildOracleTestSets(m, docName, docSlug, cases, idx, mode, ruleGroup, flow, probes);
+        buildOracleTestSets(m, docName, docSlug, cases, idx, mode, ruleGroups, flow, probes);
       }
     }
 
     return new TranslatedModel(modelName, m.toXml(), probes);
+  }
+
+  private static String normIdent(String s) {
+    return s == null ? "" : s.trim().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
   }
 
   private static final class ModelIndex {
@@ -123,13 +173,162 @@ public final class IrToAlefTranslator {
     final Map<String, List<String>> enumDeclaredValues = new LinkedHashMap<>();
     final Map<String, Map<String, MpsNode>> enumValueNodes = new LinkedHashMap<>();
     final Map<String, MpsNode> parameters = new LinkedHashMap<>();
+    final Map<String, String> canonicalParam = new LinkedHashMap<>();
     final Map<String, JsonNode> parameterDatatypes = new LinkedHashMap<>();
     final Map<String, MpsNode> objectTypes = new LinkedHashMap<>();
+    final Map<String, String> canonicalObjectType = new LinkedHashMap<>();
     final Map<String, MpsNode> attributes = new LinkedHashMap<>();
+    final Map<String, String> canonicalAttr = new LinkedHashMap<>();
     final Map<String, JsonNode> attributeSpecs = new LinkedHashMap<>();
     final Map<String, MpsNode> characteristics = new LinkedHashMap<>();
+    final Map<String, String> canonicalChar = new LinkedHashMap<>();
     final Map<String, JsonNode> characteristicSpecs = new LinkedHashMap<>();
+    final Map<String, FactTypeMeta> factTypes = new LinkedHashMap<>();
+    final Map<String, RoleMeta> rolesByBinding = new LinkedHashMap<>();
+    final Map<String, MpsNode> consistencyRegels = new LinkedHashMap<>();
+    final Map<String, String> canonicalConsistencyRegel = new LinkedHashMap<>();
+    final Map<String, MpsNode> consistencyRegelVersies = new LinkedHashMap<>();
+    final Map<String, Set<String>> consistencySubjectOts = new LinkedHashMap<>();
+    final Set<String> allConsistencyTargetOts = new LinkedHashSet<>();
+    final Map<RoleCountProbeKey, MpsNode> probeRoleCountAttrs = new LinkedHashMap<>();
+    final Map<AllocRestSinkKey, MpsNode> allocRestSinkAttrs = new LinkedHashMap<>();
     final Set<String> irNumberLiterals = new LinkedHashSet<>();
+
+    String resolveObjectType(String raw) {
+      return objectTypes.containsKey(raw)
+          ? raw
+          : canonicalObjectType.getOrDefault(normIdent(raw), raw);
+    }
+
+    String resolveAttrName(String otName, String raw) {
+      if (attributes.containsKey(memberKey(otName, raw))) {
+        return raw;
+      }
+      return canonicalAttr.getOrDefault(otName + "\0" + normIdent(raw), raw);
+    }
+
+    String resolveCharName(String otName, String raw) {
+      if (characteristics.containsKey(memberKey(otName, raw))) {
+        return raw;
+      }
+      return canonicalChar.getOrDefault(otName + "\0" + normIdent(raw), raw);
+    }
+
+    String resolveMemberName(String otName, String raw, boolean preferChar) {
+      if (preferChar) {
+        if (characteristics.containsKey(memberKey(otName, raw))) {
+          return raw;
+        }
+        String c = canonicalChar.get(otName + "\0" + normIdent(raw));
+        if (c != null) {
+          return c;
+        }
+      }
+      if (attributes.containsKey(memberKey(otName, raw))) {
+        return raw;
+      }
+      String a = canonicalAttr.get(otName + "\0" + normIdent(raw));
+      if (a != null) {
+        return a;
+      }
+      return canonicalChar.getOrDefault(otName + "\0" + normIdent(raw), raw);
+    }
+
+    String resolveParamName(String raw) {
+      return parameters.containsKey(raw) ? raw : canonicalParam.getOrDefault(normIdent(raw), raw);
+    }
+
+    String resolveConsistencyRuleName(String raw) {
+      return consistencyRegels.containsKey(raw)
+          ? raw
+          : canonicalConsistencyRegel.getOrDefault(normIdent(raw), raw);
+    }
+
+    RoleMeta lookupRole(String factType, String role) {
+      RoleMeta rm = rolesByBinding.get(factType + "\0" + role);
+      if (rm == null) {
+        throw new IllegalArgumentException("Unknown role binding: " + factType + "." + role);
+      }
+      return rm;
+    }
+
+    RoleMeta counterpartRole(String factType, String roleName) {
+      FactTypeMeta ft = factTypes.get(factType);
+      if (ft == null) {
+        throw new IllegalArgumentException("Unknown FactType: " + factType);
+      }
+      if (ft.reciprocal()) {
+        return ft.roles().get(0);
+      }
+      for (RoleMeta r : ft.roles()) {
+        if (!r.name().equals(roleName)) {
+          return r;
+        }
+      }
+      throw new IllegalArgumentException("No counterpart role for " + factType + "." + roleName);
+    }
+
+    RoleMeta findReachableRole(String rawSubjectOt, String spelling) {
+      String subjectOt = resolveObjectType(rawSubjectOt);
+      String needle = normIdent(spelling);
+      for (FactTypeMeta ft : factTypes.values()) {
+        if (ft.reciprocal()) {
+          RoleMeta r = ft.roles().get(0);
+          if (subjectOt.equals(r.objectType()) && matchesRoleSpelling(r, needle)) {
+            return r;
+          }
+        } else {
+          RoleMeta r0 = ft.roles().get(0);
+          RoleMeta r1 = ft.roles().get(1);
+          if (subjectOt.equals(r0.objectType()) && matchesRoleSpelling(r1, needle)) {
+            return r1;
+          }
+          if (subjectOt.equals(r1.objectType()) && matchesRoleSpelling(r0, needle)) {
+            return r0;
+          }
+        }
+      }
+      throw new IllegalArgumentException(
+          "No reachable role '" + spelling + "' from ObjectType '" + subjectOt + "'");
+    }
+
+    RoleMeta findUniqueConnectingRole(String subjectOt, String createdOt) {
+      List<RoleMeta> matches = new ArrayList<>();
+      for (FactTypeMeta ft : factTypes.values()) {
+        if (ft.reciprocal()) {
+          RoleMeta r = ft.roles().get(0);
+          if (subjectOt.equals(r.objectType()) && createdOt.equals(r.objectType())) {
+            matches.add(r);
+          }
+        } else {
+          RoleMeta r0 = ft.roles().get(0);
+          RoleMeta r1 = ft.roles().get(1);
+          if (subjectOt.equals(r0.objectType()) && createdOt.equals(r1.objectType())) {
+            matches.add(r1);
+          }
+          if (subjectOt.equals(r1.objectType()) && createdOt.equals(r0.objectType())) {
+            matches.add(r0);
+          }
+        }
+      }
+      if (matches.size() != 1) {
+        throw new IllegalArgumentException(
+            "Expected unique FactType connecting '"
+                + subjectOt
+                + "' and '"
+                + createdOt
+                + "', found "
+                + matches.size());
+      }
+      return matches.get(0);
+    }
+
+    private static boolean matchesRoleSpelling(RoleMeta r, String normNeedle) {
+      if (normIdent(r.name()).equals(normNeedle)) {
+        return true;
+      }
+      return r.plural() != null && normIdent(r.plural()).equals(normNeedle);
+    }
 
     MpsNode lookupEnumValue(String domainName, String valueLabel) {
       Map<String, MpsNode> map = enumValueNodes.get(domainName);
@@ -149,7 +348,96 @@ public final class IrToAlefTranslator {
     }
   }
 
-  private ModelIndex buildObjectModel(MpsModelBuilder m, JsonNode model) {
+  private static Set<RoleCountProbeKey> collectNeededRoleCountProbes(
+      JsonNode model, List<NamedCase> cases) {
+    Set<RoleCountProbeKey> out = new LinkedHashSet<>();
+    if (cases == null || cases.isEmpty()) {
+      return out;
+    }
+    JsonNode objectTypes = model.path("objectTypes");
+    Map<String, String> canonOt = new LinkedHashMap<>();
+    for (int i = 0; i < objectTypes.size(); i++) {
+      String name = objectTypes.get(i).path("name").asText("");
+      canonOt.put(normIdent(name), name);
+    }
+    JsonNode factTypes = model.path("factTypes");
+    for (NamedCase nc : cases) {
+      Map<String, String> instTypes = new LinkedHashMap<>();
+      JsonNode instances = nc.node().path("input").path("instances");
+      for (int i = 0; i < instances.size(); i++) {
+        String rawOt = instances.get(i).path("objectType").asText("");
+        instTypes.put(
+            instances.get(i).path("label").asText(""),
+            canonOt.getOrDefault(normIdent(rawOt), rawOt));
+      }
+      JsonNode expected = nc.node().path("expected");
+      for (int i = 0; i < expected.size(); i++) {
+        JsonNode exp = expected.get(i);
+        String kind = exp.path("kind").asText("");
+        if ("roleCount".equals(kind) || "roleEmpty".equals(kind)) {
+          String otName = instTypes.get(exp.path("label").asText(""));
+          String roleSpelling = normIdent(exp.path("role").asText(""));
+          if (otName == null) {
+            continue;
+          }
+          for (int f = 0; f < factTypes.size(); f++) {
+            JsonNode ft = factTypes.get(f);
+            String ftName = ft.path("name").asText("");
+            boolean rec = ft.path("reciprocal").asBoolean(false);
+            JsonNode roles = ft.path("roles");
+            if (rec && roles.size() == 1) {
+              JsonNode r0 = roles.get(0);
+              if (otName.equals(r0.path("objectType").asText("")) && jsonRoleMatches(r0, roleSpelling)) {
+                out.add(new RoleCountProbeKey(otName, ftName, r0.path("name").asText("")));
+              }
+            } else if (!rec && roles.size() == 2) {
+              JsonNode r0 = roles.get(0);
+              JsonNode r1 = roles.get(1);
+              if (otName.equals(r0.path("objectType").asText("")) && jsonRoleMatches(r1, roleSpelling)) {
+                out.add(new RoleCountProbeKey(otName, ftName, r1.path("name").asText("")));
+              }
+              if (otName.equals(r1.path("objectType").asText("")) && jsonRoleMatches(r0, roleSpelling)) {
+                out.add(new RoleCountProbeKey(otName, ftName, r0.path("name").asText("")));
+              }
+            }
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  private static boolean jsonRoleMatches(JsonNode r, String normNeedle) {
+    if (normIdent(r.path("name").asText("")).equals(normNeedle)) {
+      return true;
+    }
+    return r.hasNonNull("plural") && normIdent(r.get("plural").asText("")).equals(normNeedle);
+  }
+
+  private static Set<AllocRestSinkKey> collectNeededAllocRestSinks(JsonNode rulesRoot) {
+    Set<AllocRestSinkKey> out = new LinkedHashSet<>();
+    JsonNode allocs = rulesRoot.path("allocations");
+    for (int i = 0; i < allocs.size(); i++) {
+      JsonNode al = allocs.get(i);
+      String name = al.path("name").asText("");
+      JsonNode versions = al.path("versions");
+      for (int j = 0; j < versions.size(); j++) {
+        JsonNode v = versions.get(j);
+        if (!v.hasNonNull("remainderAttribute")) {
+          out.add(
+              new AllocRestSinkKey(
+                  v.path("sourceType").asText(""), v.path("sourceAttribute").asText(""), name));
+        }
+      }
+    }
+    return out;
+  }
+
+  private ModelIndex buildObjectModel(
+      MpsModelBuilder m,
+      JsonNode model,
+      Set<RoleCountProbeKey> roleCountProbes,
+      Set<AllocRestSinkKey> allocRestSinks) {
     ModelIndex idx = new ModelIndex();
     List<MpsNode> elems = new ArrayList<>();
 
@@ -225,6 +513,7 @@ public final class IrToAlefTranslator {
               null,
               List.of(typeNode));
       idx.parameters.put(name, pNode);
+      idx.canonicalParam.put(normIdent(name), name);
       idx.parameterDatatypes.put(name, dt);
       elems.add(pNode);
     }
@@ -256,6 +545,7 @@ public final class IrToAlefTranslator {
                 List.of(typeNode));
         String mk = memberKey(otName, aName);
         idx.attributes.put(mk, aNode);
+        idx.canonicalAttr.put(otName + "\0" + normIdent(aName), aName);
         idx.attributeSpecs.put(mk, a);
         otElems.add(aNode);
       }
@@ -281,8 +571,63 @@ public final class IrToAlefTranslator {
             m.node(cKey, "Kenmerk", "ObjectType.elem", props, null, null, cChildren);
         String mk = memberKey(otName, cName);
         idx.characteristics.put(mk, cNode);
+        idx.canonicalChar.put(otName + "\0" + normIdent(cName), cName);
         idx.characteristicSpecs.put(mk, c);
         otElems.add(cNode);
+      }
+
+      // Synthetic write-only remainder sink attributes for Allocations omitting remainderAttribute
+      // (ALEF's Verdeling.rest child has mandatory cardinality 1)
+      for (AllocRestSinkKey sk : allocRestSinks) {
+        if (!otName.equals(sk.sourceOt())) {
+          continue;
+        }
+        String sinkAttrName = "__alef_rest_" + sanitizeIdent(sk.allocName());
+        String sKey = otKey + "/alloc_rest/" + sk.allocName();
+        JsonNode srcAttrSpec = idx.attributeSpecs.get(memberKey(otName, sk.sourceAttr()));
+        MpsNode typeNode =
+            buildDatatypeNode(m, sKey + "/type", "Attribuut.type", srcAttrSpec.path("datatype"), null, idx);
+        MpsNode sinkAttrNode =
+            m.node(
+                sKey,
+                "Attribuut",
+                "ObjectType.elem",
+                Map.of("INamedConcept.name", sinkAttrName),
+                null,
+                null,
+                List.of(typeNode));
+        idx.allocRestSinkAttrs.put(sk, sinkAttrNode);
+        otElems.add(sinkAttrNode);
+      }
+
+      // Oracle-only synthetic integer attributes for roleCount / roleEmpty probes (empty in MODEL profile)
+      for (RoleCountProbeKey pk : roleCountProbes) {
+        if (!otName.equals(pk.subjectOt())) {
+          continue;
+        }
+        String probeAttrName =
+            "__alef_probe_rc_" + sanitizeIdent(pk.factType() + "_" + pk.roleName());
+        String pAttrKey = otKey + "/probe_rc/" + pk.factType() + "/" + pk.roleName();
+        MpsNode typeNode =
+            m.node(
+                pAttrKey + "/type",
+                "NumeriekType",
+                "Attribuut.type",
+                Map.of("AbstractNumeriekType.decimalen", "0"),
+                null,
+                null,
+                null);
+        MpsNode pAttrNode =
+            m.node(
+                pAttrKey,
+                "Attribuut",
+                "ObjectType.elem",
+                Map.of("INamedConcept.name", probeAttrName),
+                null,
+                null,
+                List.of(typeNode));
+        idx.probeRoleCountAttrs.put(pk, pAttrNode);
+        otElems.add(pAttrNode);
       }
 
       Map<String, String> otProps = new LinkedHashMap<>();
@@ -293,7 +638,60 @@ public final class IrToAlefTranslator {
       MpsNode otNode =
           m.node(otKey, "ObjectType", "ObjectModel.elem", otProps, null, null, otElems);
       idx.objectTypes.put(otName, otNode);
+      idx.canonicalObjectType.put(normIdent(otName), otName);
       elems.add(otNode);
+    }
+
+    // 4. FactTypes + Roles
+    JsonNode factTypes = model.path("factTypes");
+    for (int i = 0; i < factTypes.size(); i++) {
+      JsonNode ft = factTypes.get(i);
+      String ftName = ft.path("name").asText();
+      boolean reciprocal = ft.path("reciprocal").asBoolean(false);
+      String ftKey = "om/ft/" + ftName;
+      List<MpsNode> roleNodes = new ArrayList<>();
+      List<RoleMeta> roleMetas = new ArrayList<>();
+      JsonNode roles = ft.path("roles");
+      for (int j = 0; j < roles.size(); j++) {
+        JsonNode role = roles.get(j);
+        String rName = role.path("name").asText();
+        String rPlural = role.hasNonNull("plural") ? role.get("plural").asText() : null;
+        String rOtName = role.path("objectType").asText();
+        boolean many = role.path("many").asBoolean(false);
+        MpsNode rOtNode = idx.objectTypes.get(rOtName);
+        if (rOtNode == null) {
+          throw new IllegalArgumentException(
+              "Role '" + rName + "' on FactType '" + ftName + "' references unknown ObjectType '" + rOtName + "'");
+        }
+        String rKey = ftKey + "/role/" + rName;
+        Map<String, String> rProps = new LinkedHashMap<>();
+        rProps.put("INamedConcept.name", rName);
+        if (!many) {
+          rProps.put("Rol.single", "true");
+        }
+        MpsNode rNode =
+            m.node(
+                rKey,
+                "Rol",
+                "FeitType.rollen",
+                rProps,
+                Map.of("Rol.objectType", rOtNode),
+                null,
+                null);
+        RoleMeta rm = new RoleMeta(ftName, rName, rPlural, rOtName, many, rNode);
+        roleNodes.add(rNode);
+        roleMetas.add(rm);
+        idx.rolesByBinding.put(ftName + "\0" + rName, rm);
+      }
+      Map<String, String> ftProps = new LinkedHashMap<>();
+      ftProps.put("INamedConcept.name", ftName);
+      if (reciprocal) {
+        ftProps.put("FeitType.wederkerig", "true");
+      }
+      MpsNode ftNode =
+          m.node(ftKey, "FeitType", "ObjectModel.elem", ftProps, null, null, roleNodes);
+      idx.factTypes.put(ftName, new FactTypeMeta(ftName, reciprocal, roleMetas));
+      elems.add(ftNode);
     }
 
     m.addRoot(
@@ -572,60 +970,65 @@ public final class IrToAlefTranslator {
         key, "Tijdsdimensie", "IKanDimensiesHebben.dimensies", null, null, null, List.of(tlNode));
   }
 
-  private MpsNode buildRuleGroup(
+  private RuleGroupsResult buildRuleGroups(
       MpsModelBuilder m,
       String docSlug,
       JsonNode rulesRoot,
       ModelIndex idx,
-      RouteMode mode) {
-    List<MpsNode> ruleNodes = new ArrayList<>();
+      RouteMode mode,
+      Set<RoleCountProbeKey> roleCountProbes) {
     Set<String> usedRuleKeys = new LinkedHashSet<>();
-    JsonNode ruleList = rulesRoot.path("rules");
-    for (int i = 0; i < ruleList.size(); i++) {
-      JsonNode r = ruleList.get(i);
-      String rName = r.path("name").asText();
-      String rKeyBase = "rg/rule/" + rName;
-      String rKey = usedRuleKeys.add(rKeyBase) ? rKeyBase : rKeyBase + "#" + i;
-      List<MpsNode> rChildren = new ArrayList<>();
 
-      // Statute annotations -> ALEF native BronVerwijzingAttribute / VrijeVerwijzing
-      JsonNode stats = r.path("statuteAnnotations");
-      if (stats.isArray() && !stats.isEmpty()) {
-        List<MpsNode> refs = new ArrayList<>();
-        for (int s = 0; s < stats.size(); s++) {
-          String text = stats.get(s).asText();
-          refs.add(
-              m.node(
-                  rKey + "/bron/" + s,
-                  "VrijeVerwijzing",
-                  "BronVerwijzingAttribute.verwijzing",
-                  Map.of("VrijeVerwijzing.tekst", text),
-                  null,
-                  null,
-                  null));
+    // Identify recursive RuleGroups and their member names
+    List<JsonNode> recursiveGroups = new ArrayList<>();
+    Set<String> recursiveMemberNames = new LinkedHashSet<>();
+    JsonNode ruleGroupsArr = rulesRoot.path("ruleGroups");
+    for (int i = 0; i < ruleGroupsArr.size(); i++) {
+      JsonNode rg = ruleGroupsArr.get(i);
+      if (rg.path("recursive").asBoolean(false)) {
+        recursiveGroups.add(rg);
+        JsonNode members = rg.path("members");
+        for (int k = 0; k < members.size(); k++) {
+          recursiveMemberNames.add(members.get(k).asText(""));
         }
-        rChildren.add(
-            m.node(
-                rKey + "/bron",
-                "BronVerwijzingAttribute",
-                "BaseConcept.smodelAttribute",
-                null,
-                null,
-                null,
-                refs));
       }
+    }
 
+    // Detect which consistency/uniqueness rules are referenced by a Regelversie condition
+    Set<String> referencedByRegelversie = new LinkedHashSet<>();
+    collectRegelversieRefs(rulesRoot, referencedByRegelversie);
+
+    // Build all rule nodes indexed by name so recursive RuleGroups and Regelversie refs can bind cleanly.
+    // 1. Build Uniquenesses and Consistencies FIRST so Regelversie conditions can reference their RegelVersie.
+    Map<String, MpsNode> ruleNodesByName = new LinkedHashMap<>();
+    List<MpsNode> earlyConsistencyNodes = new ArrayList<>();
+    List<MpsNode> lateConsistencyNodes = new ArrayList<>();
+    // In ALEF's merlinRegels Java generator, Uniciteit generates an MDelegateeRule (not MRuleBase),
+    // so it cannot live inside an imperatief="true" Regelgroep invoked via Flow.RuleTask.
+    // In EAGER mode we place Uniqueness rules in a separate declarative Regelgroep on RegelConfiguratie.
+    List<MpsNode> eagerUniquenessNodes = new ArrayList<>();
+
+    JsonNode uniquenesses = rulesRoot.path("uniquenesses");
+    for (int i = 0; i < uniquenesses.size(); i++) {
+      JsonNode u = uniquenesses.get(i);
+      String rName = u.path("name").asText();
+      String rKey = uniqueRuleKey(usedRuleKeys, "rg/uniq/" + rName, i);
+      List<MpsNode> rChildren = new ArrayList<>();
+      addStatuteAnnotations(m, rKey, u, rChildren);
       Set<String> usedVKeys = new LinkedHashSet<>();
-      JsonNode versions = r.path("versions");
+      MpsNode firstVersion = null;
+      Set<String> subjectOts = new LinkedHashSet<>();
+      JsonNode versions = u.path("versions");
       for (int j = 0; j < versions.size(); j++) {
         JsonNode v = versions.get(j);
-        String vTag = validityTag(v.path("validity"));
-        String vKeyBase = rKey + "/v/" + vTag;
-        String vKey = usedVKeys.add(vKeyBase) ? vKeyBase : vKeyBase + "#" + j;
-        rChildren.add(buildRuleVersion(m, vKey, v, idx));
+        String vKey = uniqueVersionKey(usedVKeys, rKey, v.path("validity"), j);
+        MpsNode rv = buildUniquenessVersion(m, vKey, v, idx, subjectOts);
+        if (firstVersion == null) {
+          firstVersion = rv;
+        }
+        rChildren.add(rv);
       }
-
-      ruleNodes.add(
+      MpsNode regelNode =
           m.node(
               rKey,
               "Regel",
@@ -633,15 +1036,366 @@ public final class IrToAlefTranslator {
               Map.of("INamedConcept.name", rName),
               null,
               null,
-              rChildren));
+              rChildren);
+      idx.consistencyRegels.put(rName, regelNode);
+      idx.canonicalConsistencyRegel.put(normIdent(rName), rName);
+      if (firstVersion != null) {
+        idx.consistencyRegelVersies.put(rName, firstVersion);
+      }
+      idx.consistencySubjectOts.put(rName, subjectOts);
+      idx.allConsistencyTargetOts.addAll(subjectOts);
+      ruleNodesByName.put(rName, regelNode);
+      if (!recursiveMemberNames.contains(rName)) {
+        if (mode == RouteMode.EAGER) {
+          eagerUniquenessNodes.add(regelNode);
+        } else if (referencedByRegelversie.contains(rName)) {
+          earlyConsistencyNodes.add(regelNode);
+        } else {
+          lateConsistencyNodes.add(regelNode);
+        }
+      }
     }
 
-    Map<String, String> rgProps = new LinkedHashMap<>();
-    rgProps.put("INamedConcept.name", docSlug + " " + mode.cliName());
-    if (mode == RouteMode.EAGER) {
-      rgProps.put("Regelgroep.imperatief", "true");
+    JsonNode consistencies = rulesRoot.path("consistencies");
+    for (int i = 0; i < consistencies.size(); i++) {
+      JsonNode c = consistencies.get(i);
+      String rName = c.path("name").asText();
+      String rKey = uniqueRuleKey(usedRuleKeys, "rg/cons/" + rName, i);
+      List<MpsNode> rChildren = new ArrayList<>();
+      addStatuteAnnotations(m, rKey, c, rChildren);
+      Set<String> usedVKeys = new LinkedHashSet<>();
+      MpsNode firstVersion = null;
+      Set<String> subjectOts = new LinkedHashSet<>();
+      JsonNode versions = c.path("versions");
+      for (int j = 0; j < versions.size(); j++) {
+        JsonNode v = versions.get(j);
+        String vKey = uniqueVersionKey(usedVKeys, rKey, v.path("validity"), j);
+        subjectOts.add(v.path("subject").asText());
+        MpsNode rv = buildConsistencyVersion(m, vKey, v, idx);
+        if (firstVersion == null) {
+          firstVersion = rv;
+        }
+        rChildren.add(rv);
+      }
+      MpsNode regelNode =
+          m.node(
+              rKey,
+              "Regel",
+              "Regelgroep.inhoud",
+              Map.of("INamedConcept.name", rName),
+              null,
+              null,
+              rChildren);
+      idx.consistencyRegels.put(rName, regelNode);
+      idx.canonicalConsistencyRegel.put(normIdent(rName), rName);
+      if (firstVersion != null) {
+        idx.consistencyRegelVersies.put(rName, firstVersion);
+      }
+      idx.consistencySubjectOts.put(rName, subjectOts);
+      idx.allConsistencyTargetOts.addAll(subjectOts);
+      ruleNodesByName.put(rName, regelNode);
+      if (!recursiveMemberNames.contains(rName)) {
+        if (referencedByRegelversie.contains(rName)) {
+          earlyConsistencyNodes.add(regelNode);
+        } else {
+          lateConsistencyNodes.add(regelNode);
+        }
+      }
     }
-    return m.node("rg/" + docSlug, "Regelgroep", null, rgProps, null, null, ruleNodes);
+
+    // 2. ObjectCreations
+    List<MpsNode> creationNodes = new ArrayList<>();
+    JsonNode objectCreations = rulesRoot.path("objectCreations");
+    for (int i = 0; i < objectCreations.size(); i++) {
+      JsonNode oc = objectCreations.get(i);
+      String rName = oc.path("name").asText();
+      String rKey = uniqueRuleKey(usedRuleKeys, "rg/oc/" + rName, i);
+      List<MpsNode> rChildren = new ArrayList<>();
+      addStatuteAnnotations(m, rKey, oc, rChildren);
+      Set<String> usedVKeys = new LinkedHashSet<>();
+      JsonNode versions = oc.path("versions");
+      for (int j = 0; j < versions.size(); j++) {
+        JsonNode v = versions.get(j);
+        String vKey = uniqueVersionKey(usedVKeys, rKey, v.path("validity"), j);
+        rChildren.add(buildObjectCreationVersion(m, vKey, v, idx));
+      }
+      MpsNode regelNode =
+          m.node(
+              rKey,
+              "Regel",
+              "Regelgroep.inhoud",
+              Map.of("INamedConcept.name", rName),
+              null,
+              null,
+              rChildren);
+      ruleNodesByName.put(rName, regelNode);
+      if (!recursiveMemberNames.contains(rName)) {
+        creationNodes.add(regelNode);
+      }
+    }
+
+    // 3. FactCreations
+    JsonNode factCreations = rulesRoot.path("factCreations");
+    for (int i = 0; i < factCreations.size(); i++) {
+      JsonNode fc = factCreations.get(i);
+      String rName = fc.path("name").asText();
+      String rKey = uniqueRuleKey(usedRuleKeys, "rg/fc/" + rName, i);
+      List<MpsNode> rChildren = new ArrayList<>();
+      addStatuteAnnotations(m, rKey, fc, rChildren);
+      Set<String> usedVKeys = new LinkedHashSet<>();
+      JsonNode versions = fc.path("versions");
+      for (int j = 0; j < versions.size(); j++) {
+        JsonNode v = versions.get(j);
+        String vKey = uniqueVersionKey(usedVKeys, rKey, v.path("validity"), j);
+        rChildren.add(buildFactCreationVersion(m, vKey, v, idx));
+      }
+      MpsNode regelNode =
+          m.node(
+              rKey,
+              "Regel",
+              "Regelgroep.inhoud",
+              Map.of("INamedConcept.name", rName),
+              null,
+              null,
+              rChildren);
+      ruleNodesByName.put(rName, regelNode);
+      if (!recursiveMemberNames.contains(rName)) {
+        creationNodes.add(regelNode);
+      }
+    }
+
+    // 4. Allocations
+    List<MpsNode> mainRuleNodes = new ArrayList<>();
+    JsonNode allocations = rulesRoot.path("allocations");
+    for (int i = 0; i < allocations.size(); i++) {
+      JsonNode al = allocations.get(i);
+      String rName = al.path("name").asText();
+      String rKey = uniqueRuleKey(usedRuleKeys, "rg/alloc/" + rName, i);
+      List<MpsNode> rChildren = new ArrayList<>();
+      addStatuteAnnotations(m, rKey, al, rChildren);
+      Set<String> usedVKeys = new LinkedHashSet<>();
+      JsonNode versions = al.path("versions");
+      for (int j = 0; j < versions.size(); j++) {
+        JsonNode v = versions.get(j);
+        String vKey = uniqueVersionKey(usedVKeys, rKey, v.path("validity"), j);
+        rChildren.add(buildAllocationVersion(m, vKey, rName, v, idx));
+      }
+      MpsNode regelNode =
+          m.node(
+              rKey,
+              "Regel",
+              "Regelgroep.inhoud",
+              Map.of("INamedConcept.name", rName),
+              null,
+              null,
+              rChildren);
+      ruleNodesByName.put(rName, regelNode);
+      if (!recursiveMemberNames.contains(rName)) {
+        mainRuleNodes.add(regelNode);
+      }
+    }
+
+    // 5. Standard Attribute / Characteristic rules (preserving exact Snede 1/2 key "rg/rule/" + rName!)
+    JsonNode ruleList = rulesRoot.path("rules");
+    for (int i = 0; i < ruleList.size(); i++) {
+      JsonNode r = ruleList.get(i);
+      String rName = r.path("name").asText();
+      String rKey = uniqueRuleKey(usedRuleKeys, "rg/rule/" + rName, i);
+      List<MpsNode> rChildren = new ArrayList<>();
+      addStatuteAnnotations(m, rKey, r, rChildren);
+      Set<String> usedVKeys = new LinkedHashSet<>();
+      JsonNode versions = r.path("versions");
+      for (int j = 0; j < versions.size(); j++) {
+        JsonNode v = versions.get(j);
+        String vKey = uniqueVersionKey(usedVKeys, rKey, v.path("validity"), j);
+        rChildren.add(buildRuleVersion(m, vKey, v, idx));
+      }
+      MpsNode regelNode =
+          m.node(
+              rKey,
+              "Regel",
+              "Regelgroep.inhoud",
+              Map.of("INamedConcept.name", rName),
+              null,
+              null,
+              rChildren);
+      ruleNodesByName.put(rName, regelNode);
+      if (!recursiveMemberNames.contains(rName)) {
+        mainRuleNodes.add(regelNode);
+      }
+    }
+
+    // 6. Oracle-only synthetic roleCount probe rules (empty in MODEL profile)
+    List<MpsNode> probeCountRules = new ArrayList<>();
+    for (RoleCountProbeKey pk : roleCountProbes) {
+      probeCountRules.add(buildProbeRoleCountRule(m, pk, idx));
+    }
+
+    // Assemble Regelgroep roots.
+    // When there are NO recursive RuleGroups and no separate eager Uniqueness group, emit a single
+    // Regelgroep with key "rg/" + docSlug (100% byte-identical for Snede 1 and Snede 2 models).
+    if (recursiveGroups.isEmpty()) {
+      List<MpsNode> all = new ArrayList<>();
+      all.addAll(creationNodes);
+      all.addAll(earlyConsistencyNodes);
+      all.addAll(mainRuleNodes);
+      all.addAll(lateConsistencyNodes);
+      all.addAll(probeCountRules);
+      List<MpsNode> allGroups = new ArrayList<>();
+      List<MpsNode> flowGroups = new ArrayList<>();
+      if (!all.isEmpty() || eagerUniquenessNodes.isEmpty()) {
+        Map<String, String> rgProps = new LinkedHashMap<>();
+        rgProps.put("INamedConcept.name", docSlug + " " + mode.cliName());
+        if (mode == RouteMode.EAGER) {
+          rgProps.put("Regelgroep.imperatief", "true");
+        }
+        MpsNode mainRg = m.node("rg/" + docSlug, "Regelgroep", null, rgProps, null, null, all);
+        allGroups.add(mainRg);
+        flowGroups.add(mainRg);
+      }
+      if (!eagerUniquenessNodes.isEmpty()) {
+        Map<String, String> uniqProps = new LinkedHashMap<>();
+        uniqProps.put("INamedConcept.name", docSlug + " " + mode.cliName() + " uniciteit");
+        allGroups.add(
+            m.node(
+                "rg/" + docSlug + "/uniq",
+                "Regelgroep",
+                null,
+                uniqProps,
+                null,
+                null,
+                eagerUniquenessNodes));
+      }
+      return new RuleGroupsResult(allGroups, flowGroups);
+    }
+
+    // With recursive RuleGroup(s):
+    // 1) Pre-group for non-recursive ObjectCreations/FactCreations (e.g., base fact derivation before recursion)
+    // 2) Dedicated Regelgroep (recursief="true") for each recursive RuleGroup
+    // 3) Main Regelgroep ("rg/" + docSlug) for non-recursive rules, allocations, consistencies, probes
+    // 4) Declarative Uniqueness Regelgroep (EAGER only, not invoked by Flow)
+    List<MpsNode> outGroups = new ArrayList<>();
+    List<MpsNode> flowGroups = new ArrayList<>();
+    if (!creationNodes.isEmpty()) {
+      Map<String, String> preProps = new LinkedHashMap<>();
+      preProps.put("INamedConcept.name", docSlug + " " + mode.cliName() + " voorbereiding");
+      if (mode == RouteMode.EAGER) {
+        preProps.put("Regelgroep.imperatief", "true");
+      }
+      MpsNode preRg =
+          m.node("rg/" + docSlug + "/pre", "Regelgroep", null, preProps, null, null, creationNodes);
+      outGroups.add(preRg);
+      flowGroups.add(preRg);
+    }
+    for (int g = 0; g < recursiveGroups.size(); g++) {
+      JsonNode rg = recursiveGroups.get(g);
+      String rgName = rg.path("name").asText();
+      List<MpsNode> members = new ArrayList<>();
+      JsonNode memberArr = rg.path("members");
+      for (int k = 0; k < memberArr.size(); k++) {
+        MpsNode mn = ruleNodesByName.get(memberArr.get(k).asText(""));
+        if (mn != null) {
+          members.add(mn);
+        }
+      }
+      Map<String, String> recProps = new LinkedHashMap<>();
+      recProps.put("INamedConcept.name", docSlug + " " + mode.cliName() + " " + rgName);
+      recProps.put("Regelgroep.recursief", "true");
+      if (mode == RouteMode.EAGER) {
+        recProps.put("Regelgroep.imperatief", "true");
+      }
+      MpsNode recRg =
+          m.node("rg/" + docSlug + "/rec/" + rgName, "Regelgroep", null, recProps, null, null, members);
+      outGroups.add(recRg);
+      flowGroups.add(recRg);
+    }
+    List<MpsNode> postNodes = new ArrayList<>();
+    postNodes.addAll(earlyConsistencyNodes);
+    postNodes.addAll(mainRuleNodes);
+    postNodes.addAll(lateConsistencyNodes);
+    postNodes.addAll(probeCountRules);
+    if (!postNodes.isEmpty()) {
+      Map<String, String> postProps = new LinkedHashMap<>();
+      postProps.put("INamedConcept.name", docSlug + " " + mode.cliName());
+      if (mode == RouteMode.EAGER) {
+        postProps.put("Regelgroep.imperatief", "true");
+      }
+      MpsNode postRg = m.node("rg/" + docSlug, "Regelgroep", null, postProps, null, null, postNodes);
+      outGroups.add(postRg);
+      flowGroups.add(postRg);
+    }
+    if (!eagerUniquenessNodes.isEmpty()) {
+      Map<String, String> uniqProps = new LinkedHashMap<>();
+      uniqProps.put("INamedConcept.name", docSlug + " " + mode.cliName() + " uniciteit");
+      outGroups.add(
+          m.node(
+              "rg/" + docSlug + "/uniq",
+              "Regelgroep",
+              null,
+              uniqProps,
+              null,
+              null,
+              eagerUniquenessNodes));
+    }
+    return new RuleGroupsResult(outGroups, flowGroups);
+  }
+
+  private static String uniqueRuleKey(Set<String> used, String base, int index) {
+    return used.add(base) ? base : base + "#" + index;
+  }
+
+  private static String uniqueVersionKey(
+      Set<String> used, String ruleKey, JsonNode validity, int index) {
+    String base = ruleKey + "/v/" + validityTag(validity);
+    return used.add(base) ? base : base + "#" + index;
+  }
+
+  private static void addStatuteAnnotations(
+      MpsModelBuilder m, String rKey, JsonNode ruleNode, List<MpsNode> rChildren) {
+    JsonNode stats = ruleNode.path("statuteAnnotations");
+    if (stats.isArray() && !stats.isEmpty()) {
+      List<MpsNode> refs = new ArrayList<>();
+      for (int s = 0; s < stats.size(); s++) {
+        String text = stats.get(s).asText();
+        refs.add(
+            m.node(
+                rKey + "/bron/" + s,
+                "VrijeVerwijzing",
+                "BronVerwijzingAttribute.verwijzing",
+                Map.of("VrijeVerwijzing.tekst", text),
+                null,
+                null,
+                null));
+      }
+      rChildren.add(
+          m.node(
+              rKey + "/bron",
+              "BronVerwijzingAttribute",
+              "BaseConcept.smodelAttribute",
+              null,
+              null,
+              null,
+              refs));
+    }
+  }
+
+  private static void collectRegelversieRefs(JsonNode node, Set<String> out) {
+    if (node == null || node.isNull() || node.isMissingNode()) {
+      return;
+    }
+    if (node.isObject()) {
+      if ("Regelversie".equals(node.path("node").asText(""))) {
+        String regel = node.path("regel").asText("");
+        if (!regel.isEmpty()) {
+          out.add(regel);
+        }
+      }
+      node.elements().forEachRemaining(ch -> collectRegelversieRefs(ch, out));
+    } else if (node.isArray()) {
+      for (int i = 0; i < node.size(); i++) {
+        collectRegelversieRefs(node.get(i), out);
+      }
+    }
   }
 
   private static final class VarScope {
@@ -727,7 +1481,7 @@ public final class IrToAlefTranslator {
               vKey + "/stmt/act/rechts",
               "Gelijkstelling.rechts",
               v.path("value"),
-              univ,
+              ScopeCtx.root(univ, otName),
               idx,
               false,
               varScope);
@@ -745,7 +1499,12 @@ public final class IrToAlefTranslator {
     if (v.hasNonNull("condition")) {
       stmtChildren.add(
           translateCondition(
-              m, vKey + "/stmt/cond", "ActieIndienVoorwaarde.conditie", v.get("condition"), univ, idx));
+              m,
+              vKey + "/stmt/cond",
+              "ActieIndienVoorwaarde.conditie",
+              v.get("condition"),
+              ScopeCtx.root(univ, otName),
+              idx));
     }
 
     stmtChildren.addAll(varScope.varList);
@@ -765,6 +1524,603 @@ public final class IrToAlefTranslator {
         vKey, "RegelVersie", "AbstracteRegel.versie", null, null, null, List.of(stmt, geldig));
   }
 
+  private MpsNode buildObjectCreationVersion(
+      MpsModelBuilder m, String vKey, JsonNode v, ModelIndex idx) {
+    String subjectOt = v.path("subject").asText();
+    String createdOt = v.path("createdType").asText();
+    MpsNode subjectNode = idx.objectTypes.get(subjectOt);
+    RoleMeta connectingRol =
+        v.hasNonNull("connectingRole")
+            ? idx.lookupRole(
+                v.get("connectingRole").path("factType").asText(),
+                v.get("connectingRole").path("role").asText())
+            : idx.findUniqueConnectingRole(subjectOt, createdOt);
+
+    MpsNode univ =
+        m.node(
+            vKey + "/stmt/act/subj",
+            "UnivOnderwerp",
+            "ISelectie.object",
+            null,
+            Map.of("Onderwerp.base", subjectNode),
+            null,
+            null);
+    MpsNode rolSel =
+        m.node(
+            vKey + "/stmt/act/rol",
+            "RolSelector",
+            "ISelectie.selector",
+            null,
+            Map.of("Onderwerp.base", connectingRol.node()),
+            null,
+            null);
+
+    ScopeCtx scope = ScopeCtx.root(univ, subjectOt);
+    VarScope varScope = new VarScope(vKey);
+    List<MpsNode> ocChildren = new ArrayList<>();
+    ocChildren.add(univ);
+    ocChildren.add(rolSel);
+
+    JsonNode assignments = v.path("assignments");
+    for (int k = 0; k < assignments.size(); k++) {
+      JsonNode asn = assignments.get(k);
+      String member = asn.path("member").asText();
+      boolean isChar = asn.path("characteristic").asBoolean(false);
+      String mk = memberKey(createdOt, member);
+      MpsNode eigNode = isChar ? idx.characteristics.get(mk) : idx.attributes.get(mk);
+      if (eigNode == null) {
+        throw new IllegalArgumentException(
+            "Unknown ObjectCreation member: " + createdOt + "." + member);
+      }
+      String initKey = vKey + "/stmt/act/init/" + k + "_" + member;
+      MpsNode valNode =
+          translateExpr(
+              m, initKey + "/val", "EigenschapInitialisatie.waarde", asn.path("value"), scope, idx, false, varScope);
+      ocChildren.add(
+          m.node(
+              initKey,
+              "EigenschapInitialisatie",
+              "ObjectCreatie.init",
+              null,
+              Map.of("EigenschapInitialisatie.eigenschap", eigNode),
+              null,
+              List.of(valNode)));
+    }
+
+    MpsNode act =
+        m.node(vKey + "/stmt/act", "ObjectCreatie", "ActieIndienVoorwaarde.actie", null, null, null, ocChildren);
+    List<MpsNode> stmtChildren = new ArrayList<>();
+    stmtChildren.add(act);
+    if (v.hasNonNull("condition")) {
+      stmtChildren.add(
+          translateCondition(
+              m, vKey + "/stmt/cond", "ActieIndienVoorwaarde.conditie", v.get("condition"), scope, idx));
+    }
+    stmtChildren.addAll(varScope.varList);
+
+    MpsNode stmt =
+        m.node(vKey + "/stmt", "ActieIndienVoorwaarde", "RegelVersie.statement", null, null, null, stmtChildren);
+    MpsNode geldig = buildValidity(m, vKey + "/geldig", "AbstracteRegelVersie.geldig", v.path("validity"));
+    return m.node(vKey, "RegelVersie", "AbstracteRegel.versie", null, null, null, List.of(stmt, geldig));
+  }
+
+  private MpsNode buildAllocationVersion(
+      MpsModelBuilder m, String vKey, String allocName, JsonNode v, ModelIndex idx) {
+    String srcOt = v.path("sourceType").asText();
+    String srcAttrName = v.path("sourceAttribute").asText();
+    String dstOt = v.path("targetType").asText();
+    String dstAttrName = v.path("targetAttribute").asText();
+    MpsNode srcOtNode = idx.objectTypes.get(srcOt);
+    MpsNode srcAttrNode = idx.attributes.get(memberKey(srcOt, srcAttrName));
+    MpsNode dstAttrNode = idx.attributes.get(memberKey(dstOt, dstAttrName));
+    RoleMeta connRole =
+        idx.lookupRole(
+            v.path("connectingRole").path("factType").asText(),
+            v.path("connectingRole").path("role").asText());
+
+    MpsNode univ =
+        m.node(
+            vKey + "/stmt/act/bedrag/subj",
+            "UnivOnderwerp",
+            "ISelectie.object",
+            null,
+            Map.of("Onderwerp.base", srcOtNode),
+            null,
+            null);
+    MpsNode verdeelBedrag =
+        m.node(
+            vKey + "/stmt/act/bedrag",
+            "Selectie",
+            "Verdeling.verdeelBedrag",
+            null,
+            null,
+            null,
+            List.of(
+                m.node(
+                    vKey + "/stmt/act/bedrag/sel",
+                    "AttribuutSelector",
+                    "ISelectie.selector",
+                    null,
+                    Map.of("Onderwerp.base", srcAttrNode),
+                    null,
+                    null),
+                univ));
+
+    List<MpsNode> verdelingChildren = new ArrayList<>();
+    verdelingChildren.add(verdeelBedrag);
+
+    MpsNode remAttr =
+        v.hasNonNull("remainderAttribute")
+            ? idx.attributes.get(memberKey(srcOt, v.get("remainderAttribute").asText()))
+            : idx.allocRestSinkAttrs.get(new AllocRestSinkKey(srcOt, srcAttrName, allocName));
+    verdelingChildren.add(
+        m.node(
+            vKey + "/stmt/act/rest",
+            "Selectie",
+            "Verdeling.rest",
+            null,
+            null,
+            null,
+            List.of(
+                m.node(
+                    vKey + "/stmt/act/rest/sel",
+                    "AttribuutSelector",
+                    "ISelectie.selector",
+                    null,
+                    Map.of("Onderwerp.base", remAttr),
+                    null,
+                    null),
+                m.node(
+                    vKey + "/stmt/act/rest/obj",
+                    "OnderwerpRef",
+                    "ISelectie.object",
+                    null,
+                    Map.of("OnderwerpRef.ref", univ),
+                    null,
+                    null))));
+
+    String decStr =
+        v.hasNonNull("roundingDecimals") ? String.valueOf(v.get("roundingDecimals").asInt()) : "-1";
+    MpsNode aandeelObj =
+        m.node(
+            vKey + "/stmt/act/ontv/aandeel/obj",
+            "Selectie",
+            "ISelectie.object",
+            null,
+            null,
+            null,
+            List.of(
+                m.node(
+                    vKey + "/stmt/act/ontv/aandeel/obj/rol",
+                    "RolSelector",
+                    "ISelectie.selector",
+                    null,
+                    Map.of("Onderwerp.base", connRole.node()),
+                    null,
+                    null),
+                m.node(
+                    vKey + "/stmt/act/ontv/aandeel/obj/ref",
+                    "OnderwerpRef",
+                    "ISelectie.object",
+                    null,
+                    Map.of("OnderwerpRef.ref", univ),
+                    null,
+                    null)));
+    MpsNode aandeel =
+        m.node(
+            vKey + "/stmt/act/ontv/aandeel",
+            "Selectie",
+            "Ontvanger.aandeel",
+            null,
+            null,
+            null,
+            List.of(
+                m.node(
+                    vKey + "/stmt/act/ontv/aandeel/sel",
+                    "AttribuutSelector",
+                    "ISelectie.selector",
+                    null,
+                    Map.of("Onderwerp.base", dstAttrNode),
+                    null,
+                    null),
+                aandeelObj));
+
+    List<MpsNode> ontvChildren = new ArrayList<>();
+    ontvChildren.add(aandeel);
+    ontvChildren.add(
+        m.node(
+            vKey + "/stmt/act/ontv/afronding",
+            "Afronding",
+            "Ontvanger.afronding",
+            Map.of("Afronding.decimalen", decStr),
+            null,
+            null,
+            null));
+    if (v.hasNonNull("ratioAttribute")) {
+      MpsNode ratioAttr = idx.attributes.get(memberKey(dstOt, v.get("ratioAttribute").asText()));
+      ontvChildren.add(
+          m.node(
+              vKey + "/stmt/act/ontv/rato",
+              "AttribuutSelector",
+              "Ontvanger.rato",
+              null,
+              Map.of("Onderwerp.base", ratioAttr),
+              null,
+              null));
+    }
+    if (v.hasNonNull("maximumAttribute")) {
+      MpsNode maxAttr = idx.attributes.get(memberKey(dstOt, v.get("maximumAttribute").asText()));
+      ontvChildren.add(
+          m.node(
+              vKey + "/stmt/act/ontv/max",
+              "AttribuutSelector",
+              "Ontvanger.maxAanspraak",
+              null,
+              Map.of("Onderwerp.base", maxAttr),
+              null,
+              null));
+    }
+    if (v.hasNonNull("orderingAttribute")) {
+      MpsNode ordAttr = idx.attributes.get(memberKey(dstOt, v.get("orderingAttribute").asText()));
+      boolean descending = v.path("descending").asBoolean(false);
+      MpsNode ordExpr =
+          m.node(
+              vKey + "/stmt/act/ontv/sort/expr",
+              "AttribuutSelector",
+              "SorteerCriterium.expr",
+              null,
+              Map.of("Onderwerp.base", ordAttr),
+              null,
+              null);
+      ontvChildren.add(
+          m.node(
+              vKey + "/stmt/act/ontv/sort",
+              "SorteerCriterium",
+              "Ontvanger.sorteerCriterium",
+              descending ? null : Map.of("SorteerCriterium.oplopend", "true"),
+              null,
+              null,
+              List.of(ordExpr)));
+    }
+    verdelingChildren.add(
+        m.node(
+            vKey + "/stmt/act/ontv",
+            "Ontvanger",
+            "Verdeling.ontvanger",
+            Map.of("Ontvanger.decimalen", decStr),
+            null,
+            null,
+            ontvChildren));
+
+    MpsNode act =
+        m.node(vKey + "/stmt/act", "Verdeling", "ActieIndienVoorwaarde.actie", null, null, null, verdelingChildren);
+    List<MpsNode> stmtChildren = new ArrayList<>();
+    stmtChildren.add(act);
+    if (v.hasNonNull("condition")) {
+      stmtChildren.add(
+          translateCondition(
+              m,
+              vKey + "/stmt/cond",
+              "ActieIndienVoorwaarde.conditie",
+              v.get("condition"),
+              ScopeCtx.root(univ, srcOt),
+              idx));
+    }
+
+    MpsNode stmt =
+        m.node(vKey + "/stmt", "ActieIndienVoorwaarde", "RegelVersie.statement", null, null, null, stmtChildren);
+    MpsNode geldig = buildValidity(m, vKey + "/geldig", "AbstracteRegelVersie.geldig", v.path("validity"));
+    return m.node(vKey, "RegelVersie", "AbstracteRegel.versie", null, null, null, List.of(stmt, geldig));
+  }
+
+  private MpsNode buildFactCreationVersion(
+      MpsModelBuilder m, String vKey, JsonNode v, ModelIndex idx) {
+    String ftName = v.path("factType").asText();
+    String targetRoleName = v.path("targetRole").asText();
+    String anchorOt = v.path("anchor").asText();
+    RoleMeta targetRol = idx.lookupRole(ftName, targetRoleName);
+    MpsNode anchorNode = idx.objectTypes.get(anchorOt);
+
+    MpsNode rolSel =
+        m.node(
+            vKey + "/stmt/act/rol",
+            "RolSelector",
+            "ISelectie.selector",
+            null,
+            Map.of("Onderwerp.base", targetRol.node()),
+            null,
+            null);
+    MpsNode univ =
+        m.node(
+            vKey + "/stmt/act/ander",
+            "UnivOnderwerp",
+            "FeitCreatie.ander",
+            null,
+            Map.of("Onderwerp.base", anchorNode),
+            null,
+            null);
+
+    ScopeCtx anchorScope = ScopeCtx.root(univ, anchorOt);
+    NavResult nav =
+        buildNavChain(m, vKey + "/stmt/act/obj", "ISelectie.object", univ, v.path("path"), idx);
+    MpsNode act =
+        m.node(
+            vKey + "/stmt/act",
+            "FeitCreatie",
+            "ActieIndienVoorwaarde.actie",
+            null,
+            null,
+            null,
+            List.of(rolSel, univ, nav.selectie()));
+
+    List<MpsNode> stmtChildren = new ArrayList<>();
+    stmtChildren.add(act);
+    JsonNode cond = v.hasNonNull("condition") ? v.get("condition") : null;
+    if (cond != null) {
+      boolean targetFilterCond =
+          "CharacteristicCheck".equals(cond.path("node").asText(""))
+              && cond.hasNonNull("host")
+              && targetRol.objectType().equals(cond.get("host").asText(""));
+      ScopeCtx condScope =
+          targetFilterCond
+              ? new ScopeCtx(nav.lastRolSel(), nav.targetType(), univ, anchorOt)
+              : anchorScope;
+      stmtChildren.add(
+          translateCondition(
+              m, vKey + "/stmt/cond", "ActieIndienVoorwaarde.conditie", cond, condScope, idx));
+    }
+    MpsNode stmt =
+        m.node(vKey + "/stmt", "ActieIndienVoorwaarde", "RegelVersie.statement", null, null, null, stmtChildren);
+    MpsNode geldig = buildValidity(m, vKey + "/geldig", "AbstracteRegelVersie.geldig", v.path("validity"));
+    return m.node(vKey, "RegelVersie", "AbstracteRegel.versie", null, null, null, List.of(stmt, geldig));
+  }
+
+  private MpsNode buildConsistencyVersion(
+      MpsModelBuilder m, String vKey, JsonNode v, ModelIndex idx) {
+    String subjectOt = v.path("subject").asText();
+    MpsNode subjectNode = idx.objectTypes.get(subjectOt);
+    MpsNode univ =
+        m.node(
+            vKey + "/stmt/act/crit/subj",
+            "UnivOnderwerp",
+            "EnkeleVoorwaarde.expr",
+            null,
+            Map.of("Onderwerp.base", subjectNode),
+            null,
+            null);
+    ScopeCtx scope = ScopeCtx.root(univ, subjectOt);
+    MpsNode pred =
+        buildPredicaat(
+            m, vKey + "/stmt/act/crit/pred", "EnkeleVoorwaarde.predicaat", v.path("assertion"), scope, idx);
+    MpsNode crit =
+        m.node(
+            vKey + "/stmt/act/crit",
+            "EnkeleVoorwaarde",
+            "ConsistentieRegel.criterium",
+            null,
+            null,
+            null,
+            List.of(univ, pred));
+    MpsNode act =
+        m.node(
+            vKey + "/stmt/act",
+            "ConsistentieRegel",
+            "ActieIndienVoorwaarde.actie",
+            null,
+            null,
+            null,
+            List.of(crit));
+    MpsNode stmt =
+        m.node(vKey + "/stmt", "ActieIndienVoorwaarde", "RegelVersie.statement", null, null, null, List.of(act));
+    MpsNode geldig = buildValidity(m, vKey + "/geldig", "AbstracteRegelVersie.geldig", v.path("validity"));
+    return m.node(vKey, "RegelVersie", "AbstracteRegel.versie", null, null, null, List.of(stmt, geldig));
+  }
+
+  private MpsNode buildUniquenessVersion(
+      MpsModelBuilder m, String vKey, JsonNode v, ModelIndex idx, Set<String> subjectOtsOut) {
+    JsonNode sources = v.path("sources");
+    JsonNode scopeRb = v.hasNonNull("scope") ? v.get("scope") : null;
+    List<MpsNode> selecties = new ArrayList<>();
+
+    for (int s = 0; s < sources.size(); s++) {
+      JsonNode src = sources.get(s);
+      String srcOt = src.path("objectType").asText();
+      subjectOtsOut.add(srcOt);
+      MpsNode srcOtNode = idx.objectTypes.get(srcOt);
+      String sKey = vKey + "/stmt/act/crit/sel/" + s;
+
+      JsonNode keys = src.path("keys");
+      MpsNode selector;
+      if (keys.size() == 1) {
+        MpsNode attrNode = idx.attributes.get(memberKey(srcOt, keys.get(0).asText()));
+        selector =
+            m.node(
+                sKey + "/attr",
+                "AttribuutSelector",
+                "ISelectie.selector",
+                null,
+                Map.of("Onderwerp.base", attrNode),
+                null,
+                null);
+      } else {
+        List<MpsNode> combAttrs = new ArrayList<>();
+        for (int k = 0; k < keys.size(); k++) {
+          MpsNode attrNode = idx.attributes.get(memberKey(srcOt, keys.get(k).asText()));
+          combAttrs.add(
+              m.node(
+                  sKey + "/comb/" + k,
+                  "AttribuutSelector",
+                  "Combinatie.selectors",
+                  null,
+                  Map.of("Onderwerp.base", attrNode),
+                  null,
+                  null));
+        }
+        selector =
+            m.node(sKey + "/comb", "Combinatie", "ISelectie.selector", null, null, null, combAttrs);
+      }
+
+      MpsNode obj;
+      if (scopeRb != null) {
+        String ftName = scopeRb.path("factType").asText();
+        String parentRoleName = scopeRb.path("role").asText();
+        RoleMeta parentRole = idx.lookupRole(ftName, parentRoleName);
+        RoleMeta childRole = idx.counterpartRole(ftName, parentRoleName);
+        MpsNode parentOtNode = idx.objectTypes.get(parentRole.objectType());
+        obj =
+            m.node(
+                sKey + "/scope",
+                "Selectie",
+                "ISelectie.object",
+                null,
+                null,
+                null,
+                List.of(
+                    m.node(
+                        sKey + "/scope/rol",
+                        "RolSelector",
+                        "ISelectie.selector",
+                        null,
+                        Map.of("Onderwerp.base", childRole.node()),
+                        null,
+                        null),
+                    m.node(
+                        sKey + "/scope/univ",
+                        "UnivOnderwerp",
+                        "ISelectie.object",
+                        null,
+                        Map.of("Onderwerp.base", parentOtNode),
+                        null,
+                        null)));
+      } else {
+        obj =
+            m.node(
+                sKey + "/alle",
+                "AlleOnderwerp",
+                "ISelectie.object",
+                null,
+                Map.of("Onderwerp.base", srcOtNode),
+                null,
+                null);
+      }
+      selecties.add(
+          m.node(sKey, "Selectie", "Uniciteit.selecties", null, null, null, List.of(selector, obj)));
+    }
+
+    MpsNode unic =
+        m.node(vKey + "/stmt/act/crit", "Uniciteit", "ConsistentieRegel.criterium", null, null, null, selecties);
+    MpsNode act =
+        m.node(
+            vKey + "/stmt/act",
+            "ConsistentieRegel",
+            "ActieIndienVoorwaarde.actie",
+            null,
+            null,
+            null,
+            List.of(unic));
+    MpsNode stmt =
+        m.node(vKey + "/stmt", "ActieIndienVoorwaarde", "RegelVersie.statement", null, null, null, List.of(act));
+    MpsNode geldig = buildValidity(m, vKey + "/geldig", "AbstracteRegelVersie.geldig", v.path("validity"));
+    return m.node(vKey, "RegelVersie", "AbstracteRegel.versie", null, null, null, List.of(stmt, geldig));
+  }
+
+  private MpsNode buildProbeRoleCountRule(
+      MpsModelBuilder m, RoleCountProbeKey pk, ModelIndex idx) {
+    MpsNode otNode = idx.objectTypes.get(pk.subjectOt());
+    MpsNode attrNode = idx.probeRoleCountAttrs.get(pk);
+    RoleMeta roleMeta = idx.lookupRole(pk.factType(), pk.roleName());
+    String rKey = "rg/probe_rc/" + pk.subjectOt() + "/" + pk.factType() + "/" + pk.roleName();
+    String rName =
+        "__alef_probe_rc_" + sanitizeIdent(pk.subjectOt() + "_" + pk.factType() + "_" + pk.roleName());
+    String vKey = rKey + "/v/always";
+
+    MpsNode univ =
+        m.node(
+            vKey + "/stmt/act/links/subj",
+            "UnivOnderwerp",
+            "ISelectie.object",
+            null,
+            Map.of("Onderwerp.base", otNode),
+            null,
+            null);
+    MpsNode lhs =
+        m.node(
+            vKey + "/stmt/act/links",
+            "Selectie",
+            "Gelijkstelling.links",
+            null,
+            null,
+            null,
+            List.of(
+                m.node(
+                    vKey + "/stmt/act/links/sel",
+                    "AttribuutSelector",
+                    "ISelectie.selector",
+                    null,
+                    Map.of("Onderwerp.base", attrNode),
+                    null,
+                    null),
+                univ));
+    MpsNode listSel =
+        m.node(
+            vKey + "/stmt/act/rechts/lijst",
+            "Selectie",
+            "Aggregatie.lijst",
+            null,
+            null,
+            null,
+            List.of(
+                m.node(
+                    vKey + "/stmt/act/rechts/lijst/rol",
+                    "RolSelector",
+                    "ISelectie.selector",
+                    null,
+                    Map.of("Onderwerp.base", roleMeta.node()),
+                    null,
+                    null),
+                m.node(
+                    vKey + "/stmt/act/rechts/lijst/ref",
+                    "OnderwerpRef",
+                    "ISelectie.object",
+                    null,
+                    Map.of("OnderwerpRef.ref", univ),
+                    null,
+                    null)));
+    MpsNode agg =
+        m.node(
+            vKey + "/stmt/act/rechts",
+            "Aggregatie",
+            "Gelijkstelling.rechts",
+            Map.of(
+                "Aggregatie.functie", AGGREGATION_FUNCS.get("count"),
+                "Aggregatie.initLeeg", "true"),
+            null,
+            null,
+            List.of(listSel));
+    MpsNode act =
+        m.node(
+            vKey + "/stmt/act",
+            "Gelijkstelling",
+            "ActieIndienVoorwaarde.actie",
+            null,
+            null,
+            null,
+            List.of(lhs, agg));
+    MpsNode stmt =
+        m.node(vKey + "/stmt", "ActieIndienVoorwaarde", "RegelVersie.statement", null, null, null, List.of(act));
+    MpsNode geldig = m.node(vKey + "/geldig", "Geldigheidsperiode", "AbstracteRegelVersie.geldig");
+    MpsNode rv =
+        m.node(vKey, "RegelVersie", "AbstracteRegel.versie", null, null, null, List.of(stmt, geldig));
+    return m.node(
+        rKey,
+        "Regel",
+        "Regelgroep.inhoud",
+        Map.of("INamedConcept.name", rName),
+        null,
+        null,
+        List.of(rv));
+  }
+
   private MpsNode buildValidity(MpsModelBuilder m, String key, String role, JsonNode validity) {
     List<MpsNode> ch = new ArrayList<>();
     if (validity != null && validity.hasNonNull("from")) {
@@ -777,26 +2133,22 @@ public final class IrToAlefTranslator {
   }
 
   private MpsNode buildFlow(
-      MpsModelBuilder m, String docSlug, MpsNode ruleGroup, ModelIndex idx) {
+      MpsModelBuilder m, String docSlug, List<MpsNode> ruleGroups, ModelIndex idx) {
     MpsNode firstOt = idx.objectTypes.values().iterator().next();
-    MpsNode task =
-        m.node(
-            "flow/" + docSlug + "/v/seq/step0",
-            "RuleTask",
-            "Sequence.stap",
-            null,
-            Map.of("RuleTask.rule", ruleGroup),
-            null,
-            null);
+    List<MpsNode> steps = new ArrayList<>();
+    for (int i = 0; i < ruleGroups.size(); i++) {
+      steps.add(
+          m.node(
+              "flow/" + docSlug + "/v/seq/step" + i,
+              "RuleTask",
+              "Sequence.stap",
+              null,
+              Map.of("RuleTask.rule", ruleGroups.get(i)),
+              null,
+              null));
+    }
     MpsNode seq =
-        m.node(
-            "flow/" + docSlug + "/v/seq",
-            "Sequence",
-            "FlowVersie.body",
-            null,
-            null,
-            null,
-            List.of(task));
+        m.node("flow/" + docSlug + "/v/seq", "Sequence", "FlowVersie.body", null, null, null, steps);
     MpsNode geldig =
         m.node("flow/" + docSlug + "/v/geldig", "Geldigheidsperiode", "FlowVersie.geldig");
     MpsNode fv =
@@ -832,7 +2184,7 @@ public final class IrToAlefTranslator {
       String key,
       String role,
       JsonNode expr,
-      MpsNode univ,
+      ScopeCtx scope,
       ModelIndex idx,
       boolean wrapBinary,
       VarScope varScope) {
@@ -845,6 +2197,23 @@ public final class IrToAlefTranslator {
         MpsNode attrNode = idx.attributes.get(memberKey(otName, attrName));
         if (attrNode == null) {
           throw new IllegalArgumentException("Unknown attribute reference: " + otName + "." + attrName);
+        }
+        MpsNode baseRef =
+            "form".equals(expr.path("anchor").asText("")) ? scope.formAnchor() : scope.current();
+        JsonNode path = expr.path("path");
+        MpsNode objNode;
+        if (path.isArray() && !path.isEmpty()) {
+          objNode = buildNavChain(m, key + "/obj", "ISelectie.object", baseRef, path, idx).selectie();
+        } else {
+          objNode =
+              m.node(
+                  key + "/obj",
+                  "OnderwerpRef",
+                  "ISelectie.object",
+                  null,
+                  Map.of("OnderwerpRef.ref", baseRef),
+                  null,
+                  null);
         }
         yield m.node(
             key,
@@ -862,14 +2231,7 @@ public final class IrToAlefTranslator {
                     Map.of("Onderwerp.base", attrNode),
                     null,
                     null),
-                m.node(
-                    key + "/obj",
-                    "OnderwerpRef",
-                    "ISelectie.object",
-                    null,
-                    Map.of("OnderwerpRef.ref", univ),
-                    null,
-                    null)));
+                objNode));
       }
       case "ParameterReference" -> {
         String pName = expr.path("parameter").asText();
@@ -896,10 +2258,10 @@ public final class IrToAlefTranslator {
         if ("reducedBy".equals(op)) {
           MpsNode left =
               translateExpr(
-                  m, innerKey + "/l", "VerminderdMet.links", expr.path("left"), univ, idx, false, varScope);
+                  m, innerKey + "/l", "VerminderdMet.links", expr.path("left"), scope, idx, false, varScope);
           MpsNode rightExpr =
               translateExpr(
-                  m, innerKey + "/r/t/v", "Term.waarde", expr.path("right"), univ, idx, false, varScope);
+                  m, innerKey + "/r/t/v", "Term.waarde", expr.path("right"), scope, idx, false, varScope);
           MpsNode term =
               m.node(innerKey + "/r/t", "Term", "TermList.term", null, null, null, List.of(rightExpr));
           MpsNode termList =
@@ -935,7 +2297,7 @@ public final class IrToAlefTranslator {
                   innerKey + "/l",
                   "ArithmetischeExpressie.links",
                   expr.path("left"),
-                  univ,
+                  scope,
                   idx,
                   wrapChildren,
                   varScope);
@@ -945,7 +2307,7 @@ public final class IrToAlefTranslator {
                   innerKey + "/r",
                   "ArithmetischeExpressie.rechts",
                   expr.path("right"),
-                  univ,
+                  scope,
                   idx,
                   wrapChildren,
                   varScope);
@@ -962,7 +2324,7 @@ public final class IrToAlefTranslator {
         int decimals = expr.path("decimals").asInt(0);
         MpsNode base =
             translateExpr(
-                m, key + "/base", "Afronden.afTeRonden", expr.path("base"), univ, idx, false, varScope);
+                m, key + "/base", "Afronden.afTeRonden", expr.path("base"), scope, idx, false, varScope);
         Map<String, String> props = new LinkedHashMap<>();
         props.put("Afronden.hoeAfTeRonden", rawMode);
         props.put("Afronden.aantalDecimalen", String.valueOf(decimals));
@@ -977,7 +2339,7 @@ public final class IrToAlefTranslator {
                 key + "/arg",
                 "BegrensdeExpressie.argument",
                 expr.path("base"),
-                univ,
+                scope,
                 idx,
                 false,
                 varScope));
@@ -988,7 +2350,7 @@ public final class IrToAlefTranslator {
                   key + "/min/val",
                   "GrensWaarde.waarde",
                   expr.get("minimum"),
-                  univ,
+                  scope,
                   idx,
                   false,
                   varScope);
@@ -1009,7 +2371,7 @@ public final class IrToAlefTranslator {
                   key + "/max/val",
                   "GrensWaarde.waarde",
                   expr.get("maximum"),
-                  univ,
+                  scope,
                   idx,
                   false,
                   varScope);
@@ -1049,7 +2411,7 @@ public final class IrToAlefTranslator {
                     key + "/p/" + i + "/v",
                     "TekstDeel.waarde",
                     part.path("expr"),
-                    univ,
+                    scope,
                     idx,
                     false,
                     varScope);
@@ -1068,7 +2430,8 @@ public final class IrToAlefTranslator {
         }
         yield m.node(key, "TekstExpressie", role, null, null, null, delen);
       }
-      case "BuiltinCall" -> translateBuiltinCall(m, key, role, expr, univ, idx, varScope);
+      case "BuiltinCall" -> translateBuiltinCall(m, key, role, expr, scope, idx, varScope);
+      case "Aggregation" -> translateAggregation(m, key, role, expr, scope, idx, varScope);
       case "Let" -> {
         if (varScope == null) {
           throw new IllegalArgumentException("Let binding outside rule value scope");
@@ -1077,7 +2440,7 @@ public final class IrToAlefTranslator {
         String varKey = varScope.vKey + "/stmt/var/" + binder;
         MpsNode varVal =
             translateExpr(
-                m, varKey + "/val", "Variabele.waarde", expr.path("value"), univ, idx, false, varScope);
+                m, varKey + "/val", "Variabele.waarde", expr.path("value"), scope, idx, false, varScope);
         Map<String, String> vProps = new LinkedHashMap<>();
         vProps.put("INamedConcept.name", binder);
         vProps.put("Naamwoord.onderdrukLidwoord", "true");
@@ -1092,7 +2455,7 @@ public final class IrToAlefTranslator {
                 List.of(varVal));
         varScope.varNodes.put(binder, varNode);
         varScope.varList.add(varNode);
-        yield translateExpr(m, key, role, expr.path("body"), univ, idx, wrapBinary, varScope);
+        yield translateExpr(m, key, role, expr.path("body"), scope, idx, wrapBinary, varScope);
       }
       case "BinderRef" -> {
         String name = expr.path("name").asText();
@@ -1107,12 +2470,266 @@ public final class IrToAlefTranslator {
     };
   }
 
+  private MpsNode translateAggregation(
+      MpsModelBuilder m,
+      String key,
+      String role,
+      JsonNode expr,
+      ScopeCtx scope,
+      ModelIndex idx,
+      VarScope varScope) {
+    String kind = expr.path("kind").asText("");
+    Map<String, String> props = new LinkedHashMap<>();
+    if (!"sum".equals(kind)) {
+      String rawFn = AGGREGATION_FUNCS.get(kind);
+      if (rawFn == null) {
+        throw new IllegalArgumentException("Unsupported Aggregation kind: " + kind);
+      }
+      props.put("Aggregatie.functie", rawFn);
+    }
+    boolean initLeeg = !("sum".equals(kind) && expr.hasNonNull("emptyFallback"));
+    props.put("Aggregatie.initLeeg", initLeeg ? "true" : "false");
+
+    JsonNode args = expr.path("arguments");
+    boolean hasSourceRole = expr.hasNonNull("sourceRole");
+    boolean hasSourcePath =
+        expr.has("sourcePath") && expr.get("sourcePath").isArray() && !expr.get("sourcePath").isEmpty();
+
+    MpsNode lijst;
+    if ("count".equals(kind)
+        && args.size() == 1
+        && "InstanceSetUnion".equals(args.get(0).path("node").asText(""))) {
+      // InstanceSetUnion count: left-fold branches via Concatenatie
+      JsonNode branches = args.get(0).path("branches");
+      MpsNode baseRef =
+          "form".equals(expr.path("anchor").asText("")) ? scope.formAnchor() : scope.current();
+      lijst = buildUnionBranches(m, key + "/lijst", "Aggregatie.lijst", branches, branches.size() - 1, baseRef, scope, idx);
+    } else if (args.size() >= 2 && !hasSourceRole && !hasSourcePath) {
+      // Listed value fold: left-fold argument expressions via Concatenatie
+      lijst = buildConcatExprs(m, key + "/lijst", "Aggregatie.lijst", args, args.size() - 1, scope, idx, varScope);
+    } else {
+      // Instance fold over sourceRole / sourcePath
+      MpsNode baseRef =
+          "form".equals(expr.path("anchor").asText("")) ? scope.formAnchor() : scope.current();
+      List<JsonNode> hops = extractSourceHops(expr);
+      JsonNode filter = expr.hasNonNull("filter") ? expr.get("filter") : null;
+      if ("count".equals(kind)) {
+        if (filter == null) {
+          lijst = buildNavChain(m, key + "/lijst", "Aggregatie.lijst", baseRef, hops, idx).selectie();
+        } else {
+          NavResult nav = buildNavChain(m, key + "/lijst/sub", "SubSelectie.onderwerp", baseRef, hops, idx);
+          ScopeCtx elemScope = new ScopeCtx(nav.lastRolSel(), nav.targetType(), scope.formAnchor(), scope.formAnchorType());
+          MpsNode pred = buildPredicaat(m, key + "/lijst/pred", "SubSelectie.predicaat", filter, elemScope, idx);
+          lijst = m.node(key + "/lijst", "SubSelectie", "Aggregatie.lijst", null, null, null, List.of(nav.selectie(), pred));
+        }
+      } else if ("filledCount".equals(kind)) {
+        // Lower filledCount to Aggregatie(aantal) over SubSelectie(..., [filter &&] IsGevuld(arg0))
+        NavResult nav = buildNavChain(m, key + "/lijst/sub", "SubSelectie.onderwerp", baseRef, hops, idx);
+        ScopeCtx elemScope = new ScopeCtx(nav.lastRolSel(), nav.targetType(), scope.formAnchor(), scope.formAnchorType());
+        MpsNode attrExpr = translateExpr(m, key + "/lijst/pred/filled/c/expr", "EnkeleVoorwaarde.expr", args.get(0), elemScope, idx, false, null);
+        MpsNode isGevuld = m.node(key + "/lijst/pred/filled/c/pred", "IsGevuld", "EnkeleVoorwaarde.predicaat");
+        MpsNode filledCond = m.node(key + "/lijst/pred/filled/c", "EnkeleVoorwaarde", "Subconditie.conditie", null, null, null, List.of(attrExpr, isGevuld));
+        MpsNode filledSub = m.node(key + "/lijst/pred/filled", "Subconditie", "SamengesteldPredicaat.subconditie", null, null, null, List.of(filledCond));
+        List<MpsNode> predChildren = new ArrayList<>();
+        predChildren.add(m.node(key + "/lijst/pred/q", "Alle", "SamengesteldPredicaat.quant"));
+        if (filter != null) {
+          MpsNode filterCond = translateCondition(m, key + "/lijst/pred/flt/c", "Subconditie.conditie", filter, elemScope, idx);
+          predChildren.add(m.node(key + "/lijst/pred/flt", "Subconditie", "SamengesteldPredicaat.subconditie", null, null, null, List.of(filterCond)));
+        }
+        predChildren.add(filledSub);
+        MpsNode pred = m.node(key + "/lijst/pred", "SamengesteldPredicaat", "SubSelectie.predicaat", null, null, null, predChildren);
+        lijst = m.node(key + "/lijst", "SubSelectie", "Aggregatie.lijst", null, null, null, List.of(nav.selectie(), pred));
+      } else {
+        // sum / minimum / maximum / first / last over an element's AttributeReference (possibly with sub-path)
+        MpsNode elemList;
+        if (filter == null) {
+          elemList = buildNavChain(m, key + "/lijst/obj", "ISelectie.object", baseRef, hops, idx).selectie();
+        } else {
+          NavResult nav = buildNavChain(m, key + "/lijst/obj/sub", "SubSelectie.onderwerp", baseRef, hops, idx);
+          ScopeCtx elemScope = new ScopeCtx(nav.lastRolSel(), nav.targetType(), scope.formAnchor(), scope.formAnchorType());
+          MpsNode pred = buildPredicaat(m, key + "/lijst/obj/pred", "SubSelectie.predicaat", filter, elemScope, idx);
+          elemList = m.node(key + "/lijst/obj", "SubSelectie", "ISelectie.object", null, null, null, List.of(nav.selectie(), pred));
+        }
+        JsonNode arg0 = args.get(0);
+        JsonNode argPath = arg0.path("path");
+        if (argPath.isArray() && !argPath.isEmpty()) {
+          elemList = extendNavChain(m, key + "/lijst/argobj", "ISelectie.object", elemList, argPath, idx);
+        }
+        String attrOt = arg0.path("subjectType").asText();
+        String attrName = arg0.path("attribute").asText();
+        MpsNode attrNode = idx.attributes.get(memberKey(attrOt, attrName));
+        if (attrNode == null) {
+          throw new IllegalArgumentException("Unknown aggregation attribute: " + attrOt + "." + attrName);
+        }
+        MpsNode attrSel =
+            m.node(
+                key + "/lijst/sel",
+                "AttribuutSelector",
+                "ISelectie.selector",
+                null,
+                Map.of("Onderwerp.base", attrNode),
+                null,
+                null);
+        lijst = m.node(key + "/lijst", "Selectie", "Aggregatie.lijst", null, null, null, List.of(attrSel, elemList));
+      }
+    }
+
+    return m.node(key, "Aggregatie", role, props, null, null, List.of(lijst));
+  }
+
+  private MpsNode buildConcatExprs(
+      MpsModelBuilder m,
+      String key,
+      String role,
+      JsonNode args,
+      int idxEnd,
+      ScopeCtx scope,
+      ModelIndex idx,
+      VarScope varScope) {
+    if (idxEnd == 0) {
+      return translateExpr(m, key, role, args.get(0), scope, idx, false, varScope);
+    }
+    MpsNode left = buildConcatExprs(m, key + "/l", "Concatenatie.links", args, idxEnd - 1, scope, idx, varScope);
+    MpsNode right = translateExpr(m, key + "/r", "Concatenatie.rechts", args.get(idxEnd), scope, idx, false, varScope);
+    return m.node(key, "Concatenatie", role, null, null, null, List.of(left, right));
+  }
+
+  private MpsNode buildUnionBranches(
+      MpsModelBuilder m,
+      String key,
+      String role,
+      JsonNode branches,
+      int idxEnd,
+      MpsNode baseRef,
+      ScopeCtx scope,
+      ModelIndex idx) {
+    if (idxEnd == 0) {
+      return buildUnionBranch(m, key, role, branches.get(0), baseRef, scope, idx);
+    }
+    MpsNode left = buildUnionBranches(m, key + "/l", "Concatenatie.links", branches, idxEnd - 1, baseRef, scope, idx);
+    MpsNode right = buildUnionBranch(m, key + "/r", "Concatenatie.rechts", branches.get(idxEnd), baseRef, scope, idx);
+    return m.node(key, "Concatenatie", role, null, null, null, List.of(left, right));
+  }
+
+  private MpsNode buildUnionBranch(
+      MpsModelBuilder m,
+      String key,
+      String role,
+      JsonNode branch,
+      MpsNode baseRef,
+      ScopeCtx scope,
+      ModelIndex idx) {
+    List<JsonNode> hops = List.of(branch.path("sourceRole"));
+    if (!branch.hasNonNull("filter")) {
+      return buildNavChain(m, key, role, baseRef, hops, idx).selectie();
+    }
+    NavResult nav = buildNavChain(m, key + "/sub", "SubSelectie.onderwerp", baseRef, hops, idx);
+    ScopeCtx elemScope = new ScopeCtx(nav.lastRolSel(), nav.targetType(), scope.formAnchor(), scope.formAnchorType());
+    MpsNode pred = buildPredicaat(m, key + "/pred", "SubSelectie.predicaat", branch.get("filter"), elemScope, idx);
+    return m.node(key, "SubSelectie", role, null, null, null, List.of(nav.selectie(), pred));
+  }
+
+  private static List<JsonNode> extractSourceHops(JsonNode node) {
+    List<JsonNode> hops = new ArrayList<>();
+    if (node.hasNonNull("sourceRole")) {
+      hops.add(node.get("sourceRole"));
+    } else if (node.has("sourcePath") && node.get("sourcePath").isArray()) {
+      JsonNode sp = node.get("sourcePath");
+      for (int i = 0; i < sp.size(); i++) {
+        hops.add(sp.get(i));
+      }
+    }
+    return hops;
+  }
+
+  private NavResult buildNavChain(
+      MpsModelBuilder m,
+      String key,
+      String role,
+      MpsNode baseRef,
+      JsonNode pathArray,
+      ModelIndex idx) {
+    List<JsonNode> hops = new ArrayList<>();
+    for (int i = 0; i < pathArray.size(); i++) {
+      hops.add(pathArray.get(i));
+    }
+    return buildNavChain(m, key, role, baseRef, hops, idx);
+  }
+
+  private NavResult buildNavChain(
+      MpsModelBuilder m,
+      String key,
+      String role,
+      MpsNode baseRef,
+      List<JsonNode> hops,
+      ModelIndex idx) {
+    MpsNode cur =
+        m.node(
+            key + "/base",
+            "OnderwerpRef",
+            "ISelectie.object",
+            null,
+            Map.of("OnderwerpRef.ref", baseRef),
+            null,
+            null);
+    MpsNode lastRolSel = null;
+    String targetType = null;
+    for (int i = 0; i < hops.size(); i++) {
+      JsonNode rb = hops.get(i);
+      RoleMeta rm = idx.lookupRole(rb.path("factType").asText(), rb.path("role").asText());
+      boolean isLast = (i == hops.size() - 1);
+      String hopKey = isLast ? key : key + "/h" + i;
+      String hopRole = isLast ? role : "ISelectie.object";
+      MpsNode rolSel =
+          m.node(
+              hopKey + "/rol",
+              "RolSelector",
+              "ISelectie.selector",
+              null,
+              Map.of("Onderwerp.base", rm.node()),
+              null,
+              null);
+      cur = m.node(hopKey, "Selectie", hopRole, null, null, null, List.of(rolSel, cur));
+      lastRolSel = rolSel;
+      targetType = rm.objectType();
+    }
+    return new NavResult(cur, lastRolSel, targetType);
+  }
+
+  private MpsNode extendNavChain(
+      MpsModelBuilder m,
+      String key,
+      String role,
+      MpsNode curObj,
+      JsonNode hops,
+      ModelIndex idx) {
+    MpsNode cur = curObj;
+    for (int i = 0; i < hops.size(); i++) {
+      JsonNode rb = hops.get(i);
+      RoleMeta rm = idx.lookupRole(rb.path("factType").asText(), rb.path("role").asText());
+      boolean isLast = (i == hops.size() - 1);
+      String hopKey = isLast ? key : key + "/h" + i;
+      String hopRole = isLast ? role : "ISelectie.object";
+      MpsNode rolSel =
+          m.node(
+              hopKey + "/rol",
+              "RolSelector",
+              "ISelectie.selector",
+              null,
+              Map.of("Onderwerp.base", rm.node()),
+              null,
+              null);
+      cur = m.node(hopKey, "Selectie", hopRole, null, null, null, List.of(rolSel, cur));
+    }
+    return cur;
+  }
+
   private MpsNode translateBuiltinCall(
       MpsModelBuilder m,
       String key,
       String role,
       JsonNode expr,
-      MpsNode univ,
+      ScopeCtx scope,
       ModelIndex idx,
       VarScope varScope) {
     String kind = expr.path("kind").asText("");
@@ -1121,13 +2738,13 @@ public final class IrToAlefTranslator {
       case "squareRoot" -> {
         MpsNode rad =
             translateExpr(
-                m, key + "/arg", "Worteltrekken.radicand", args.get(0), univ, idx, false, varScope);
+                m, key + "/arg", "Worteltrekken.radicand", args.get(0), scope, idx, false, varScope);
         yield m.node(key, "Worteltrekken", role, null, null, null, List.of(rad));
       }
       case "absoluteValue" -> {
         MpsNode val =
             translateExpr(
-                m, key + "/arg", "AbsoluteWaarde.waarde", args.get(0), univ, idx, false, varScope);
+                m, key + "/arg", "AbsoluteWaarde.waarde", args.get(0), scope, idx, false, varScope);
         yield m.node(key, "AbsoluteWaarde", role, null, null, null, List.of(val));
       }
       case "concatenation" -> {
@@ -1135,7 +2752,7 @@ public final class IrToAlefTranslator {
         for (int i = 0; i < args.size(); i++) {
           MpsNode val =
               translateExpr(
-                  m, key + "/p/" + i + "/v", "TekstDeel.waarde", args.get(i), univ, idx, false, varScope);
+                  m, key + "/p/" + i + "/v", "TekstDeel.waarde", args.get(i), scope, idx, false, varScope);
           delen.add(
               m.node(
                   key + "/p/" + i,
@@ -1151,7 +2768,7 @@ public final class IrToAlefTranslator {
       case "easterSunday" -> {
         MpsNode jaar =
             translateExpr(
-                m, key + "/jaar", "EerstePaasdag.jaar", args.get(0), univ, idx, false, varScope);
+                m, key + "/jaar", "EerstePaasdag.jaar", args.get(0), scope, idx, false, varScope);
         yield m.node(key, "EerstePaasdag", role, null, null, null, List.of(jaar));
       }
       case "yearOf", "monthOf", "dayOf" -> {
@@ -1168,7 +2785,7 @@ public final class IrToAlefTranslator {
                 key + "/datum",
                 "DatumElementUit.inputDatum",
                 args.get(0),
-                univ,
+                scope,
                 idx,
                 false,
                 varScope);
@@ -1188,7 +2805,7 @@ public final class IrToAlefTranslator {
                 key + "/jaar",
                 "DatumMetJaarMaandEnDag.jaar",
                 args.get(0),
-                univ,
+                scope,
                 idx,
                 false,
                 varScope);
@@ -1198,7 +2815,7 @@ public final class IrToAlefTranslator {
                 key + "/maand",
                 "DatumMetJaarMaandEnDag.maand",
                 args.get(1),
-                univ,
+                scope,
                 idx,
                 false,
                 varScope);
@@ -1208,7 +2825,7 @@ public final class IrToAlefTranslator {
                 key + "/dag",
                 "DatumMetJaarMaandEnDag.dag",
                 args.get(2),
-                univ,
+                scope,
                 idx,
                 false,
                 varScope);
@@ -1232,7 +2849,7 @@ public final class IrToAlefTranslator {
                 key + "/begin",
                 "DatumTijdVerschil.begin",
                 args.get(0),
-                univ,
+                scope,
                 idx,
                 false,
                 varScope);
@@ -1242,7 +2859,7 @@ public final class IrToAlefTranslator {
                 key + "/eind",
                 "DatumTijdVerschil.eind",
                 args.get(1),
-                univ,
+                scope,
                 idx,
                 false,
                 varScope);
@@ -1336,7 +2953,7 @@ public final class IrToAlefTranslator {
       String key,
       String role,
       JsonNode cond,
-      MpsNode univ,
+      ScopeCtx scope,
       ModelIndex idx) {
     String node = cond.path("node").asText("");
     return switch (node) {
@@ -1344,10 +2961,10 @@ public final class IrToAlefTranslator {
         String op = cond.path("op").asText("");
         MpsNode left =
             translateExpr(
-                m, key + "/l", "EnkeleVoorwaarde.expr", cond.path("left"), univ, idx, false, null);
+                m, key + "/l", "EnkeleVoorwaarde.expr", cond.path("left"), scope, idx, false, null);
         MpsNode right =
             translateExpr(
-                m, key + "/r", "Vergelijking.rechts", cond.path("right"), univ, idx, false, null);
+                m, key + "/r", "Vergelijking.rechts", cond.path("right"), scope, idx, false, null);
         Map<String, String> props = new LinkedHashMap<>();
         if (!"equal".equals(op)) {
           String rawOp = COMPARISON_OPS.get(op);
@@ -1362,24 +2979,35 @@ public final class IrToAlefTranslator {
       }
       case "CharacteristicCheck" -> {
         String cName = cond.path("characteristic").asText();
-        String otName = univ.resolveName();
-        MpsNode charNode = idx.characteristics.get(memberKey(otName, cName));
+        boolean useForm = "form".equals(cond.path("anchor").asText(""));
+        MpsNode baseRef = useForm ? scope.formAnchor() : scope.current();
+        String targetOt = useForm ? scope.formAnchorType() : scope.currentType();
+        MpsNode expr;
+        if (cond.hasNonNull("navigation")) {
+          NavResult nav =
+              buildNavChain(
+                  m, key + "/expr", "EnkeleVoorwaarde.expr", baseRef, List.of(cond.get("navigation")), idx);
+          expr = nav.selectie();
+          targetOt = nav.targetType();
+        } else {
+          expr =
+              m.node(
+                  key + "/expr",
+                  "OnderwerpRef",
+                  "EnkeleVoorwaarde.expr",
+                  null,
+                  Map.of("OnderwerpRef.ref", baseRef),
+                  null,
+                  null);
+        }
+        MpsNode charNode = idx.characteristics.get(memberKey(targetOt, cName));
         if (charNode == null) {
-          throw new IllegalArgumentException("Unknown characteristic: " + otName + "." + cName);
+          throw new IllegalArgumentException("Unknown characteristic: " + targetOt + "." + cName);
         }
         Map<String, String> props = new LinkedHashMap<>();
         if (cond.path("negated").asBoolean(false)) {
           props.put("Ontkenbaar.ontkenning", "true");
         }
-        MpsNode expr =
-            m.node(
-                key + "/expr",
-                "OnderwerpRef",
-                "EnkeleVoorwaarde.expr",
-                null,
-                Map.of("OnderwerpRef.ref", univ),
-                null,
-                null);
         MpsNode pred =
             m.node(
                 key + "/pred",
@@ -1390,6 +3018,178 @@ public final class IrToAlefTranslator {
                 null,
                 null);
         yield m.node(key, "EnkeleVoorwaarde", role, null, null, null, List.of(expr, pred));
+      }
+      case "RoleMembership" -> {
+        RoleMeta rm = idx.lookupRole(cond.path("factType").asText(), cond.path("role").asText());
+        Map<String, String> props = new LinkedHashMap<>();
+        if (cond.path("negated").asBoolean(false)) {
+          props.put("Ontkenbaar.ontkenning", "true");
+        }
+        MpsNode expr =
+            m.node(
+                key + "/expr",
+                "OnderwerpRef",
+                "EnkeleVoorwaarde.expr",
+                null,
+                Map.of("OnderwerpRef.ref", scope.current()),
+                null,
+                null);
+        MpsNode pred =
+            m.node(
+                key + "/pred",
+                "RolOfKenmerkCheck",
+                "EnkeleVoorwaarde.predicaat",
+                props,
+                Map.of("RolOfKenmerkCheck.rolOfKenmerk", rm.node()),
+                null,
+                null);
+        yield m.node(key, "EnkeleVoorwaarde", role, null, null, null, List.of(expr, pred));
+      }
+      case "IdentityCheck" -> {
+        Map<String, String> props = new LinkedHashMap<>();
+        if (cond.path("negated").asBoolean(false)) {
+          props.put("Vergelijking.operator", COMPARISON_OPS.get("notEqual"));
+        }
+        MpsNode left =
+            m.node(
+                key + "/l",
+                "OnderwerpRef",
+                "EnkeleVoorwaarde.expr",
+                null,
+                Map.of("OnderwerpRef.ref", scope.current()),
+                null,
+                null);
+        MpsNode right =
+            m.node(
+                key + "/r",
+                "OnderwerpRef",
+                "Vergelijking.rechts",
+                null,
+                Map.of("OnderwerpRef.ref", scope.formAnchor()),
+                null,
+                null);
+        MpsNode pred =
+            m.node(key + "/pred", "Vergelijking", "EnkeleVoorwaarde.predicaat", props, null, null, List.of(right));
+        yield m.node(key, "EnkeleVoorwaarde", role, null, null, null, List.of(left, pred));
+      }
+      case "QuantifierFold" -> {
+        String q = cond.path("quantifier").asText("all");
+        int threshold = cond.path("threshold").asInt(1);
+        MpsNode baseRef =
+            "form".equals(cond.path("anchor").asText("")) ? scope.formAnchor() : scope.current();
+        List<JsonNode> hops = extractSourceHops(cond);
+        JsonNode filter = cond.hasNonNull("filter") ? cond.get("filter") : null;
+        JsonNode test = cond.path("test");
+
+        if (filter == null) {
+          NavResult nav = buildNavChain(m, key + "/expr", "EnkeleVoorwaarde.expr", baseRef, hops, idx);
+          ScopeCtx elemScope =
+              new ScopeCtx(nav.lastRolSel(), nav.targetType(), scope.formAnchor(), scope.formAnchorType());
+          MpsNode quantNode = buildQuantifierNode(m, key + "/q", "EnkeleVoorwaarde.quant", q, threshold);
+          MpsNode predNode = buildPredicaat(m, key + "/pred", "EnkeleVoorwaarde.predicaat", test, elemScope, idx);
+          yield m.node(key, "EnkeleVoorwaarde", role, null, null, null, List.of(nav.selectie(), predNode, quantNode));
+        }
+
+        // Workaround for ALEF merlinRegels generator bug: when EnkeleVoorwaarde has BOTH @quant and a
+        // SubSelectie whose predicate contains an OnderwerpRef to the RolSelector, ALEF's m_onderwerpVar
+        // mapping label collides between .filter() and the quantifier lambda (emitting aggonderwerpvar_*
+        // inside .filter() where it is not in scope).
+        if (!"all".equals(q)) {
+          // For none / atLeast / atMost / exactly: fuse filter AND test directly in EnkeleVoorwaarde.predicaat
+          NavResult nav = buildNavChain(m, key + "/expr", "EnkeleVoorwaarde.expr", baseRef, hops, idx);
+          ScopeCtx elemScope =
+              new ScopeCtx(nav.lastRolSel(), nav.targetType(), scope.formAnchor(), scope.formAnchorType());
+          MpsNode quantNode = buildQuantifierNode(m, key + "/q", "EnkeleVoorwaarde.quant", q, threshold);
+          MpsNode fCond = translateCondition(m, key + "/pred/sub/0/c", "Subconditie.conditie", filter, elemScope, idx);
+          MpsNode tCond = translateCondition(m, key + "/pred/sub/1/c", "Subconditie.conditie", test, elemScope, idx);
+          MpsNode sub0 =
+              m.node(key + "/pred/sub/0", "Subconditie", "SamengesteldPredicaat.subconditie", null, null, null, List.of(fCond));
+          MpsNode sub1 =
+              m.node(key + "/pred/sub/1", "Subconditie", "SamengesteldPredicaat.subconditie", null, null, null, List.of(tCond));
+          MpsNode predNode =
+              m.node(
+                  key + "/pred",
+                  "SamengesteldPredicaat",
+                  "EnkeleVoorwaarde.predicaat",
+                  null,
+                  null,
+                  null,
+                  List.of(m.node(key + "/pred/q", "Alle", "SamengesteldPredicaat.quant"), sub0, sub1));
+          yield m.node(key, "EnkeleVoorwaarde", role, null, null, null, List.of(nav.selectie(), predNode, quantNode));
+        }
+
+        // QuantifierFold(all) with filter: use direct SubSelectie predicate when possible (zero OnderwerpRef
+        // to RolSelector), otherwise rewrite ∀x.(F(x) => T(x)) as ¬∃x.(F(x) ∧ ¬T(x)) via Geen.
+        NavResult directNav = null;
+        if (isDirectElementPredicate(filter)) {
+          directNav = buildNavChain(m, key + "/expr/sub", "SubSelectie.onderwerp", baseRef, hops, idx);
+          ScopeCtx elemScope =
+              new ScopeCtx(directNav.lastRolSel(), directNav.targetType(), scope.formAnchor(), scope.formAnchorType());
+          MpsNode directPred =
+              buildDirectElementPredicaat(m, key + "/expr/pred", "SubSelectie.predicaat", filter, elemScope, idx);
+          MpsNode subSel =
+              m.node(
+                  key + "/expr",
+                  "SubSelectie",
+                  "EnkeleVoorwaarde.expr",
+                  null,
+                  null,
+                  null,
+                  List.of(directNav.selectie(), directPred));
+          MpsNode quantNode = buildQuantifierNode(m, key + "/q", "EnkeleVoorwaarde.quant", "all", 1);
+          MpsNode predNode = buildPredicaat(m, key + "/pred", "EnkeleVoorwaarde.predicaat", test, elemScope, idx);
+          yield m.node(key, "EnkeleVoorwaarde", role, null, null, null, List.of(subSel, predNode, quantNode));
+        } else {
+          NavResult nav = buildNavChain(m, key + "/expr", "EnkeleVoorwaarde.expr", baseRef, hops, idx);
+          ScopeCtx elemScope =
+              new ScopeCtx(nav.lastRolSel(), nav.targetType(), scope.formAnchor(), scope.formAnchorType());
+          MpsNode quantNode = buildQuantifierNode(m, key + "/q", "EnkeleVoorwaarde.quant", "none", 0);
+          MpsNode fCond = translateCondition(m, key + "/pred/sub/0/c", "Subconditie.conditie", filter, elemScope, idx);
+          MpsNode tCond = translateCondition(m, key + "/pred/sub/1/c/pred/sub/0/c", "Subconditie.conditie", test, elemScope, idx);
+          MpsNode notTSub =
+              m.node(key + "/pred/sub/1/c/pred/sub/0", "Subconditie", "SamengesteldPredicaat.subconditie", null, null, null, List.of(tCond));
+          MpsNode notTPred =
+              m.node(
+                  key + "/pred/sub/1/c/pred",
+                  "SamengesteldPredicaat",
+                  "SamengesteldeVoorwaarde.predicaat",
+                  null,
+                  null,
+                  null,
+                  List.of(m.node(key + "/pred/sub/1/c/pred/q", "Geen", "SamengesteldPredicaat.quant"), notTSub));
+          MpsNode notT =
+              m.node(key + "/pred/sub/1/c", "SamengesteldeVoorwaarde", "Subconditie.conditie", null, null, null, List.of(notTPred));
+          MpsNode sub0 =
+              m.node(key + "/pred/sub/0", "Subconditie", "SamengesteldPredicaat.subconditie", null, null, null, List.of(fCond));
+          MpsNode sub1 =
+              m.node(key + "/pred/sub/1", "Subconditie", "SamengesteldPredicaat.subconditie", null, null, null, List.of(notT));
+          MpsNode predNode =
+              m.node(
+                  key + "/pred",
+                  "SamengesteldPredicaat",
+                  "EnkeleVoorwaarde.predicaat",
+                  null,
+                  null,
+                  null,
+                  List.of(m.node(key + "/pred/q", "Alle", "SamengesteldPredicaat.quant"), sub0, sub1));
+          yield m.node(key, "EnkeleVoorwaarde", role, null, null, null, List.of(nav.selectie(), predNode, quantNode));
+        }
+      }
+      case "Regelversie" -> {
+        String regelName = cond.path("regel").asText();
+        MpsNode rvNode = idx.consistencyRegelVersies.get(regelName);
+        if (rvNode == null) {
+          throw new IllegalArgumentException("Unknown Regelversie target rule: " + regelName);
+        }
+        MpsNode isInc = m.node(key + "/inc", "IsInconsistent", "EnkelvoudigeRegelVersieConditie.regelConditie");
+        yield m.node(
+            key,
+            "EnkelvoudigeRegelVersieConditie",
+            role,
+            null,
+            Map.of("RegelVersieConditie.regelVersie", rvNode),
+            null,
+            List.of(isInc));
       }
       case "Predicate" -> {
         String kind = cond.path("kind").asText("");
@@ -1407,7 +3207,7 @@ public final class IrToAlefTranslator {
         }
         MpsNode expr =
             translateExpr(
-                m, key + "/expr", "EnkeleVoorwaarde.expr", cond.path("operand"), univ, idx, false, null);
+                m, key + "/expr", "EnkeleVoorwaarde.expr", cond.path("operand"), scope, idx, false, null);
         MpsNode pred =
             m.node(key + "/pred", predConcept, "EnkeleVoorwaarde.predicaat", props, null, null, null);
         yield m.node(key, "EnkeleVoorwaarde", role, null, null, null, List.of(expr, pred));
@@ -1427,77 +3227,179 @@ public final class IrToAlefTranslator {
         String q = cond.path("quantifier").asText("all");
         JsonNode parts = cond.path("parts");
         if ("the".equals(q) && parts.size() == 1) {
-          yield translateCondition(m, key, role, parts.get(0), univ, idx);
-        }
-        MpsNode quantNode =
-            switch (q) {
-              case "all", "the" -> m.node(key + "/pred/q", "Alle", "SamengesteldPredicaat.quant");
-              case "none" -> m.node(key + "/pred/q", "Geen", "SamengesteldPredicaat.quant");
-              case "atLeast" ->
-                  m.node(
-                      key + "/pred/q",
-                      "AantalQuantificatie",
-                      "SamengesteldPredicaat.quant",
-                      Map.of("AantalQuantificatie.aantal", String.valueOf(cond.path("threshold").asInt(1))),
-                      null,
-                      null,
-                      null);
-              case "atMost" ->
-                  m.node(
-                      key + "/pred/q",
-                      "AantalQuantificatie",
-                      "SamengesteldPredicaat.quant",
-                      Map.of(
-                          "AantalQuantificatie.aantal",
-                          String.valueOf(cond.path("threshold").asInt(1)),
-                          "AantalQuantificatie.conditie",
-                          "2_n49qovDj6/ten_hoogste"),
-                      null,
-                      null,
-                      null);
-              case "exactly" ->
-                  m.node(
-                      key + "/pred/q",
-                      "AantalQuantificatie",
-                      "SamengesteldPredicaat.quant",
-                      Map.of(
-                          "AantalQuantificatie.aantal",
-                          String.valueOf(cond.path("threshold").asInt(1)),
-                          "AantalQuantificatie.conditie",
-                          "2_n49qovDj7/precies"),
-                      null,
-                      null,
-                      null);
-              default -> throw new IllegalArgumentException("Unsupported compound quantifier: " + q);
-            };
-        List<MpsNode> predChildren = new ArrayList<>();
-        predChildren.add(quantNode);
-        for (int i = 0; i < parts.size(); i++) {
-          MpsNode subCond =
-              translateCondition(
-                  m, key + "/pred/sub/" + i + "/c", "Subconditie.conditie", parts.get(i), univ, idx);
-          predChildren.add(
-              m.node(
-                  key + "/pred/sub/" + i,
-                  "Subconditie",
-                  "SamengesteldPredicaat.subconditie",
-                  null,
-                  null,
-                  null,
-                  List.of(subCond)));
+          yield translateCondition(m, key, role, parts.get(0), scope, idx);
         }
         MpsNode sp =
-            m.node(
-                key + "/pred",
-                "SamengesteldPredicaat",
-                "SamengesteldeVoorwaarde.predicaat",
-                null,
-                null,
-                null,
-                predChildren);
+            buildCompoundPredicaat(m, key + "/pred", "SamengesteldeVoorwaarde.predicaat", cond, scope, idx);
         yield m.node(key, "SamengesteldeVoorwaarde", role, null, null, null, List.of(sp));
       }
       default -> throw new IllegalArgumentException("Unsupported condition node: " + node);
+    };
+  }
+
+  private static boolean isDirectElementPredicate(JsonNode cond) {
+    String node = cond.path("node").asText("");
+    return switch (node) {
+      case "IdentityCheck", "RoleMembership" -> true;
+      case "CharacteristicCheck" ->
+          !cond.hasNonNull("navigation") && !"form".equals(cond.path("anchor").asText(""));
+      default -> false;
+    };
+  }
+
+  private MpsNode buildDirectElementPredicaat(
+      MpsModelBuilder m,
+      String key,
+      String role,
+      JsonNode cond,
+      ScopeCtx elemScope,
+      ModelIndex idx) {
+    String node = cond.path("node").asText("");
+    return switch (node) {
+      case "IdentityCheck" -> {
+        Map<String, String> props = new LinkedHashMap<>();
+        if (cond.path("negated").asBoolean(false)) {
+          props.put("Vergelijking.operator", COMPARISON_OPS.get("notEqual"));
+        }
+        MpsNode right =
+            m.node(
+                key + "/r",
+                "OnderwerpRef",
+                "Vergelijking.rechts",
+                null,
+                Map.of("OnderwerpRef.ref", elemScope.formAnchor()),
+                null,
+                null);
+        yield m.node(key, "Vergelijking", role, props, null, null, List.of(right));
+      }
+      case "RoleMembership" -> {
+        RoleMeta rm = idx.lookupRole(cond.path("factType").asText(), cond.path("role").asText());
+        Map<String, String> props = new LinkedHashMap<>();
+        if (cond.path("negated").asBoolean(false)) {
+          props.put("Ontkenbaar.ontkenning", "true");
+        }
+        yield m.node(
+            key,
+            "RolOfKenmerkCheck",
+            role,
+            props,
+            Map.of("RolOfKenmerkCheck.rolOfKenmerk", rm.node()),
+            null,
+            null);
+      }
+      case "CharacteristicCheck" -> {
+        String cName = cond.path("characteristic").asText();
+        MpsNode charNode = idx.characteristics.get(memberKey(elemScope.currentType(), cName));
+        Map<String, String> props = new LinkedHashMap<>();
+        if (cond.path("negated").asBoolean(false)) {
+          props.put("Ontkenbaar.ontkenning", "true");
+        }
+        yield m.node(
+            key,
+            "RolOfKenmerkCheck",
+            role,
+            props,
+            Map.of("RolOfKenmerkCheck.rolOfKenmerk", charNode),
+            null,
+            null);
+      }
+      default -> throw new IllegalArgumentException("Not a direct element predicate: " + node);
+    };
+  }
+
+  private MpsNode buildPredicaat(
+      MpsModelBuilder m,
+      String key,
+      String role,
+      JsonNode cond,
+      ScopeCtx scope,
+      ModelIndex idx) {
+    if ("Compound".equals(cond.path("node").asText(""))) {
+      String q = cond.path("quantifier").asText("all");
+      JsonNode parts = cond.path("parts");
+      if ("the".equals(q) && parts.size() == 1) {
+        return buildPredicaat(m, key, role, parts.get(0), scope, idx);
+      }
+      return buildCompoundPredicaat(m, key, role, cond, scope, idx);
+    }
+    MpsNode qNode = m.node(key + "/q", "Alle", "SamengesteldPredicaat.quant");
+    MpsNode subCond = translateCondition(m, key + "/sub/0/c", "Subconditie.conditie", cond, scope, idx);
+    MpsNode sub =
+        m.node(key + "/sub/0", "Subconditie", "SamengesteldPredicaat.subconditie", null, null, null, List.of(subCond));
+    return m.node(key, "SamengesteldPredicaat", role, null, null, null, List.of(qNode, sub));
+  }
+
+  private MpsNode buildCompoundPredicaat(
+      MpsModelBuilder m,
+      String key,
+      String role,
+      JsonNode cond,
+      ScopeCtx scope,
+      ModelIndex idx) {
+    String q = cond.path("quantifier").asText("all");
+    JsonNode parts = cond.path("parts");
+    MpsNode quantNode =
+        buildQuantifierNode(m, key + "/q", "SamengesteldPredicaat.quant", q, cond.path("threshold").asInt(1));
+    List<MpsNode> predChildren = new ArrayList<>();
+    predChildren.add(quantNode);
+    for (int i = 0; i < parts.size(); i++) {
+      MpsNode subCond =
+          translateCondition(
+              m, key + "/sub/" + i + "/c", "Subconditie.conditie", parts.get(i), scope, idx);
+      predChildren.add(
+          m.node(
+              key + "/sub/" + i,
+              "Subconditie",
+              "SamengesteldPredicaat.subconditie",
+              null,
+              null,
+              null,
+              List.of(subCond)));
+    }
+    return m.node(key, "SamengesteldPredicaat", role, null, null, null, predChildren);
+  }
+
+  private MpsNode buildQuantifierNode(
+      MpsModelBuilder m, String key, String role, String q, int threshold) {
+    return switch (q) {
+      case "all", "the" -> m.node(key, "Alle", role);
+      case "none" -> m.node(key, "Geen", role);
+      case "atLeast" ->
+          m.node(
+              key,
+              "AantalQuantificatie",
+              role,
+              Map.of("AantalQuantificatie.aantal", String.valueOf(threshold)),
+              null,
+              null,
+              null);
+      case "atMost" ->
+          m.node(
+              key,
+              "AantalQuantificatie",
+              role,
+              Map.of(
+                  "AantalQuantificatie.aantal",
+                  String.valueOf(threshold),
+                  "AantalQuantificatie.conditie",
+                  "2_n49qovDj6/ten_hoogste"),
+              null,
+              null,
+              null);
+      case "exactly" ->
+          m.node(
+              key,
+              "AantalQuantificatie",
+              role,
+              Map.of(
+                  "AantalQuantificatie.aantal",
+                  String.valueOf(threshold),
+                  "AantalQuantificatie.conditie",
+                  "2_n49qovDj7/precies"),
+              null,
+              null,
+              null);
+      default -> throw new IllegalArgumentException("Unsupported quantifier: " + q);
     };
   }
 
@@ -1509,7 +3411,7 @@ public final class IrToAlefTranslator {
       List<NamedCase> cases,
       ModelIndex idx,
       RouteMode mode,
-      MpsNode ruleGroup,
+      List<MpsNode> ruleGroups,
       MpsNode flow) {
     Map<String, List<NamedCase>> byDate = groupByAsOfDate(cases);
     boolean multiDate = byDate.size() > 1;
@@ -1527,7 +3429,7 @@ public final class IrToAlefTranslator {
         String tgKey = tsKey + "/case/" + caseSlug;
         tests.add(buildCleanTestCase(m, tgKey, caseSlug, nc.node(), idx));
       }
-      m.addRoot(buildTestSetRoot(m, tsKey, tsName, asOf, groupCases, tests, mode, ruleGroup, flow));
+      m.addRoot(buildTestSetRoot(m, tsKey, tsName, asOf, groupCases, tests, mode, ruleGroups, flow));
     }
   }
 
@@ -1537,44 +3439,202 @@ public final class IrToAlefTranslator {
     Map<String, String> instTypes = new LinkedHashMap<>();
     List<MpsNode> children = new ArrayList<>();
 
-    // Input instances
-    List<MpsNode> situationNodes = buildInstances(m, tgKey, caseJson.path("input").path("instances"), idx, instNodes, instTypes);
+    // Input instances (two-pass so role ObjectReferences can resolve forward declarations)
+    List<MpsNode> situationNodes =
+        buildInstances(m, tgKey, caseJson.path("input").path("instances"), idx, instNodes, instTypes);
 
-    // Group expectations by instance label
+    // Group expectations by instance label; handle consistent, inconsistent, and role expectations
     Map<String, List<JsonNode>> expByInst = new LinkedHashMap<>();
+    Map<String, Set<String>> inconsistentRulesByInst = new LinkedHashMap<>();
+    List<String> unlabeledInconsistentRules = new ArrayList<>();
+    Map<String, Map<RoleMeta, Set<String>>> roleTargetsByInst = new LinkedHashMap<>();
+    Map<String, Set<RoleMeta>> roleEmptyByInst = new LinkedHashMap<>();
+    boolean expectsConsistent = false;
+
     JsonNode expected = caseJson.path("expected");
     for (int i = 0; i < expected.size(); i++) {
       JsonNode exp = expected.get(i);
-      if ("consistent".equals(exp.path("kind").asText(""))) {
-        continue;
+      String kind = exp.path("kind").asText("");
+      switch (kind) {
+        case "consistent" -> expectsConsistent = true;
+        case "inconsistent" -> {
+          String ruleName = idx.resolveConsistencyRuleName(exp.path("rule").asText(""));
+          if (exp.hasNonNull("label") && !exp.get("label").asText("").isEmpty()) {
+            String lbl = exp.get("label").asText();
+            inconsistentRulesByInst
+                .computeIfAbsent(lbl, unused -> new LinkedHashSet<>())
+                .add(ruleName);
+          } else {
+            unlabeledInconsistentRules.add(ruleName);
+          }
+        }
+        case "roleTarget" -> {
+          String lbl = exp.path("label").asText();
+          RoleMeta rm = idx.findReachableRole(instTypes.get(lbl), exp.path("role").asText());
+          roleTargetsByInst
+              .computeIfAbsent(lbl, unused -> new LinkedHashMap<>())
+              .computeIfAbsent(rm, unused -> new LinkedHashSet<>())
+              .add(exp.path("target").asText());
+        }
+        case "roleEmpty" -> {
+          String lbl = exp.path("label").asText();
+          RoleMeta rm = idx.findReachableRole(instTypes.get(lbl), exp.path("role").asText());
+          roleEmptyByInst.computeIfAbsent(lbl, unused -> new LinkedHashSet<>()).add(rm);
+        }
+        case "roleCount" -> {
+          if (exp.path("count").asInt(0) == 0) {
+            String lbl = exp.path("label").asText();
+            RoleMeta rm = idx.findReachableRole(instTypes.get(lbl), exp.path("role").asText());
+            roleEmptyByInst.computeIfAbsent(lbl, unused -> new LinkedHashSet<>()).add(rm);
+          }
+        }
+        default -> {
+          String label = exp.path("label").asText();
+          expByInst.computeIfAbsent(label, unused -> new ArrayList<>()).add(exp);
+        }
       }
-      String label = exp.path("label").asText();
-      expByInst.computeIfAbsent(label, unused -> new ArrayList<>()).add(exp);
     }
 
-    for (Map.Entry<String, List<JsonNode>> e : expByInst.entrySet()) {
-      String label = e.getKey();
+    Set<String> allResultLabels = new LinkedHashSet<>();
+    allResultLabels.addAll(expByInst.keySet());
+    allResultLabels.addAll(inconsistentRulesByInst.keySet());
+    allResultLabels.addAll(roleTargetsByInst.keySet());
+    allResultLabels.addAll(roleEmptyByInst.keySet());
+    if (expectsConsistent && !idx.consistencyRegels.isEmpty()) {
+      for (Map.Entry<String, String> ie : instTypes.entrySet()) {
+        if (idx.allConsistencyTargetOts.contains(ie.getValue())) {
+          allResultLabels.add(ie.getKey());
+        }
+      }
+    }
+
+    for (String label : allResultLabels) {
       MpsNode instNode = instNodes.get(label);
       String otName = instTypes.get(label);
       MpsNode otNode = idx.objectTypes.get(otName);
       List<MpsNode> preds = new ArrayList<>();
-      for (int j = 0; j < e.getValue().size(); j++) {
-        JsonNode exp = e.getValue().get(j);
+
+      List<JsonNode> memberExps = expByInst.getOrDefault(label, List.of());
+      for (int j = 0; j < memberExps.size(); j++) {
+        JsonNode exp = memberExps.get(j);
         String kind = exp.path("kind").asText();
-        String memberName =
-            exp.has("attribute") ? exp.get("attribute").asText() : exp.get("characteristic").asText();
+        boolean isCharExp = !exp.has("attribute");
+        String rawMember = isCharExp ? exp.get("characteristic").asText() : exp.get("attribute").asText();
+        String memberName = idx.resolveMemberName(otName, rawMember, isCharExp);
         String pKey = tgKey + "/res/" + label + "/" + memberName;
         preds.add(buildCleanExpectation(m, pKey, otName, memberName, kind, exp, idx));
       }
+
+      for (Map.Entry<RoleMeta, Set<String>> re :
+          roleTargetsByInst.getOrDefault(label, Map.of()).entrySet()) {
+        RoleMeta rm = re.getKey();
+        String pKey = tgKey + "/res/" + label + "/role/" + rm.factType() + "/" + rm.name();
+        List<MpsNode> objRefs = new ArrayList<>();
+        int rIdx = 0;
+        for (String tgtLbl : re.getValue()) {
+          objRefs.add(
+              m.node(
+                  pKey + "/val/o/" + (rIdx++),
+                  "ObjectReference",
+                  "ObjectListLiteral.objects",
+                  null,
+                  Map.of("ObjectReference.object", instNodes.get(tgtLbl)),
+                  null,
+                  null));
+        }
+        MpsNode oll =
+            m.node(pKey + "/val", "ObjectListLiteral", "UitvoerVoorspelling.waarde", null, null, null, objRefs);
+        preds.add(
+            m.node(
+                pKey,
+                "UitvoerVoorspelling",
+                "Resultaat.uitvoer",
+                Map.of("UitvoerVoorspelling.decimalen", "-1"),
+                Map.of("UitvoerVoorspelling.eigenschap", rm.node()),
+                null,
+                List.of(oll)));
+      }
+
+      for (RoleMeta rm : roleEmptyByInst.getOrDefault(label, Set.of())) {
+        if (roleTargetsByInst.getOrDefault(label, Map.of()).containsKey(rm)) {
+          continue;
+        }
+        String pKey = tgKey + "/res/" + label + "/roleEmpty/" + rm.factType() + "/" + rm.name();
+        MpsNode oll = m.node(pKey + "/val", "ObjectListLiteral", "UitvoerVoorspelling.waarde");
+        preds.add(
+            m.node(
+                pKey,
+                "UitvoerVoorspelling",
+                "Resultaat.uitvoer",
+                Map.of("UitvoerVoorspelling.decimalen", "-1"),
+                Map.of("UitvoerVoorspelling.eigenschap", rm.node()),
+                null,
+                List.of(oll)));
+      }
+
+      Set<String> incRules = inconsistentRulesByInst.getOrDefault(label, Set.of());
+      for (String rName : incRules) {
+        MpsNode regelNode = idx.consistencyRegels.get(rName);
+        preds.add(
+            m.node(
+                tgKey + "/res/" + label + "/inc/" + rName,
+                "ConsistentieVoorspelling",
+                "Resultaat.inconsistent",
+                null,
+                Map.of("ConsistentieVoorspelling.regel", regelNode),
+                null,
+                null));
+      }
+
+      Map<String, String> resProps = null;
+      if (expectsConsistent
+          && incRules.isEmpty()
+          && !idx.consistencyRegels.isEmpty()
+          && idx.allConsistencyTargetOts.contains(otName)) {
+        resProps =
+            Map.of(
+                "Resultaat.generiekeConsistentieCheck",
+                "true",
+                "Resultaat.isGeneriekConsistent",
+                "true");
+      }
+
       children.add(
           m.node(
               tgKey + "/res/" + label,
               "Resultaat",
               "IAbstractTest.resultaat",
-              null,
+              resProps,
               Map.of("Resultaat.type", otNode, "Resultaat.instantie", instNode),
               null,
               preds));
+    }
+
+    // Unlabeled inconsistent expectations (e.g. dynamically created object failing a Consistency rule)
+    for (int u = 0; u < unlabeledInconsistentRules.size(); u++) {
+      String rName = unlabeledInconsistentRules.get(u);
+      MpsNode regelNode = idx.consistencyRegels.get(rName);
+      String subjOt = idx.consistencySubjectOts.get(rName).iterator().next();
+      MpsNode otNode = idx.objectTypes.get(subjOt);
+      String rKey = tgKey + "/res/anon/" + u + "_" + rName;
+      MpsNode cv =
+          m.node(
+              rKey + "/inc",
+              "ConsistentieVoorspelling",
+              "Resultaat.inconsistent",
+              null,
+              Map.of("ConsistentieVoorspelling.regel", regelNode),
+              null,
+              null);
+      children.add(
+          m.node(
+              rKey,
+              "Resultaat",
+              "IAbstractTest.resultaat",
+              null,
+              Map.of("Resultaat.type", otNode),
+              null,
+              List.of(cv)));
     }
 
     children.addAll(situationNodes);
@@ -1666,7 +3726,7 @@ public final class IrToAlefTranslator {
       List<NamedCase> cases,
       ModelIndex idx,
       RouteMode mode,
-      MpsNode ruleGroup,
+      List<MpsNode> ruleGroups,
       MpsNode flow,
       List<ProbeManifest.Entry> probes) {
     Map<String, List<NamedCase>> byDate = groupByAsOfDate(cases);
@@ -1690,22 +3750,284 @@ public final class IrToAlefTranslator {
         JsonNode instances = caseJson.path("input").path("instances");
         for (int i = 0; i < instances.size(); i++) {
           instTypes.put(
-              instances.get(i).path("label").asText(), instances.get(i).path("objectType").asText());
+              instances.get(i).path("label").asText(),
+              idx.resolveObjectType(instances.get(i).path("objectType").asText()));
         }
 
+        // Pre-group roleTarget expectations by (label, roleMeta) so multi-target roles emit one probe group
+        record RoleTargetKey(String instLabel, RoleMeta roleMeta) {}
+        Map<RoleTargetKey, Set<String>> groupedRoleTargets = new LinkedHashMap<>();
         JsonNode expected = caseJson.path("expected");
+        for (int i = 0; i < expected.size(); i++) {
+          JsonNode exp = expected.get(i);
+          if ("roleTarget".equals(exp.path("kind").asText(""))) {
+            String lbl = exp.path("label").asText();
+            RoleMeta rm = idx.findReachableRole(instTypes.get(lbl), exp.path("role").asText());
+            groupedRoleTargets
+                .computeIfAbsent(new RoleTargetKey(lbl, rm), unused -> new LinkedHashSet<>())
+                .add(exp.path("target").asText());
+          }
+        }
+        Set<RoleTargetKey> emittedRoleTargets = new LinkedHashSet<>();
+
         int expIdx = 0;
         for (int i = 0; i < expected.size(); i++) {
           JsonNode exp = expected.get(i);
           String kind = exp.path("kind").asText("");
           if ("consistent".equals(kind)) {
+            // Preserve Snede 1/2 behavior: skip generic 'consistent' on docs with no consistency/uniqueness rules
+            if (idx.consistencyRegels.isEmpty()) {
+              continue;
+            }
+            for (Map.Entry<String, String> ie : instTypes.entrySet()) {
+              if (!idx.allConsistencyTargetOts.contains(ie.getValue())) {
+                continue;
+              }
+              expIdx++;
+              String instLabel = ie.getKey();
+              MpsNode otNode = idx.objectTypes.get(ie.getValue());
+              for (boolean wantConsistent : List.of(true, false)) {
+                String candLabel = wantConsistent ? "consistent" : "inconsistent";
+                for (String route : List.of("interp", "code")) {
+                  String testName =
+                      "p_"
+                          + docSlug
+                          + "_"
+                          + mode.cliName()
+                          + "_c"
+                          + caseCounter
+                          + "_e"
+                          + expIdx
+                          + "_cons_"
+                          + candLabel
+                          + "_"
+                          + route;
+                  String tgKey = tsKey + "/probe/" + testName;
+                  tests.add(
+                      buildOracleGenericConsistencyProbeTest(
+                          m, tgKey, testName, caseJson, instLabel, otNode, wantConsistent, route, idx));
+                  probes.add(
+                      new ProbeManifest.Entry(
+                          docName,
+                          mode.cliName(),
+                          caseStem,
+                          instLabel,
+                          "consistent",
+                          kind,
+                          "",
+                          "consistent",
+                          candLabel,
+                          candLabel,
+                          route,
+                          testName));
+                }
+              }
+            }
             continue;
           }
+
+          if ("inconsistent".equals(kind)) {
+            expIdx++;
+            String ruleName = idx.resolveConsistencyRuleName(exp.path("rule").asText());
+            MpsNode regelNode = idx.consistencyRegels.get(ruleName);
+            String instLabel =
+                exp.hasNonNull("label") && !exp.get("label").asText("").isEmpty()
+                    ? exp.get("label").asText()
+                    : null;
+            String otName =
+                instLabel != null
+                    ? instTypes.get(instLabel)
+                    : idx.consistencySubjectOts.get(ruleName).iterator().next();
+            MpsNode otNode = idx.objectTypes.get(otName);
+            String displayInst = instLabel != null ? instLabel : "*";
+            for (boolean checkInconsistent : List.of(true, false)) {
+              String candLabel = checkInconsistent ? "inconsistent" : "consistent";
+              for (String route : List.of("interp", "code")) {
+                String testName =
+                    "p_"
+                        + docSlug
+                        + "_"
+                        + mode.cliName()
+                        + "_c"
+                        + caseCounter
+                        + "_e"
+                        + expIdx
+                        + "_inc_"
+                        + candLabel
+                        + "_"
+                        + route;
+                String tgKey = tsKey + "/probe/" + testName;
+                tests.add(
+                    buildOracleRuleConsistencyProbeTest(
+                        m,
+                        tgKey,
+                        testName,
+                        caseJson,
+                        instLabel,
+                        otNode,
+                        regelNode,
+                        checkInconsistent,
+                        route,
+                        idx));
+                probes.add(
+                    new ProbeManifest.Entry(
+                        docName,
+                        mode.cliName(),
+                        caseStem,
+                        displayInst,
+                        "inconsistent:" + ruleName,
+                        kind,
+                        "",
+                        "inconsistent",
+                        candLabel,
+                        candLabel,
+                        route,
+                        testName));
+              }
+            }
+            continue;
+          }
+
+          if ("roleCount".equals(kind) || "roleEmpty".equals(kind)) {
+            expIdx++;
+            String instLabel = exp.path("label").asText();
+            String otName = instTypes.get(instLabel);
+            RoleMeta rm = idx.findReachableRole(otName, exp.path("role").asText());
+            MpsNode otNode = idx.objectTypes.get(otName);
+            RoleCountProbeKey pk = new RoleCountProbeKey(otName, rm.factType(), rm.name());
+            MpsNode probeAttrNode = idx.probeRoleCountAttrs.get(pk);
+            int expectedCount = "roleEmpty".equals(kind) ? 0 : exp.path("count").asInt(0);
+            String expectedVal = String.valueOf(expectedCount);
+            List<ProbeCandidate> candidates = buildRoleCountCandidates(expectedCount);
+            for (ProbeCandidate cand : candidates) {
+              for (String route : List.of("interp", "code")) {
+                String testName =
+                    "p_"
+                        + docSlug
+                        + "_"
+                        + mode.cliName()
+                        + "_c"
+                        + caseCounter
+                        + "_e"
+                        + expIdx
+                        + "_rc_"
+                        + cand.label()
+                        + "_"
+                        + route;
+                String tgKey = tsKey + "/probe/" + testName;
+                tests.add(
+                    buildOracleProbeTest(
+                        m,
+                        tgKey,
+                        testName,
+                        caseJson,
+                        instLabel,
+                        otNode,
+                        probeAttrNode,
+                        null,
+                        cand,
+                        null,
+                        route,
+                        idx));
+                probes.add(
+                    new ProbeManifest.Entry(
+                        docName,
+                        mode.cliName(),
+                        caseStem,
+                        instLabel,
+                        kind + ":" + rm.name(),
+                        kind,
+                        "",
+                        expectedVal,
+                        cand.label(),
+                        cand.canonicalValue(),
+                        route,
+                        testName));
+              }
+            }
+            continue;
+          }
+
+          if ("roleTarget".equals(kind)) {
+            String instLabel = exp.path("label").asText();
+            String otName = instTypes.get(instLabel);
+            RoleMeta rm = idx.findReachableRole(otName, exp.path("role").asText());
+            RoleTargetKey rtk = new RoleTargetKey(instLabel, rm);
+            if (!emittedRoleTargets.add(rtk)) {
+              continue;
+            }
+            expIdx++;
+            MpsNode otNode = idx.objectTypes.get(otName);
+            List<String> expectedTargets = new ArrayList<>(groupedRoleTargets.get(rtk));
+            expectedTargets.sort(String::compareTo);
+            String expectedVal = String.join(",", expectedTargets);
+
+            // Build candidate target sets: expected set, empty set, and each single input instance of target type
+            Map<String, List<String>> targetSets = new LinkedHashMap<>();
+            targetSets.put(expectedVal, expectedTargets);
+            for (Map.Entry<String, String> ie : instTypes.entrySet()) {
+              if (rm.objectType().equals(ie.getValue())) {
+                targetSets.putIfAbsent(ie.getKey(), List.of(ie.getKey()));
+              }
+            }
+            targetSets.putIfAbsent("leeg", List.of());
+
+            int cIdx = 0;
+            for (Map.Entry<String, List<String>> ce : targetSets.entrySet()) {
+              String canonicalVal = ce.getKey();
+              String candLabel = "leeg".equals(canonicalVal) ? "leeg" : "rt" + (cIdx++);
+              for (String route : List.of("interp", "code")) {
+                String testName =
+                    "p_"
+                        + docSlug
+                        + "_"
+                        + mode.cliName()
+                        + "_c"
+                        + caseCounter
+                        + "_e"
+                        + expIdx
+                        + "_rt_"
+                        + candLabel
+                        + "_"
+                        + route;
+                String tgKey = tsKey + "/probe/" + testName;
+                tests.add(
+                    buildOracleRoleTargetProbeTest(
+                        m,
+                        tgKey,
+                        testName,
+                        caseJson,
+                        instLabel,
+                        otNode,
+                        rm.node(),
+                        ce.getValue(),
+                        route,
+                        idx));
+                probes.add(
+                    new ProbeManifest.Entry(
+                        docName,
+                        mode.cliName(),
+                        caseStem,
+                        instLabel,
+                        "roleTarget:" + rm.name(),
+                        kind,
+                        "",
+                        expectedVal,
+                        candLabel,
+                        canonicalVal,
+                        route,
+                        testName));
+              }
+            }
+            continue;
+          }
+
           expIdx++;
           String instLabel = exp.path("label").asText();
           String otName = instTypes.get(instLabel);
-          String memberName =
-              exp.has("attribute") ? exp.get("attribute").asText() : exp.get("characteristic").asText();
+          boolean isCharExp = !exp.has("attribute");
+          String rawMember = isCharExp ? exp.get("characteristic").asText() : exp.get("attribute").asText();
+          String memberName = idx.resolveMemberName(otName, rawMember, isCharExp);
           String mk = memberKey(otName, memberName);
           MpsNode otNode = idx.objectTypes.get(otName);
           MpsNode memberNode =
@@ -1826,8 +4148,200 @@ public final class IrToAlefTranslator {
         }
       }
 
-      m.addRoot(buildTestSetRoot(m, tsKey, tsName, asOf, groupCases, tests, mode, ruleGroup, flow));
+      m.addRoot(buildTestSetRoot(m, tsKey, tsName, asOf, groupCases, tests, mode, ruleGroups, flow));
     }
+  }
+
+  private static List<ProbeCandidate> buildRoleCountCandidates(int expectedCount) {
+    List<ProbeCandidate> out = new ArrayList<>();
+    Set<Integer> vals = new LinkedHashSet<>();
+    vals.add(0);
+    vals.add(1);
+    vals.add(2);
+    vals.add(expectedCount);
+    if (expectedCount > 0) {
+      vals.add(expectedCount - 1);
+    }
+    vals.add(expectedCount + 1);
+    out.add(new ProbeCandidate("sentinel", "sentinel", "number", SENTINEL_NUMBER));
+    for (int v : vals) {
+      String s = String.valueOf(v);
+      out.add(new ProbeCandidate(numberProbeLabel(s), s, "number", s));
+    }
+    out.add(new ProbeCandidate("leeg", "leeg", "leeg", ""));
+    return out;
+  }
+
+  private MpsNode buildOracleGenericConsistencyProbeTest(
+      MpsModelBuilder m,
+      String tgKey,
+      String testName,
+      JsonNode caseJson,
+      String targetInstLabel,
+      MpsNode targetOtNode,
+      boolean wantConsistent,
+      String route,
+      ModelIndex idx) {
+    Map<String, MpsNode> instNodes = new LinkedHashMap<>();
+    Map<String, String> instTypes = new LinkedHashMap<>();
+    List<MpsNode> sitNodes =
+        buildInstances(m, tgKey, caseJson.path("input").path("instances"), idx, instNodes, instTypes);
+    MpsNode targetInst = instNodes.get(targetInstLabel);
+
+    Map<String, String> resProps = new LinkedHashMap<>();
+    resProps.put("Resultaat.generiekeConsistentieCheck", "true");
+    if (wantConsistent) {
+      resProps.put("Resultaat.isGeneriekConsistent", "true");
+    }
+    MpsNode result =
+        m.node(
+            tgKey + "/res",
+            "Resultaat",
+            "IAbstractTest.resultaat",
+            resProps,
+            Map.of("Resultaat.type", targetOtNode, "Resultaat.instantie", targetInst),
+            null,
+            null);
+
+    List<MpsNode> children = new ArrayList<>();
+    children.add(result);
+    children.addAll(sitNodes);
+    children.addAll(buildParameterAssignments(m, tgKey, caseJson.path("input").path("parameters"), idx));
+    if ("interp".equals(route)) {
+      children.add(m.node(tgKey + "/interp", "InterpreterOnlyAttribute", "BaseConcept.smodelAttribute"));
+    }
+    return m.node(
+        tgKey,
+        "TestGeval",
+        "TestSet.testGevallen",
+        Map.of("INamedConcept.name", testName),
+        null,
+        null,
+        children);
+  }
+
+  private MpsNode buildOracleRuleConsistencyProbeTest(
+      MpsModelBuilder m,
+      String tgKey,
+      String testName,
+      JsonNode caseJson,
+      String targetInstLabel,
+      MpsNode targetOtNode,
+      MpsNode regelNode,
+      boolean checkInconsistent,
+      String route,
+      ModelIndex idx) {
+    Map<String, MpsNode> instNodes = new LinkedHashMap<>();
+    Map<String, String> instTypes = new LinkedHashMap<>();
+    List<MpsNode> sitNodes =
+        buildInstances(m, tgKey, caseJson.path("input").path("instances"), idx, instNodes, instTypes);
+
+    MpsNode cv =
+        m.node(
+            tgKey + "/res/cv",
+            "ConsistentieVoorspelling",
+            checkInconsistent ? "Resultaat.inconsistent" : "Resultaat.consistent",
+            null,
+            Map.of("ConsistentieVoorspelling.regel", regelNode),
+            null,
+            null);
+    Map<String, MpsNode> resRefs = new LinkedHashMap<>();
+    resRefs.put("Resultaat.type", targetOtNode);
+    if (targetInstLabel != null) {
+      resRefs.put("Resultaat.instantie", instNodes.get(targetInstLabel));
+    }
+    MpsNode result =
+        m.node(
+            tgKey + "/res",
+            "Resultaat",
+            "IAbstractTest.resultaat",
+            null,
+            resRefs,
+            null,
+            List.of(cv));
+
+    List<MpsNode> children = new ArrayList<>();
+    children.add(result);
+    children.addAll(sitNodes);
+    children.addAll(buildParameterAssignments(m, tgKey, caseJson.path("input").path("parameters"), idx));
+    if ("interp".equals(route)) {
+      children.add(m.node(tgKey + "/interp", "InterpreterOnlyAttribute", "BaseConcept.smodelAttribute"));
+    }
+    return m.node(
+        tgKey,
+        "TestGeval",
+        "TestSet.testGevallen",
+        Map.of("INamedConcept.name", testName),
+        null,
+        null,
+        children);
+  }
+
+  private MpsNode buildOracleRoleTargetProbeTest(
+      MpsModelBuilder m,
+      String tgKey,
+      String testName,
+      JsonNode caseJson,
+      String targetInstLabel,
+      MpsNode targetOtNode,
+      MpsNode roleNode,
+      List<String> targetLabels,
+      String route,
+      ModelIndex idx) {
+    Map<String, MpsNode> instNodes = new LinkedHashMap<>();
+    Map<String, String> instTypes = new LinkedHashMap<>();
+    List<MpsNode> sitNodes =
+        buildInstances(m, tgKey, caseJson.path("input").path("instances"), idx, instNodes, instTypes);
+    MpsNode targetInst = instNodes.get(targetInstLabel);
+
+    List<MpsNode> objRefs = new ArrayList<>();
+    for (int i = 0; i < targetLabels.size(); i++) {
+      objRefs.add(
+          m.node(
+              tgKey + "/res/val/o/" + i,
+              "ObjectReference",
+              "ObjectListLiteral.objects",
+              null,
+              Map.of("ObjectReference.object", instNodes.get(targetLabels.get(i))),
+              null,
+              null));
+    }
+    MpsNode oll =
+        m.node(tgKey + "/res/val", "ObjectListLiteral", "UitvoerVoorspelling.waarde", null, null, null, objRefs);
+    MpsNode pred =
+        m.node(
+            tgKey + "/res/u",
+            "UitvoerVoorspelling",
+            "Resultaat.uitvoer",
+            Map.of("UitvoerVoorspelling.decimalen", "-1"),
+            Map.of("UitvoerVoorspelling.eigenschap", roleNode),
+            null,
+            List.of(oll));
+    MpsNode result =
+        m.node(
+            tgKey + "/res",
+            "Resultaat",
+            "IAbstractTest.resultaat",
+            null,
+            Map.of("Resultaat.type", targetOtNode, "Resultaat.instantie", targetInst),
+            null,
+            List.of(pred));
+
+    List<MpsNode> children = new ArrayList<>();
+    children.add(result);
+    children.addAll(sitNodes);
+    children.addAll(buildParameterAssignments(m, tgKey, caseJson.path("input").path("parameters"), idx));
+    if ("interp".equals(route)) {
+      children.add(m.node(tgKey + "/interp", "InterpreterOnlyAttribute", "BaseConcept.smodelAttribute"));
+    }
+    return m.node(
+        tgKey,
+        "TestGeval",
+        "TestSet.testGevallen",
+        Map.of("INamedConcept.name", testName),
+        null,
+        null,
+        children);
   }
 
   private record ProbeCandidate(String label, String canonicalValue, String valueKind, String raw) {}
@@ -2221,7 +4735,7 @@ public final class IrToAlefTranslator {
     for (int i = 0; i < instances.size(); i++) {
       JsonNode inst = instances.get(i);
       String label = inst.path("label").asText();
-      String otName = inst.path("objectType").asText();
+      String otName = idx.resolveObjectType(inst.path("objectType").asText());
       MpsNode otNode = idx.objectTypes.get(otName);
       String iKey = tgKey + "/inst/" + label;
       List<MpsNode> props = new ArrayList<>();
@@ -2230,7 +4744,7 @@ public final class IrToAlefTranslator {
       JsonNode attrs = inst.path("attributes");
       if (attrs.isObject()) {
         for (var e : attrs.properties()) {
-          String aName = e.getKey();
+          String aName = idx.resolveAttrName(otName, e.getKey());
           JsonNode aVal = e.getValue();
           String mk = memberKey(otName, aName);
           MpsNode aNode = idx.attributes.get(mk);
@@ -2282,7 +4796,7 @@ public final class IrToAlefTranslator {
       // Static characteristics (asserted true on input)
       JsonNode chars = inst.path("characteristics");
       for (int c = 0; c < chars.size(); c++) {
-        String cName = chars.get(c).asText();
+        String cName = idx.resolveCharName(otName, chars.get(c).asText());
         MpsNode cNode = idx.characteristics.get(memberKey(otName, cName));
         String cKey = iKey + "/char/" + cName;
         props.add(
@@ -2300,7 +4814,7 @@ public final class IrToAlefTranslator {
       JsonNode charTls = inst.path("characteristicTimelines");
       if (charTls.isObject()) {
         for (var e : charTls.properties()) {
-          String cName = e.getKey();
+          String cName = idx.resolveCharName(otName, e.getKey());
           MpsNode cNode = idx.characteristics.get(memberKey(otName, cName));
           String cKey = iKey + "/charTl/" + cName;
           JsonNode periods = e.getValue();
@@ -2355,6 +4869,85 @@ public final class IrToAlefTranslator {
       instTypes.put(label, otName);
       out.add(instNode);
     }
+
+    // Pass 2: materialize canonical, deduplicated role links on Instanties using ObjectListLiteral/ObjectReference
+    record OwnerRoleKey(String ownerLabel, RoleMeta roleMeta) {}
+    Map<OwnerRoleKey, Set<String>> linksByOwnerRole = new LinkedHashMap<>();
+    for (int i = 0; i < instances.size(); i++) {
+      JsonNode inst = instances.get(i);
+      String srcLabel = inst.path("label").asText();
+      String srcOt = inst.path("objectType").asText();
+      JsonNode roles = inst.path("roles");
+      if (!roles.isObject() || roles.isEmpty()) {
+        continue;
+      }
+      for (var e : roles.properties()) {
+        String roleKey = e.getKey();
+        RoleMeta farRole = idx.findReachableRole(srcOt, roleKey);
+        FactTypeMeta ft = idx.factTypes.get(farRole.factType());
+        JsonNode targets = e.getValue();
+        for (int t = 0; t < targets.size(); t++) {
+          String tgtLabel = targets.get(t).asText();
+          if (ft.reciprocal()) {
+            // Canonicalize unordered pair so reciprocal links are emitted once
+            String owner = srcLabel.compareTo(tgtLabel) <= 0 ? srcLabel : tgtLabel;
+            String other = srcLabel.compareTo(tgtLabel) <= 0 ? tgtLabel : srcLabel;
+            linksByOwnerRole
+                .computeIfAbsent(new OwnerRoleKey(owner, farRole), unused -> new LinkedHashSet<>())
+                .add(other);
+          } else {
+            // Non-reciprocal FactType(r0, r1): emit on canonical owner side (preferring the !many side
+            // pointing to the many side, or r0 pointing to r1 when cardinalities match)
+            RoleMeta r0 = ft.roles().get(0);
+            RoleMeta r1 = ft.roles().get(1);
+            boolean srcIsR0 = farRole == r1;
+            String inst0 = srcIsR0 ? srcLabel : tgtLabel;
+            String inst1 = srcIsR0 ? tgtLabel : srcLabel;
+            boolean emitOnR0 = (!r0.many() && r1.many()) || (r0.many() == r1.many());
+            if (emitOnR0) {
+              linksByOwnerRole
+                  .computeIfAbsent(new OwnerRoleKey(inst0, r1), unused -> new LinkedHashSet<>())
+                  .add(inst1);
+            } else {
+              linksByOwnerRole
+                  .computeIfAbsent(new OwnerRoleKey(inst1, r0), unused -> new LinkedHashSet<>())
+                  .add(inst0);
+            }
+          }
+        }
+      }
+    }
+
+    for (Map.Entry<OwnerRoleKey, Set<String>> le : linksByOwnerRole.entrySet()) {
+      String ownerLabel = le.getKey().ownerLabel();
+      RoleMeta rm = le.getKey().roleMeta();
+      MpsNode ownerInst = instNodes.get(ownerLabel);
+      String rKey = tgKey + "/inst/" + ownerLabel + "/role/" + rm.factType() + "/" + rm.name();
+      List<MpsNode> objRefs = new ArrayList<>();
+      int rIdx = 0;
+      for (String tgtLabel : le.getValue()) {
+        objRefs.add(
+            m.node(
+                rKey + "/val/o/" + (rIdx++),
+                "ObjectReference",
+                "ObjectListLiteral.objects",
+                null,
+                Map.of("ObjectReference.object", instNodes.get(tgtLabel)),
+                null,
+                null));
+      }
+      MpsNode oll =
+          m.node(rKey + "/val", "ObjectListLiteral", "Toekenning.waarde", null, null, null, objRefs);
+      ownerInst.addChild(
+          m.node(
+              rKey,
+              "EigenschapToekenning",
+              "Instantie.eigenschappen",
+              null,
+              Map.of("EigenschapToekenning.eigenschap", rm.node()),
+              null,
+              List.of(oll)));
+    }
     return out;
   }
 
@@ -2365,7 +4958,7 @@ public final class IrToAlefTranslator {
       return out;
     }
     for (var e : params.properties()) {
-      String pName = e.getKey();
+      String pName = idx.resolveParamName(e.getKey());
       MpsNode pNode = idx.parameters.get(pName);
       JsonNode dt = idx.parameterDatatypes.get(pName);
       String pKey = tgKey + "/param/" + pName;
@@ -2391,7 +4984,7 @@ public final class IrToAlefTranslator {
       List<NamedCase> groupCases,
       List<MpsNode> tests,
       RouteMode mode,
-      MpsNode ruleGroup,
+      List<MpsNode> ruleGroups,
       MpsNode flow) {
     LocalDate refDate = LocalDate.parse(asOf);
     int minYear = refDate.getYear();
@@ -2414,18 +5007,21 @@ public final class IrToAlefTranslator {
               null,
               null);
     } else {
-      MpsNode ref =
-          m.node(
-              tsKey + "/tested/ref",
-              "RegelsetRef",
-              "TeTestenRegelset.sets",
-              null,
-              Map.of("RegelsetRef.set", ruleGroup),
-              null,
-              null);
+      List<MpsNode> refs = new ArrayList<>();
+      for (int i = 0; i < ruleGroups.size(); i++) {
+        String refKey = i == 0 ? tsKey + "/tested/ref" : tsKey + "/tested/ref/" + i;
+        refs.add(
+            m.node(
+                refKey,
+                "RegelsetRef",
+                "TeTestenRegelset.sets",
+                null,
+                Map.of("RegelsetRef.set", ruleGroups.get(i)),
+                null,
+                null));
+      }
       tested =
-          m.node(
-              tsKey + "/tested", "TeTestenRegelset", "TestSet.teTesten", null, null, null, List.of(ref));
+          m.node(tsKey + "/tested", "TeTestenRegelset", "TestSet.teTesten", null, null, null, refs);
     }
 
     MpsNode gp =

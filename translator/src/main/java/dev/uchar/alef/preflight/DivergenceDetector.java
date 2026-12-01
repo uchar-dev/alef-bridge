@@ -44,6 +44,58 @@ public final class DivergenceDetector {
       }
     }
 
+    // Index FactType roles (for to-one ObjectCreation check) and Consistency/Uniqueness subjects (for Regelversie scope)
+    Map<String, Boolean> roleIsSingle = new LinkedHashMap<>();
+    Map<String, List<String>> uniqueRoleSingleByPair = new LinkedHashMap<>();
+    JsonNode factTypes = model.path("factTypes");
+    for (int i = 0; i < factTypes.size(); i++) {
+      JsonNode ft = factTypes.get(i);
+      String ftName = ft.path("name").asText("");
+      JsonNode roles = ft.path("roles");
+      for (int j = 0; j < roles.size(); j++) {
+        JsonNode r = roles.get(j);
+        boolean single = !r.path("many").asBoolean(false);
+        roleIsSingle.put(ftName + "\0" + r.path("name").asText(""), single);
+      }
+      if (!ft.path("reciprocal").asBoolean(false) && roles.size() == 2) {
+        JsonNode r0 = roles.get(0);
+        JsonNode r1 = roles.get(1);
+        String k01 = r0.path("objectType").asText("") + "\0" + r1.path("objectType").asText("");
+        String k10 = r1.path("objectType").asText("") + "\0" + r0.path("objectType").asText("");
+        uniqueRoleSingleByPair
+            .computeIfAbsent(k01, unused -> new ArrayList<>())
+            .add(!r1.path("many").asBoolean(false) ? "single" : "many");
+        uniqueRoleSingleByPair
+            .computeIfAbsent(k10, unused -> new ArrayList<>())
+            .add(!r0.path("many").asBoolean(false) ? "single" : "many");
+      }
+    }
+
+    Map<String, Set<String>> consistencySubjects = new LinkedHashMap<>();
+    JsonNode consistenciesIdx = rulesRoot.path("consistencies");
+    for (int i = 0; i < consistenciesIdx.size(); i++) {
+      JsonNode c = consistenciesIdx.get(i);
+      Set<String> subjs = new LinkedHashSet<>();
+      JsonNode vs = c.path("versions");
+      for (int j = 0; j < vs.size(); j++) {
+        subjs.add(vs.get(j).path("subject").asText(""));
+      }
+      consistencySubjects.put(c.path("name").asText(""), subjs);
+    }
+    JsonNode uniquenessesIdx = rulesRoot.path("uniquenesses");
+    for (int i = 0; i < uniquenessesIdx.size(); i++) {
+      JsonNode u = uniquenessesIdx.get(i);
+      Set<String> subjs = new LinkedHashSet<>();
+      JsonNode vs = u.path("versions");
+      for (int j = 0; j < vs.size(); j++) {
+        JsonNode srcs = vs.get(j).path("sources");
+        for (int s = 0; s < srcs.size(); s++) {
+          subjs.add(srcs.get(s).path("objectType").asText(""));
+        }
+      }
+      consistencySubjects.put(u.path("name").asText(""), subjs);
+    }
+
     // Collect writers per target: list of (ruleIdx, versionIdx, init, pointer, ruleName, valueNode, hasCond)
     Map<String, List<WriterInfo>> writersByTarget = new LinkedHashMap<>();
     Set<String> booleanComparedAttrs = new LinkedHashSet<>();
@@ -57,8 +109,9 @@ public final class DivergenceDetector {
         JsonNode v = versions.get(j);
         String vPtr = "/rules/rules/" + i + "/versions/" + j;
         JsonNode target = v.path("target");
+        String targetSubjectOt = target.path("subjectType").asText("");
         if ("AttributeReference".equals(target.path("node").asText(""))) {
-          String otName = target.path("subjectType").asText("");
+          String otName = targetSubjectOt;
           String aName = target.path("attribute").asText("");
           String k = key(otName, aName);
           if (attrs.containsKey(k)) {
@@ -76,13 +129,190 @@ public final class DivergenceDetector {
                         v.hasNonNull("condition")));
           }
         }
-        // Check condition for 3-state Boolean comparisons (EmptyKinds e4)
+        // Check condition for 3-state Boolean comparisons (EmptyKinds e4) and Snede 3 condition divergences
+        if (v.hasNonNull("condition")) {
+          scanBooleanComparisons(
+              v.path("condition"), vPtr + "/condition", attrs, booleanComparedAttrs, findings, mode);
+          scanConditionDivergences(
+              v.path("condition"),
+              vPtr + "/condition",
+              targetSubjectOt,
+              consistencySubjects,
+              findings,
+              mode);
+        }
+        // Check value expression for measured divergences (Let leeg-barrier, fractional date duration, Clamp, InstanceSetUnion)
+        scanExprDivergences(v.path("value"), vPtr + "/value", findings, mode);
+      }
+    }
+
+    String routeLabelEarly =
+        mode == null ? "unspecified (lazy/eager)" : (mode == RouteMode.EAGER ? "eager (via Flow)" : "lazy");
+
+    // Also scan ObjectCreation, Allocation, FactCreation, Consistency, Uniqueness, recursive RuleGroup divergences
+    JsonNode objectCreations = rulesRoot.path("objectCreations");
+    if (mode == RouteMode.EAGER && objectCreations.size() > 0) {
+      findings.add(
+          new Finding(
+              Finding.Severity.WARNING,
+              "ALF-DIV-EAGER-OBJECT-CREATION",
+              "/rules/objectCreations",
+              null,
+              null,
+              "ObjectCreation under route=eager (via Flow): ALEF's merlinTests Flow harness calls both Flow.implementFlow(universe) and universe.makeCreatedObjectTypes(), firing ObjectCreation rules twice in generated Java (and throwing ConcurrentModificationException on recursive ObjectCreation); use --mode lazy for ObjectCreation models."));
+    }
+    JsonNode uniquenesses = rulesRoot.path("uniquenesses");
+    if (mode == RouteMode.EAGER && uniquenesses.size() > 0) {
+      findings.add(
+          new Finding(
+              Finding.Severity.WARNING,
+              "ALF-DIV-EAGER-UNIQUENESS",
+              "/rules/uniquenesses",
+              null,
+              null,
+              "Uniqueness (Uniciteit) under route=eager (via Flow): ALEF compiles Uniciteit to MDelegateeRule (not MRuleBase), so it cannot be called by Flow.RuleTask and TeTestenFlow does not register a separate declarative Regelgroep context; use --mode lazy for Uniqueness rules."));
+    }
+    for (int i = 0; i < objectCreations.size(); i++) {
+      JsonNode oc = objectCreations.get(i);
+      JsonNode versions = oc.path("versions");
+      for (int j = 0; j < versions.size(); j++) {
+        JsonNode v = versions.get(j);
+        String vPtr = "/rules/objectCreations/" + i + "/versions/" + j;
+        String subjOt = v.path("subject").asText("");
+        String createdOt = v.path("createdType").asText("");
+        boolean isSingleTarget = false;
+        if (v.hasNonNull("connectingRole")) {
+          String rk =
+              v.get("connectingRole").path("factType").asText("")
+                  + "\0"
+                  + v.get("connectingRole").path("role").asText("");
+          isSingleTarget = Boolean.TRUE.equals(roleIsSingle.get(rk));
+        } else {
+          List<String> cards = uniqueRoleSingleByPair.getOrDefault(subjOt + "\0" + createdOt, List.of());
+          isSingleTarget = cards.size() == 1 && "single".equals(cards.get(0));
+        }
+        if (isSingleTarget) {
+          findings.add(
+              new Finding(
+                  Finding.Severity.WARNING,
+                  "ALF-DIV-TO-ONE-CREATION",
+                  vPtr,
+                  null,
+                  null,
+                  "ObjectCreation '"
+                      + oc.path("name").asText("")
+                      + "' targets a to-one (single) role on "
+                      + subjOt
+                      + " -> "
+                      + createdOt
+                      + " (route="
+                      + routeLabelEarly
+                      + "): if an input instance already holds a link on that role, ALEF still creates a second object and throws RuntimeException ('Single relation role access on manny relation role'), whereas uchar skips creation."));
+        }
+        JsonNode assigns = v.path("assignments");
+        for (int k = 0; k < assigns.size(); k++) {
+          scanExprDivergences(assigns.get(k).path("value"), vPtr + "/assignments/" + k + "/value", findings, mode);
+        }
+        if (v.hasNonNull("condition")) {
+          scanBooleanComparisons(
+              v.path("condition"), vPtr + "/condition", attrs, booleanComparedAttrs, findings, mode);
+          scanConditionDivergences(
+              v.path("condition"), vPtr + "/condition", subjOt, consistencySubjects, findings, mode);
+        }
+      }
+    }
+
+    JsonNode allocations = rulesRoot.path("allocations");
+    for (int i = 0; i < allocations.size(); i++) {
+      JsonNode al = allocations.get(i);
+      JsonNode versions = al.path("versions");
+      for (int j = 0; j < versions.size(); j++) {
+        JsonNode v = versions.get(j);
+        String vPtr = "/rules/allocations/" + i + "/versions/" + j;
+        if (v.hasNonNull("orderingAttribute")) {
+          findings.add(
+              new Finding(
+                  Finding.Severity.WARNING,
+                  "ALF-DIV-ALLOCATION-EDGE",
+                  vPtr + "/orderingAttribute",
+                  null,
+                  null,
+                  "Ordered Allocation '"
+                      + al.path("name").asText("")
+                      + "' (route="
+                      + routeLabelEarly
+                      + "): ALEF's comparator throws NullPointerException when a recipient's ordering attribute is empty, throws RtThrowable in interpreter on an empty source pot, and distributes negative pots, whereas uchar skips empty sort keys and yields 0 on negative pots."));
+        } else if (v.hasNonNull("remainderAttribute")) {
+          findings.add(
+              new Finding(
+                  Finding.Severity.WARNING,
+                  "ALF-DIV-ALLOCATION-EDGE",
+                  vPtr + "/remainderAttribute",
+                  null,
+                  null,
+                  "Allocation '"
+                      + al.path("name").asText("")
+                      + "' with remainderAttribute (route="
+                      + routeLabelEarly
+                      + "): when there are zero recipients, ALEF writes the full source amount to the remainder attribute, whereas uchar leaves the remainder empty."));
+        }
         if (v.hasNonNull("condition")) {
           scanBooleanComparisons(
               v.path("condition"), vPtr + "/condition", attrs, booleanComparedAttrs, findings, mode);
         }
-        // Check value expression for Snede 2 measured divergences (Let leeg-barrier, fractional date duration)
-        scanExprDivergences(v.path("value"), vPtr + "/value", findings, mode);
+      }
+    }
+
+    Set<String> factCreationNames = new LinkedHashSet<>();
+    JsonNode factCreations = rulesRoot.path("factCreations");
+    for (int i = 0; i < factCreations.size(); i++) {
+      factCreationNames.add(factCreations.get(i).path("name").asText(""));
+    }
+    JsonNode ruleGroups = rulesRoot.path("ruleGroups");
+    for (int i = 0; i < ruleGroups.size(); i++) {
+      JsonNode rg = ruleGroups.get(i);
+      if (rg.path("recursive").asBoolean(false)) {
+        JsonNode members = rg.path("members");
+        for (int k = 0; k < members.size(); k++) {
+          String mName = members.get(k).asText("");
+          if (factCreationNames.contains(mName)) {
+            findings.add(
+                new Finding(
+                    Finding.Severity.WARNING,
+                    "ALF-DIV-RECURSIVE-FACT-CREATION",
+                    "/rules/ruleGroups/" + i + "/members/" + k,
+                    null,
+                    null,
+                    "Recursive RuleGroup '"
+                        + rg.path("name").asText("")
+                        + "' contains FactCreation '"
+                        + mName
+                        + "' (route="
+                        + routeLabelEarly
+                        + "): ALEF's MFactCreationRule fires via fireOnlyOnce (single pass, not transitive fixpoint)."));
+          }
+        }
+      }
+    }
+
+    JsonNode consistencies = rulesRoot.path("consistencies");
+    for (int i = 0; i < consistencies.size(); i++) {
+      JsonNode c = consistencies.get(i);
+      JsonNode versions = c.path("versions");
+      for (int j = 0; j < versions.size(); j++) {
+        JsonNode v = versions.get(j);
+        String vPtr = "/rules/consistencies/" + i + "/versions/" + j;
+        if (v.hasNonNull("assertion")) {
+          scanBooleanComparisons(
+              v.path("assertion"), vPtr + "/assertion", attrs, booleanComparedAttrs, findings, mode);
+          scanConditionDivergences(
+              v.path("assertion"),
+              vPtr + "/assertion",
+              v.path("subject").asText(""),
+              consistencySubjects,
+              findings,
+              mode);
+        }
       }
     }
 
@@ -381,6 +611,99 @@ public final class DivergenceDetector {
           scanExprDivergences(args.get(i), ptr + "/arguments/" + i, findings, mode);
         }
       }
+      case "Aggregation" -> {
+        JsonNode args = expr.path("arguments");
+        if ("count".equals(expr.path("kind").asText(""))
+            && args.size() == 1
+            && "InstanceSetUnion".equals(args.get(0).path("node").asText(""))) {
+          findings.add(
+              new Finding(
+                  Finding.Severity.WARNING,
+                  "ALF-DIV-UNION-MULTISETS",
+                  ptr + "/arguments/0",
+                  expr.path("source").path("snippet").asText(null),
+                  null,
+                  "InstanceSetUnion lowered to ALEF Aggregatie(aantal, Concatenatie(...)) (route="
+                      + routeLabel
+                      + "): ALEF counts concatenated bags without deduplicating overlapping object identities, whereas uchar deduplicates by instance identity (as measured on jutterswet-vondstunie and jutterswet-keurunie)."));
+        } else {
+          for (int i = 0; i < args.size(); i++) {
+            scanExprDivergences(args.get(i), ptr + "/arguments/" + i, findings, mode);
+          }
+        }
+      }
+      default -> {}
+    }
+  }
+
+  private static void scanConditionDivergences(
+      JsonNode cond,
+      String ptr,
+      String ruleSubjectOt,
+      Map<String, Set<String>> consistencySubjects,
+      List<Finding> findings,
+      RouteMode mode) {
+    if (cond == null || cond.isNull() || cond.isMissingNode() || !cond.isObject()) {
+      return;
+    }
+    String routeLabel =
+        mode == null ? "unspecified (lazy/eager)" : (mode == RouteMode.EAGER ? "eager (via Flow)" : "lazy");
+    String node = cond.path("node").asText("");
+    switch (node) {
+      case "Regelversie" -> {
+        String regel = cond.path("regel").asText("");
+        Set<String> consSubjs = consistencySubjects.getOrDefault(regel, Set.of());
+        if (!consSubjs.isEmpty() && !consSubjs.contains(ruleSubjectOt)) {
+          findings.add(
+              new Finding(
+                  Finding.Severity.WARNING,
+                  "ALF-DIV-REGELVERSIE-SCOPE",
+                  ptr,
+                  cond.path("source").path("snippet").asText(null),
+                  null,
+                  "Regelversie condition on '"
+                      + regel
+                      + "' (subject "
+                      + String.join("/", consSubjs)
+                      + ") inside a rule on '"
+                      + ruleSubjectOt
+                      + "' (route="
+                      + routeLabel
+                      + "): ALEF's MObject.isInconsistent only checks consistency rules attached to the guarded rule's own subject object rather than universe-wide (as measured on jutterswet-saldotoezicht)."));
+        }
+      }
+      case "QuantifierFold" -> {
+        if (cond.has("sourcePath") && cond.get("sourcePath").size() >= 2) {
+          findings.add(
+              new Finding(
+                  Finding.Severity.WARNING,
+                  "ALF-DIV-MULTIHOP-QUANTIFIER",
+                  ptr,
+                  cond.path("source").path("snippet").asText(null),
+                  null,
+                  "Multi-hop QuantifierFold (route="
+                      + routeLabel
+                      + "): when multiple paths reach the same target instance, ALEF's MPS interpreter counts bag duplicates while ALEF's generated Java deduplicates like uchar (as measured on jutterswet-ketenkwantor)."));
+        }
+        if (cond.hasNonNull("filter")) {
+          scanConditionDivergences(
+              cond.get("filter"), ptr + "/filter", ruleSubjectOt, consistencySubjects, findings, mode);
+        }
+        scanConditionDivergences(
+            cond.path("test"), ptr + "/test", ruleSubjectOt, consistencySubjects, findings, mode);
+      }
+      case "Compound" -> {
+        JsonNode parts = cond.path("parts");
+        for (int i = 0; i < parts.size(); i++) {
+          scanConditionDivergences(
+              parts.get(i), ptr + "/parts/" + i, ruleSubjectOt, consistencySubjects, findings, mode);
+        }
+      }
+      case "Comparison" -> {
+        scanExprDivergences(cond.path("left"), ptr + "/left", findings, mode);
+        scanExprDivergences(cond.path("right"), ptr + "/right", findings, mode);
+      }
+      case "Predicate" -> scanExprDivergences(cond.path("operand"), ptr + "/operand", findings, mode);
       default -> {}
     }
   }

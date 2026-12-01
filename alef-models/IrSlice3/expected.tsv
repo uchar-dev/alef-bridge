@@ -1,0 +1,977 @@
+doc	case	instance	member	month	mode	route	reading	golden
+jutterswet-wachtploeg	case	J1	gemengd		lazy	interpreter	true	true
+jutterswet-wachtploeg	case	J1	gemengd		lazy	generated	true	true
+jutterswet-wachtploeg	case	J2	gemengd		lazy	interpreter	false	false
+jutterswet-wachtploeg	case	J2	gemengd		lazy	generated	false	false
+jutterswet-wachtploeg	case	J3	gemengd		lazy	interpreter	true	true
+jutterswet-wachtploeg	case	J3	gemengd		lazy	generated	true	true
+jutterswet-wachtploeg	case	J4	gemengd		lazy	interpreter	false	false
+jutterswet-wachtploeg	case	J4	gemengd		lazy	generated	false	false
+jutterswet-wachtploeg	case	J1	gemengd		eager	interpreter	true	true
+jutterswet-wachtploeg	case	J1	gemengd		eager	generated	true	true
+jutterswet-wachtploeg	case	J2	gemengd		eager	interpreter	false	false
+jutterswet-wachtploeg	case	J2	gemengd		eager	generated	false	false
+jutterswet-wachtploeg	case	J3	gemengd		eager	interpreter	true	true
+jutterswet-wachtploeg	case	J3	gemengd		eager	generated	true	true
+jutterswet-wachtploeg	case	J4	gemengd		eager	interpreter	false	false
+jutterswet-wachtploeg	case	J4	gemengd		eager	generated	false	false
+jutterswet-aanmelderkrediet	case1	J1	meldkrediet		lazy	interpreter	12	12
+jutterswet-aanmelderkrediet	case1	J1	meldkrediet		lazy	generated	12	12
+jutterswet-aanmelderkrediet	case1	J2	meldkrediet		lazy	interpreter	27	27
+jutterswet-aanmelderkrediet	case1	J2	meldkrediet		lazy	generated	27	27
+jutterswet-aanmelderkrediet	case1	J3	meldkrediet		lazy	interpreter	9	9
+jutterswet-aanmelderkrediet	case1	J3	meldkrediet		lazy	generated	9	9
+jutterswet-aanmelderkrediet	case1	J1	maatdeling		lazy	interpreter	25	25
+jutterswet-aanmelderkrediet	case1	J1	maatdeling		lazy	generated	25	25
+jutterswet-aanmelderkrediet	case1	J2	maatdeling		lazy	interpreter	10	10
+jutterswet-aanmelderkrediet	case1	J2	maatdeling		lazy	generated	10	10
+jutterswet-aanmelderkrediet	case1	J3	maatdeling		lazy	interpreter	leeg	leeg
+jutterswet-aanmelderkrediet	case1	J3	maatdeling		lazy	generated	leeg	leeg
+jutterswet-aanmelderkrediet	case1	J1	meldkrediet		eager	interpreter	12	12
+jutterswet-aanmelderkrediet	case1	J1	meldkrediet		eager	generated	12	12
+jutterswet-aanmelderkrediet	case1	J2	meldkrediet		eager	interpreter	27	27
+jutterswet-aanmelderkrediet	case1	J2	meldkrediet		eager	generated	27	27
+jutterswet-aanmelderkrediet	case1	J3	meldkrediet		eager	interpreter	9	9
+jutterswet-aanmelderkrediet	case1	J3	meldkrediet		eager	generated	9	9
+jutterswet-aanmelderkrediet	case1	J1	maatdeling		eager	interpreter	25	25
+jutterswet-aanmelderkrediet	case1	J1	maatdeling		eager	generated	25	25
+jutterswet-aanmelderkrediet	case1	J2	maatdeling		eager	interpreter	10	10
+jutterswet-aanmelderkrediet	case1	J2	maatdeling		eager	generated	10	10
+jutterswet-aanmelderkrediet	case1	J3	maatdeling		eager	interpreter	leeg	leeg
+jutterswet-aanmelderkrediet	case1	J3	maatdeling		eager	generated	leeg	leeg
+anchor-depth-two	case1-two-registers	V1	tarief bij latere in register		lazy	interpreter	20	20
+anchor-depth-two	case1-two-registers	V1	tarief bij latere in register		lazy	generated	20	20
+anchor-depth-two	case1-two-registers	V2	tarief bij latere in register		lazy	interpreter	20	20
+anchor-depth-two	case1-two-registers	V2	tarief bij latere in register		lazy	generated	20	20
+anchor-depth-two	case1-two-registers	V3	tarief bij latere in register		lazy	interpreter	leeg	leeg
+anchor-depth-two	case1-two-registers	V3	tarief bij latere in register		lazy	generated	leeg	leeg
+anchor-depth-two	case1-two-registers	V4	tarief bij latere in register		lazy	interpreter	leeg	leeg
+anchor-depth-two	case1-two-registers	V4	tarief bij latere in register		lazy	generated	leeg	leeg
+anchor-depth-two	case1-two-registers	V1	tarief als laatste		lazy	interpreter	leeg	leeg
+anchor-depth-two	case1-two-registers	V1	tarief als laatste		lazy	generated	leeg	leeg
+anchor-depth-two	case1-two-registers	V2	tarief als laatste		lazy	interpreter	leeg	leeg
+anchor-depth-two	case1-two-registers	V2	tarief als laatste		lazy	generated	leeg	leeg
+anchor-depth-two	case1-two-registers	V3	tarief als laatste		lazy	interpreter	20	20
+anchor-depth-two	case1-two-registers	V3	tarief als laatste		lazy	generated	20	20
+anchor-depth-two	case1-two-registers	V4	tarief als laatste		lazy	interpreter	5	5
+anchor-depth-two	case1-two-registers	V4	tarief als laatste		lazy	generated	5	5
+anchor-depth-two	case1-two-registers	V1	tarief bij duur zonder zichzelf		lazy	interpreter	20	20
+anchor-depth-two	case1-two-registers	V1	tarief bij duur zonder zichzelf		lazy	generated	20	20
+anchor-depth-two	case1-two-registers	V2	tarief bij duur zonder zichzelf		lazy	interpreter	leeg	leeg
+anchor-depth-two	case1-two-registers	V2	tarief bij duur zonder zichzelf		lazy	generated	leeg	leeg
+anchor-depth-two	case1-two-registers	V3	tarief bij duur zonder zichzelf		lazy	interpreter	20	20
+anchor-depth-two	case1-two-registers	V3	tarief bij duur zonder zichzelf		lazy	generated	20	20
+anchor-depth-two	case1-two-registers	V4	tarief bij duur zonder zichzelf		lazy	interpreter	leeg	leeg
+anchor-depth-two	case1-two-registers	V4	tarief bij duur zonder zichzelf		lazy	generated	leeg	leeg
+anchor-depth-two	case1-two-registers	V1	tarief bij een latere		lazy	interpreter	leeg	leeg
+anchor-depth-two	case1-two-registers	V1	tarief bij een latere		lazy	generated	leeg	leeg
+anchor-depth-two	case1-two-registers	V2	tarief bij een latere		lazy	interpreter	20	20
+anchor-depth-two	case1-two-registers	V2	tarief bij een latere		lazy	generated	20	20
+anchor-depth-two	case1-two-registers	V3	tarief bij een latere		lazy	interpreter	leeg	leeg
+anchor-depth-two	case1-two-registers	V3	tarief bij een latere		lazy	generated	leeg	leeg
+anchor-depth-two	case1-two-registers	V4	tarief bij een latere		lazy	interpreter	leeg	leeg
+anchor-depth-two	case1-two-registers	V4	tarief bij een latere		lazy	generated	leeg	leeg
+anchor-depth-two	case1-two-registers	V1	tarief bij latere in register		eager	interpreter	20	20
+anchor-depth-two	case1-two-registers	V1	tarief bij latere in register		eager	generated	20	20
+anchor-depth-two	case1-two-registers	V2	tarief bij latere in register		eager	interpreter	20	20
+anchor-depth-two	case1-two-registers	V2	tarief bij latere in register		eager	generated	20	20
+anchor-depth-two	case1-two-registers	V3	tarief bij latere in register		eager	interpreter	leeg	leeg
+anchor-depth-two	case1-two-registers	V3	tarief bij latere in register		eager	generated	leeg	leeg
+anchor-depth-two	case1-two-registers	V4	tarief bij latere in register		eager	interpreter	leeg	leeg
+anchor-depth-two	case1-two-registers	V4	tarief bij latere in register		eager	generated	leeg	leeg
+anchor-depth-two	case1-two-registers	V1	tarief als laatste		eager	interpreter	leeg	leeg
+anchor-depth-two	case1-two-registers	V1	tarief als laatste		eager	generated	leeg	leeg
+anchor-depth-two	case1-two-registers	V2	tarief als laatste		eager	interpreter	leeg	leeg
+anchor-depth-two	case1-two-registers	V2	tarief als laatste		eager	generated	leeg	leeg
+anchor-depth-two	case1-two-registers	V3	tarief als laatste		eager	interpreter	20	20
+anchor-depth-two	case1-two-registers	V3	tarief als laatste		eager	generated	20	20
+anchor-depth-two	case1-two-registers	V4	tarief als laatste		eager	interpreter	5	5
+anchor-depth-two	case1-two-registers	V4	tarief als laatste		eager	generated	5	5
+anchor-depth-two	case1-two-registers	V1	tarief bij duur zonder zichzelf		eager	interpreter	20	20
+anchor-depth-two	case1-two-registers	V1	tarief bij duur zonder zichzelf		eager	generated	20	20
+anchor-depth-two	case1-two-registers	V2	tarief bij duur zonder zichzelf		eager	interpreter	leeg	leeg
+anchor-depth-two	case1-two-registers	V2	tarief bij duur zonder zichzelf		eager	generated	leeg	leeg
+anchor-depth-two	case1-two-registers	V3	tarief bij duur zonder zichzelf		eager	interpreter	20	20
+anchor-depth-two	case1-two-registers	V3	tarief bij duur zonder zichzelf		eager	generated	20	20
+anchor-depth-two	case1-two-registers	V4	tarief bij duur zonder zichzelf		eager	interpreter	leeg	leeg
+anchor-depth-two	case1-two-registers	V4	tarief bij duur zonder zichzelf		eager	generated	leeg	leeg
+anchor-depth-two	case1-two-registers	V1	tarief bij een latere		eager	interpreter	leeg	leeg
+anchor-depth-two	case1-two-registers	V1	tarief bij een latere		eager	generated	leeg	leeg
+anchor-depth-two	case1-two-registers	V2	tarief bij een latere		eager	interpreter	20	20
+anchor-depth-two	case1-two-registers	V2	tarief bij een latere		eager	generated	20	20
+anchor-depth-two	case1-two-registers	V3	tarief bij een latere		eager	interpreter	leeg	leeg
+anchor-depth-two	case1-two-registers	V3	tarief bij een latere		eager	generated	leeg	leeg
+anchor-depth-two	case1-two-registers	V4	tarief bij een latere		eager	interpreter	leeg	leeg
+anchor-depth-two	case1-two-registers	V4	tarief bij een latere		eager	generated	leeg	leeg
+jutterswet-peildatum	case1-ordening	V1	peildatum		lazy	interpreter	2026-05-01	2026-05-01
+jutterswet-peildatum	case1-ordening	V1	peildatum		lazy	generated	2026-05-01	2026-05-01
+jutterswet-peildatum	case1-ordening	V1	sluitdatum		lazy	interpreter	2026-06-21	2026-06-21
+jutterswet-peildatum	case1-ordening	V1	sluitdatum		lazy	generated	2026-06-21	2026-06-21
+jutterswet-peildatum	case1-ordening	V1	laagloon		lazy	interpreter	3	3
+jutterswet-peildatum	case1-ordening	V1	laagloon		lazy	generated	3	3
+jutterswet-peildatum	case1-ordening	V1	hoogloon		lazy	interpreter	5	5
+jutterswet-peildatum	case1-ordening	V1	hoogloon		lazy	generated	5	5
+jutterswet-peildatum	case2-leeg-operand	V1	peildatum		lazy	interpreter	2026-05-01	2026-05-01
+jutterswet-peildatum	case2-leeg-operand	V1	peildatum		lazy	generated	2026-05-01	2026-05-01
+jutterswet-peildatum	case2-leeg-operand	V1	sluitdatum		lazy	interpreter	2026-05-01	2026-05-01
+jutterswet-peildatum	case2-leeg-operand	V1	sluitdatum		lazy	generated	2026-05-01	2026-05-01
+jutterswet-peildatum	case2-leeg-operand	V1	laagloon		lazy	interpreter	3	3
+jutterswet-peildatum	case2-leeg-operand	V1	laagloon		lazy	generated	3	3
+jutterswet-peildatum	case2-leeg-operand	V1	hoogloon		lazy	interpreter	3	3
+jutterswet-peildatum	case2-leeg-operand	V1	hoogloon		lazy	generated	3	3
+jutterswet-peildatum	case3-alles-leeg	V1	peildatum		lazy	interpreter	2026-05-01	2026-05-01
+jutterswet-peildatum	case3-alles-leeg	V1	peildatum		lazy	generated	2026-05-01	2026-05-01
+jutterswet-peildatum	case3-alles-leeg	V1	sluitdatum		lazy	interpreter	2026-06-21	2026-06-21
+jutterswet-peildatum	case3-alles-leeg	V1	sluitdatum		lazy	generated	2026-06-21	2026-06-21
+jutterswet-peildatum	case3-alles-leeg	V1	laagloon		lazy	interpreter	leeg	leeg
+jutterswet-peildatum	case3-alles-leeg	V1	laagloon		lazy	generated	leeg	leeg
+jutterswet-peildatum	case3-alles-leeg	V1	hoogloon		lazy	interpreter	leeg	leeg
+jutterswet-peildatum	case3-alles-leeg	V1	hoogloon		lazy	generated	leeg	leeg
+jutterswet-peildatum	case1-ordening	V1	peildatum		eager	interpreter	2026-05-01	2026-05-01
+jutterswet-peildatum	case1-ordening	V1	peildatum		eager	generated	2026-05-01	2026-05-01
+jutterswet-peildatum	case1-ordening	V1	sluitdatum		eager	interpreter	2026-06-21	2026-06-21
+jutterswet-peildatum	case1-ordening	V1	sluitdatum		eager	generated	2026-06-21	2026-06-21
+jutterswet-peildatum	case1-ordening	V1	laagloon		eager	interpreter	3	3
+jutterswet-peildatum	case1-ordening	V1	laagloon		eager	generated	3	3
+jutterswet-peildatum	case1-ordening	V1	hoogloon		eager	interpreter	5	5
+jutterswet-peildatum	case1-ordening	V1	hoogloon		eager	generated	5	5
+jutterswet-peildatum	case2-leeg-operand	V1	peildatum		eager	interpreter	2026-05-01	2026-05-01
+jutterswet-peildatum	case2-leeg-operand	V1	peildatum		eager	generated	2026-05-01	2026-05-01
+jutterswet-peildatum	case2-leeg-operand	V1	sluitdatum		eager	interpreter	2026-05-01	2026-05-01
+jutterswet-peildatum	case2-leeg-operand	V1	sluitdatum		eager	generated	2026-05-01	2026-05-01
+jutterswet-peildatum	case2-leeg-operand	V1	laagloon		eager	interpreter	3	3
+jutterswet-peildatum	case2-leeg-operand	V1	laagloon		eager	generated	3	3
+jutterswet-peildatum	case2-leeg-operand	V1	hoogloon		eager	interpreter	3	3
+jutterswet-peildatum	case2-leeg-operand	V1	hoogloon		eager	generated	3	3
+jutterswet-peildatum	case3-alles-leeg	V1	peildatum		eager	interpreter	2026-05-01	2026-05-01
+jutterswet-peildatum	case3-alles-leeg	V1	peildatum		eager	generated	2026-05-01	2026-05-01
+jutterswet-peildatum	case3-alles-leeg	V1	sluitdatum		eager	interpreter	2026-06-21	2026-06-21
+jutterswet-peildatum	case3-alles-leeg	V1	sluitdatum		eager	generated	2026-06-21	2026-06-21
+jutterswet-peildatum	case3-alles-leeg	V1	laagloon		eager	interpreter	leeg	leeg
+jutterswet-peildatum	case3-alles-leeg	V1	laagloon		eager	generated	leeg	leeg
+jutterswet-peildatum	case3-alles-leeg	V1	hoogloon		eager	interpreter	leeg	leeg
+jutterswet-peildatum	case3-alles-leeg	V1	hoogloon		eager	generated	leeg	leeg
+jutterswet-sluitsom	case1-genavigeerde-operand	V1	sluitsom		lazy	interpreter	30	30
+jutterswet-sluitsom	case1-genavigeerde-operand	V1	sluitsom		lazy	generated	30	30
+jutterswet-sluitsom	case1-genavigeerde-operand	V2	sluitsom		lazy	interpreter	41	41
+jutterswet-sluitsom	case1-genavigeerde-operand	V2	sluitsom		lazy	generated	41	41
+jutterswet-sluitsom	case2-leeg-en-onverbonden	V3	sluitsom		lazy	interpreter	7	7
+jutterswet-sluitsom	case2-leeg-en-onverbonden	V3	sluitsom		lazy	generated	7	7
+jutterswet-sluitsom	case2-leeg-en-onverbonden	V4	sluitsom		lazy	interpreter	leeg	leeg
+jutterswet-sluitsom	case2-leeg-en-onverbonden	V4	sluitsom		lazy	generated	leeg	leeg
+jutterswet-sluitsom	case2-leeg-en-onverbonden	V5	sluitsom		lazy	interpreter	30	30
+jutterswet-sluitsom	case2-leeg-en-onverbonden	V5	sluitsom		lazy	generated	30	30
+jutterswet-sluitsom	case1-genavigeerde-operand	V1	sluitsom		eager	interpreter	30	30
+jutterswet-sluitsom	case1-genavigeerde-operand	V1	sluitsom		eager	generated	30	30
+jutterswet-sluitsom	case1-genavigeerde-operand	V2	sluitsom		eager	interpreter	41	41
+jutterswet-sluitsom	case1-genavigeerde-operand	V2	sluitsom		eager	generated	41	41
+jutterswet-sluitsom	case2-leeg-en-onverbonden	V3	sluitsom		eager	interpreter	7	7
+jutterswet-sluitsom	case2-leeg-en-onverbonden	V3	sluitsom		eager	generated	7	7
+jutterswet-sluitsom	case2-leeg-en-onverbonden	V4	sluitsom		eager	interpreter	leeg	leeg
+jutterswet-sluitsom	case2-leeg-en-onverbonden	V4	sluitsom		eager	generated	leeg	leeg
+jutterswet-sluitsom	case2-leeg-en-onverbonden	V5	sluitsom		eager	interpreter	30	30
+jutterswet-sluitsom	case2-leeg-en-onverbonden	V5	sluitsom		eager	generated	30	30
+jutterswet-gevuldetelling	case	J1	aantal aangemelde vondsten		lazy	interpreter	3	3
+jutterswet-gevuldetelling	case	J1	aantal aangemelde vondsten		lazy	generated	3	3
+jutterswet-gevuldetelling	case	J1	aantal gewogen vondsten		lazy	interpreter	2	2
+jutterswet-gevuldetelling	case	J1	aantal gewogen vondsten		lazy	generated	2	2
+jutterswet-gevuldetelling	case	J2	aantal aangemelde vondsten		lazy	interpreter	0	0
+jutterswet-gevuldetelling	case	J2	aantal aangemelde vondsten		lazy	generated	0	0
+jutterswet-gevuldetelling	case	J2	aantal gewogen vondsten		lazy	interpreter	0	0
+jutterswet-gevuldetelling	case	J2	aantal gewogen vondsten		lazy	generated	0	0
+jutterswet-gevuldetelling	case	J3	aantal aangemelde vondsten		lazy	interpreter	1	1
+jutterswet-gevuldetelling	case	J3	aantal aangemelde vondsten		lazy	generated	1	1
+jutterswet-gevuldetelling	case	J3	aantal gewogen vondsten		lazy	interpreter	0	0
+jutterswet-gevuldetelling	case	J3	aantal gewogen vondsten		lazy	generated	0	0
+jutterswet-gevuldetelling	case2-gelijke-gewichten	J1	aantal aangemelde vondsten		lazy	interpreter	3	3
+jutterswet-gevuldetelling	case2-gelijke-gewichten	J1	aantal aangemelde vondsten		lazy	generated	3	3
+jutterswet-gevuldetelling	case2-gelijke-gewichten	J1	aantal gewogen vondsten		lazy	interpreter	2	2
+jutterswet-gevuldetelling	case2-gelijke-gewichten	J1	aantal gewogen vondsten		lazy	generated	2	2
+jutterswet-gevuldetelling	case	J1	aantal aangemelde vondsten		eager	interpreter	3	3
+jutterswet-gevuldetelling	case	J1	aantal aangemelde vondsten		eager	generated	3	3
+jutterswet-gevuldetelling	case	J1	aantal gewogen vondsten		eager	interpreter	2	2
+jutterswet-gevuldetelling	case	J1	aantal gewogen vondsten		eager	generated	2	2
+jutterswet-gevuldetelling	case	J2	aantal aangemelde vondsten		eager	interpreter	0	0
+jutterswet-gevuldetelling	case	J2	aantal aangemelde vondsten		eager	generated	0	0
+jutterswet-gevuldetelling	case	J2	aantal gewogen vondsten		eager	interpreter	0	0
+jutterswet-gevuldetelling	case	J2	aantal gewogen vondsten		eager	generated	0	0
+jutterswet-gevuldetelling	case	J3	aantal aangemelde vondsten		eager	interpreter	1	1
+jutterswet-gevuldetelling	case	J3	aantal aangemelde vondsten		eager	generated	1	1
+jutterswet-gevuldetelling	case	J3	aantal gewogen vondsten		eager	interpreter	0	0
+jutterswet-gevuldetelling	case	J3	aantal gewogen vondsten		eager	generated	0	0
+jutterswet-gevuldetelling	case2-gelijke-gewichten	J1	aantal aangemelde vondsten		eager	interpreter	3	3
+jutterswet-gevuldetelling	case2-gelijke-gewichten	J1	aantal aangemelde vondsten		eager	generated	3	3
+jutterswet-gevuldetelling	case2-gelijke-gewichten	J1	aantal gewogen vondsten		eager	interpreter	2	2
+jutterswet-gevuldetelling	case2-gelijke-gewichten	J1	aantal gewogen vondsten		eager	generated	2	2
+jutterswet-vondstunie	case	J1	aantal strandvondsten		lazy	interpreter	fout	4
+jutterswet-vondstunie	case	J1	aantal strandvondsten		lazy	generated	fout	4
+jutterswet-vondstunie	case	J2	aantal strandvondsten		lazy	interpreter	fout	1
+jutterswet-vondstunie	case	J2	aantal strandvondsten		lazy	generated	fout	1
+jutterswet-vondstunie	case	J3	aantal strandvondsten		lazy	interpreter	1	1
+jutterswet-vondstunie	case	J3	aantal strandvondsten		lazy	generated	1	1
+jutterswet-vondstunie	case	J4	aantal strandvondsten		lazy	interpreter	0	0
+jutterswet-vondstunie	case	J4	aantal strandvondsten		lazy	generated	0	0
+jutterswet-vondstunie	case2-dubbel-feit	J1	aantal strandvondsten		lazy	interpreter	fout	2
+jutterswet-vondstunie	case2-dubbel-feit	J1	aantal strandvondsten		lazy	generated	fout	2
+jutterswet-vondstunie	case2-dubbel-feit	J2	aantal strandvondsten		lazy	interpreter	1	1
+jutterswet-vondstunie	case2-dubbel-feit	J2	aantal strandvondsten		lazy	generated	1	1
+jutterswet-vondstunie	case	J1	aantal strandvondsten		eager	interpreter	fout	4
+jutterswet-vondstunie	case	J1	aantal strandvondsten		eager	generated	fout	4
+jutterswet-vondstunie	case	J2	aantal strandvondsten		eager	interpreter	fout	1
+jutterswet-vondstunie	case	J2	aantal strandvondsten		eager	generated	fout	1
+jutterswet-vondstunie	case	J3	aantal strandvondsten		eager	interpreter	1	1
+jutterswet-vondstunie	case	J3	aantal strandvondsten		eager	generated	1	1
+jutterswet-vondstunie	case	J4	aantal strandvondsten		eager	interpreter	0	0
+jutterswet-vondstunie	case	J4	aantal strandvondsten		eager	generated	0	0
+jutterswet-vondstunie	case2-dubbel-feit	J1	aantal strandvondsten		eager	interpreter	fout	2
+jutterswet-vondstunie	case2-dubbel-feit	J1	aantal strandvondsten		eager	generated	fout	2
+jutterswet-vondstunie	case2-dubbel-feit	J2	aantal strandvondsten		eager	interpreter	1	1
+jutterswet-vondstunie	case2-dubbel-feit	J2	aantal strandvondsten		eager	generated	1	1
+jutterswet-vuurtoren	case1-telling-twee-op-de-drempel	T1	lampental		lazy	interpreter	2	2
+jutterswet-vuurtoren	case1-telling-twee-op-de-drempel	T1	lampental		lazy	generated	2	2
+jutterswet-vuurtoren	case1-telling-twee-op-de-drempel	T1	helder		lazy	interpreter	true	true
+jutterswet-vuurtoren	case1-telling-twee-op-de-drempel	T1	helder		lazy	generated	true	true
+jutterswet-vuurtoren	case1-telling-twee-op-de-drempel	T1	zuinig		lazy	interpreter	false	false
+jutterswet-vuurtoren	case1-telling-twee-op-de-drempel	T1	zuinig		lazy	generated	false	false
+jutterswet-vuurtoren	case1-telling-twee-op-de-drempel	T1	enkelvoudig		lazy	interpreter	false	false
+jutterswet-vuurtoren	case1-telling-twee-op-de-drempel	T1	enkelvoudig		lazy	generated	false	false
+jutterswet-vuurtoren	case1-telling-twee-op-de-drempel	T1	keurig		lazy	interpreter	true	true
+jutterswet-vuurtoren	case1-telling-twee-op-de-drempel	T1	keurig		lazy	generated	true	true
+jutterswet-vuurtoren	case2-telling-een-onder-de-drempel	T1	lampental		lazy	interpreter	2	2
+jutterswet-vuurtoren	case2-telling-een-onder-de-drempel	T1	lampental		lazy	generated	2	2
+jutterswet-vuurtoren	case2-telling-een-onder-de-drempel	T1	helder		lazy	interpreter	false	false
+jutterswet-vuurtoren	case2-telling-een-onder-de-drempel	T1	helder		lazy	generated	false	false
+jutterswet-vuurtoren	case2-telling-een-onder-de-drempel	T1	zuinig		lazy	interpreter	true	true
+jutterswet-vuurtoren	case2-telling-een-onder-de-drempel	T1	zuinig		lazy	generated	true	true
+jutterswet-vuurtoren	case2-telling-een-onder-de-drempel	T1	enkelvoudig		lazy	interpreter	true	true
+jutterswet-vuurtoren	case2-telling-een-onder-de-drempel	T1	enkelvoudig		lazy	generated	true	true
+jutterswet-vuurtoren	case2-telling-een-onder-de-drempel	T1	keurig		lazy	interpreter	false	false
+jutterswet-vuurtoren	case2-telling-een-onder-de-drempel	T1	keurig		lazy	generated	false	false
+jutterswet-vuurtoren	case3-lege-toren	T1	lampental		lazy	interpreter	0	0
+jutterswet-vuurtoren	case3-lege-toren	T1	lampental		lazy	generated	0	0
+jutterswet-vuurtoren	case3-lege-toren	T1	helder		lazy	interpreter	false	false
+jutterswet-vuurtoren	case3-lege-toren	T1	helder		lazy	generated	false	false
+jutterswet-vuurtoren	case3-lege-toren	T1	zuinig		lazy	interpreter	true	true
+jutterswet-vuurtoren	case3-lege-toren	T1	zuinig		lazy	generated	true	true
+jutterswet-vuurtoren	case3-lege-toren	T1	enkelvoudig		lazy	interpreter	false	false
+jutterswet-vuurtoren	case3-lege-toren	T1	enkelvoudig		lazy	generated	false	false
+jutterswet-vuurtoren	case3-lege-toren	T1	keurig		lazy	interpreter	false	false
+jutterswet-vuurtoren	case3-lege-toren	T1	keurig		lazy	generated	false	false
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T1	lampental		lazy	interpreter	3	3
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T1	lampental		lazy	generated	3	3
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T1	helder		lazy	interpreter	true	true
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T1	helder		lazy	generated	true	true
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T1	zuinig		lazy	interpreter	false	false
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T1	zuinig		lazy	generated	false	false
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T1	enkelvoudig		lazy	interpreter	false	false
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T1	enkelvoudig		lazy	generated	false	false
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T1	keurig		lazy	interpreter	false	false
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T1	keurig		lazy	generated	false	false
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T2	lampental		lazy	interpreter	1	1
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T2	lampental		lazy	generated	1	1
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T2	helder		lazy	interpreter	false	false
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T2	helder		lazy	generated	false	false
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T2	zuinig		lazy	interpreter	true	true
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T2	zuinig		lazy	generated	true	true
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T2	enkelvoudig		lazy	interpreter	true	true
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T2	enkelvoudig		lazy	generated	true	true
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T2	keurig		lazy	interpreter	false	false
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T2	keurig		lazy	generated	false	false
+jutterswet-vuurtoren	case5-leeg-lid-telt-niet-mee	T1	lampental		lazy	interpreter	2	2
+jutterswet-vuurtoren	case5-leeg-lid-telt-niet-mee	T1	lampental		lazy	generated	2	2
+jutterswet-vuurtoren	case5-leeg-lid-telt-niet-mee	T1	helder		lazy	interpreter	false	false
+jutterswet-vuurtoren	case5-leeg-lid-telt-niet-mee	T1	helder		lazy	generated	false	false
+jutterswet-vuurtoren	case5-leeg-lid-telt-niet-mee	T1	zuinig		lazy	interpreter	true	true
+jutterswet-vuurtoren	case5-leeg-lid-telt-niet-mee	T1	zuinig		lazy	generated	true	true
+jutterswet-vuurtoren	case5-leeg-lid-telt-niet-mee	T1	enkelvoudig		lazy	interpreter	false	false
+jutterswet-vuurtoren	case5-leeg-lid-telt-niet-mee	T1	enkelvoudig		lazy	generated	false	false
+jutterswet-vuurtoren	case5-leeg-lid-telt-niet-mee	T1	keurig		lazy	interpreter	false	false
+jutterswet-vuurtoren	case5-leeg-lid-telt-niet-mee	T1	keurig		lazy	generated	false	false
+jutterswet-vuurtoren	case1-telling-twee-op-de-drempel	T1	lampental		eager	interpreter	2	2
+jutterswet-vuurtoren	case1-telling-twee-op-de-drempel	T1	lampental		eager	generated	2	2
+jutterswet-vuurtoren	case1-telling-twee-op-de-drempel	T1	helder		eager	interpreter	true	true
+jutterswet-vuurtoren	case1-telling-twee-op-de-drempel	T1	helder		eager	generated	true	true
+jutterswet-vuurtoren	case1-telling-twee-op-de-drempel	T1	zuinig		eager	interpreter	false	false
+jutterswet-vuurtoren	case1-telling-twee-op-de-drempel	T1	zuinig		eager	generated	false	false
+jutterswet-vuurtoren	case1-telling-twee-op-de-drempel	T1	enkelvoudig		eager	interpreter	false	false
+jutterswet-vuurtoren	case1-telling-twee-op-de-drempel	T1	enkelvoudig		eager	generated	false	false
+jutterswet-vuurtoren	case1-telling-twee-op-de-drempel	T1	keurig		eager	interpreter	true	true
+jutterswet-vuurtoren	case1-telling-twee-op-de-drempel	T1	keurig		eager	generated	true	true
+jutterswet-vuurtoren	case2-telling-een-onder-de-drempel	T1	lampental		eager	interpreter	2	2
+jutterswet-vuurtoren	case2-telling-een-onder-de-drempel	T1	lampental		eager	generated	2	2
+jutterswet-vuurtoren	case2-telling-een-onder-de-drempel	T1	helder		eager	interpreter	false	false
+jutterswet-vuurtoren	case2-telling-een-onder-de-drempel	T1	helder		eager	generated	false	false
+jutterswet-vuurtoren	case2-telling-een-onder-de-drempel	T1	zuinig		eager	interpreter	true	true
+jutterswet-vuurtoren	case2-telling-een-onder-de-drempel	T1	zuinig		eager	generated	true	true
+jutterswet-vuurtoren	case2-telling-een-onder-de-drempel	T1	enkelvoudig		eager	interpreter	true	true
+jutterswet-vuurtoren	case2-telling-een-onder-de-drempel	T1	enkelvoudig		eager	generated	true	true
+jutterswet-vuurtoren	case2-telling-een-onder-de-drempel	T1	keurig		eager	interpreter	false	false
+jutterswet-vuurtoren	case2-telling-een-onder-de-drempel	T1	keurig		eager	generated	false	false
+jutterswet-vuurtoren	case3-lege-toren	T1	lampental		eager	interpreter	0	0
+jutterswet-vuurtoren	case3-lege-toren	T1	lampental		eager	generated	0	0
+jutterswet-vuurtoren	case3-lege-toren	T1	helder		eager	interpreter	false	false
+jutterswet-vuurtoren	case3-lege-toren	T1	helder		eager	generated	false	false
+jutterswet-vuurtoren	case3-lege-toren	T1	zuinig		eager	interpreter	true	true
+jutterswet-vuurtoren	case3-lege-toren	T1	zuinig		eager	generated	true	true
+jutterswet-vuurtoren	case3-lege-toren	T1	enkelvoudig		eager	interpreter	false	false
+jutterswet-vuurtoren	case3-lege-toren	T1	enkelvoudig		eager	generated	false	false
+jutterswet-vuurtoren	case3-lege-toren	T1	keurig		eager	interpreter	false	false
+jutterswet-vuurtoren	case3-lege-toren	T1	keurig		eager	generated	false	false
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T1	lampental		eager	interpreter	3	3
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T1	lampental		eager	generated	3	3
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T1	helder		eager	interpreter	true	true
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T1	helder		eager	generated	true	true
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T1	zuinig		eager	interpreter	false	false
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T1	zuinig		eager	generated	false	false
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T1	enkelvoudig		eager	interpreter	false	false
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T1	enkelvoudig		eager	generated	false	false
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T1	keurig		eager	interpreter	false	false
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T1	keurig		eager	generated	false	false
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T2	lampental		eager	interpreter	1	1
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T2	lampental		eager	generated	1	1
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T2	helder		eager	interpreter	false	false
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T2	helder		eager	generated	false	false
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T2	zuinig		eager	interpreter	true	true
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T2	zuinig		eager	generated	true	true
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T2	enkelvoudig		eager	interpreter	true	true
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T2	enkelvoudig		eager	generated	true	true
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T2	keurig		eager	interpreter	false	false
+jutterswet-vuurtoren	case4-filter-beslist-en-twee-torens	T2	keurig		eager	generated	false	false
+jutterswet-vuurtoren	case5-leeg-lid-telt-niet-mee	T1	lampental		eager	interpreter	2	2
+jutterswet-vuurtoren	case5-leeg-lid-telt-niet-mee	T1	lampental		eager	generated	2	2
+jutterswet-vuurtoren	case5-leeg-lid-telt-niet-mee	T1	helder		eager	interpreter	false	false
+jutterswet-vuurtoren	case5-leeg-lid-telt-niet-mee	T1	helder		eager	generated	false	false
+jutterswet-vuurtoren	case5-leeg-lid-telt-niet-mee	T1	zuinig		eager	interpreter	true	true
+jutterswet-vuurtoren	case5-leeg-lid-telt-niet-mee	T1	zuinig		eager	generated	true	true
+jutterswet-vuurtoren	case5-leeg-lid-telt-niet-mee	T1	enkelvoudig		eager	interpreter	false	false
+jutterswet-vuurtoren	case5-leeg-lid-telt-niet-mee	T1	enkelvoudig		eager	generated	false	false
+jutterswet-vuurtoren	case5-leeg-lid-telt-niet-mee	T1	keurig		eager	interpreter	false	false
+jutterswet-vuurtoren	case5-leeg-lid-telt-niet-mee	T1	keurig		eager	generated	false	false
+jutterswet-loodsgrens	case1-grens-vier	L1	loodstal		lazy	interpreter	3	3
+jutterswet-loodsgrens	case1-grens-vier	L1	loodstal		lazy	generated	3	3
+jutterswet-loodsgrens	case1-grens-vier	L1	bekwaam		lazy	interpreter	true	true
+jutterswet-loodsgrens	case1-grens-vier	L1	bekwaam		lazy	generated	true	true
+jutterswet-loodsgrens	case1-grens-vier	L1	onbekwaam		lazy	interpreter	false	false
+jutterswet-loodsgrens	case1-grens-vier	L1	onbekwaam		lazy	generated	false	false
+jutterswet-loodsgrens	case1-grens-vier	L1	merendeels		lazy	interpreter	true	true
+jutterswet-loodsgrens	case1-grens-vier	L1	merendeels		lazy	generated	true	true
+jutterswet-loodsgrens	case1-grens-vier	L1	gangbaar		lazy	interpreter	true	true
+jutterswet-loodsgrens	case1-grens-vier	L1	gangbaar		lazy	generated	true	true
+jutterswet-loodsgrens	case2-grens-zes-strikt	L1	loodstal		lazy	interpreter	3	3
+jutterswet-loodsgrens	case2-grens-zes-strikt	L1	loodstal		lazy	generated	3	3
+jutterswet-loodsgrens	case2-grens-zes-strikt	L1	bekwaam		lazy	interpreter	false	false
+jutterswet-loodsgrens	case2-grens-zes-strikt	L1	bekwaam		lazy	generated	false	false
+jutterswet-loodsgrens	case2-grens-zes-strikt	L1	onbekwaam		lazy	interpreter	false	false
+jutterswet-loodsgrens	case2-grens-zes-strikt	L1	onbekwaam		lazy	generated	false	false
+jutterswet-loodsgrens	case2-grens-zes-strikt	L1	merendeels		lazy	interpreter	false	false
+jutterswet-loodsgrens	case2-grens-zes-strikt	L1	merendeels		lazy	generated	false	false
+jutterswet-loodsgrens	case2-grens-zes-strikt	L1	gangbaar		lazy	interpreter	false	false
+jutterswet-loodsgrens	case2-grens-zes-strikt	L1	gangbaar		lazy	generated	false	false
+jutterswet-loodsgrens	case3-grens-negen	L1	loodstal		lazy	interpreter	3	3
+jutterswet-loodsgrens	case3-grens-negen	L1	loodstal		lazy	generated	3	3
+jutterswet-loodsgrens	case3-grens-negen	L1	bekwaam		lazy	interpreter	false	false
+jutterswet-loodsgrens	case3-grens-negen	L1	bekwaam		lazy	generated	false	false
+jutterswet-loodsgrens	case3-grens-negen	L1	onbekwaam		lazy	interpreter	true	true
+jutterswet-loodsgrens	case3-grens-negen	L1	onbekwaam		lazy	generated	true	true
+jutterswet-loodsgrens	case3-grens-negen	L1	merendeels		lazy	interpreter	false	false
+jutterswet-loodsgrens	case3-grens-negen	L1	merendeels		lazy	generated	false	false
+jutterswet-loodsgrens	case3-grens-negen	L1	gangbaar		lazy	interpreter	false	false
+jutterswet-loodsgrens	case3-grens-negen	L1	gangbaar		lazy	generated	false	false
+jutterswet-loodsgrens	case4-lege-post	L1	loodstal		lazy	interpreter	0	0
+jutterswet-loodsgrens	case4-lege-post	L1	loodstal		lazy	generated	0	0
+jutterswet-loodsgrens	case4-lege-post	L1	bekwaam		lazy	interpreter	true	true
+jutterswet-loodsgrens	case4-lege-post	L1	bekwaam		lazy	generated	true	true
+jutterswet-loodsgrens	case4-lege-post	L1	onbekwaam		lazy	interpreter	true	true
+jutterswet-loodsgrens	case4-lege-post	L1	onbekwaam		lazy	generated	true	true
+jutterswet-loodsgrens	case4-lege-post	L1	merendeels		lazy	interpreter	false	false
+jutterswet-loodsgrens	case4-lege-post	L1	merendeels		lazy	generated	false	false
+jutterswet-loodsgrens	case4-lege-post	L1	gangbaar		lazy	interpreter	true	true
+jutterswet-loodsgrens	case4-lege-post	L1	gangbaar		lazy	generated	true	true
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L1	loodstal		lazy	interpreter	2	2
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L1	loodstal		lazy	generated	2	2
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L1	bekwaam		lazy	interpreter	true	true
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L1	bekwaam		lazy	generated	true	true
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L1	onbekwaam		lazy	interpreter	false	false
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L1	onbekwaam		lazy	generated	false	false
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L1	merendeels		lazy	interpreter	true	true
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L1	merendeels		lazy	generated	true	true
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L1	gangbaar		lazy	interpreter	true	true
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L1	gangbaar		lazy	generated	true	true
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L2	loodstal		lazy	interpreter	2	2
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L2	loodstal		lazy	generated	2	2
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L2	bekwaam		lazy	interpreter	false	false
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L2	bekwaam		lazy	generated	false	false
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L2	onbekwaam		lazy	interpreter	true	true
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L2	onbekwaam		lazy	generated	true	true
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L2	merendeels		lazy	interpreter	false	false
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L2	merendeels		lazy	generated	false	false
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L2	gangbaar		lazy	interpreter	false	false
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L2	gangbaar		lazy	generated	false	false
+jutterswet-loodsgrens	case1-grens-vier	L1	loodstal		eager	interpreter	3	3
+jutterswet-loodsgrens	case1-grens-vier	L1	loodstal		eager	generated	3	3
+jutterswet-loodsgrens	case1-grens-vier	L1	bekwaam		eager	interpreter	true	true
+jutterswet-loodsgrens	case1-grens-vier	L1	bekwaam		eager	generated	true	true
+jutterswet-loodsgrens	case1-grens-vier	L1	onbekwaam		eager	interpreter	false	false
+jutterswet-loodsgrens	case1-grens-vier	L1	onbekwaam		eager	generated	false	false
+jutterswet-loodsgrens	case1-grens-vier	L1	merendeels		eager	interpreter	true	true
+jutterswet-loodsgrens	case1-grens-vier	L1	merendeels		eager	generated	true	true
+jutterswet-loodsgrens	case1-grens-vier	L1	gangbaar		eager	interpreter	true	true
+jutterswet-loodsgrens	case1-grens-vier	L1	gangbaar		eager	generated	true	true
+jutterswet-loodsgrens	case2-grens-zes-strikt	L1	loodstal		eager	interpreter	3	3
+jutterswet-loodsgrens	case2-grens-zes-strikt	L1	loodstal		eager	generated	3	3
+jutterswet-loodsgrens	case2-grens-zes-strikt	L1	bekwaam		eager	interpreter	false	false
+jutterswet-loodsgrens	case2-grens-zes-strikt	L1	bekwaam		eager	generated	false	false
+jutterswet-loodsgrens	case2-grens-zes-strikt	L1	onbekwaam		eager	interpreter	false	false
+jutterswet-loodsgrens	case2-grens-zes-strikt	L1	onbekwaam		eager	generated	false	false
+jutterswet-loodsgrens	case2-grens-zes-strikt	L1	merendeels		eager	interpreter	false	false
+jutterswet-loodsgrens	case2-grens-zes-strikt	L1	merendeels		eager	generated	false	false
+jutterswet-loodsgrens	case2-grens-zes-strikt	L1	gangbaar		eager	interpreter	false	false
+jutterswet-loodsgrens	case2-grens-zes-strikt	L1	gangbaar		eager	generated	false	false
+jutterswet-loodsgrens	case3-grens-negen	L1	loodstal		eager	interpreter	3	3
+jutterswet-loodsgrens	case3-grens-negen	L1	loodstal		eager	generated	3	3
+jutterswet-loodsgrens	case3-grens-negen	L1	bekwaam		eager	interpreter	false	false
+jutterswet-loodsgrens	case3-grens-negen	L1	bekwaam		eager	generated	false	false
+jutterswet-loodsgrens	case3-grens-negen	L1	onbekwaam		eager	interpreter	true	true
+jutterswet-loodsgrens	case3-grens-negen	L1	onbekwaam		eager	generated	true	true
+jutterswet-loodsgrens	case3-grens-negen	L1	merendeels		eager	interpreter	false	false
+jutterswet-loodsgrens	case3-grens-negen	L1	merendeels		eager	generated	false	false
+jutterswet-loodsgrens	case3-grens-negen	L1	gangbaar		eager	interpreter	false	false
+jutterswet-loodsgrens	case3-grens-negen	L1	gangbaar		eager	generated	false	false
+jutterswet-loodsgrens	case4-lege-post	L1	loodstal		eager	interpreter	0	0
+jutterswet-loodsgrens	case4-lege-post	L1	loodstal		eager	generated	0	0
+jutterswet-loodsgrens	case4-lege-post	L1	bekwaam		eager	interpreter	true	true
+jutterswet-loodsgrens	case4-lege-post	L1	bekwaam		eager	generated	true	true
+jutterswet-loodsgrens	case4-lege-post	L1	onbekwaam		eager	interpreter	true	true
+jutterswet-loodsgrens	case4-lege-post	L1	onbekwaam		eager	generated	true	true
+jutterswet-loodsgrens	case4-lege-post	L1	merendeels		eager	interpreter	false	false
+jutterswet-loodsgrens	case4-lege-post	L1	merendeels		eager	generated	false	false
+jutterswet-loodsgrens	case4-lege-post	L1	gangbaar		eager	interpreter	true	true
+jutterswet-loodsgrens	case4-lege-post	L1	gangbaar		eager	generated	true	true
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L1	loodstal		eager	interpreter	2	2
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L1	loodstal		eager	generated	2	2
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L1	bekwaam		eager	interpreter	true	true
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L1	bekwaam		eager	generated	true	true
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L1	onbekwaam		eager	interpreter	false	false
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L1	onbekwaam		eager	generated	false	false
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L1	merendeels		eager	interpreter	true	true
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L1	merendeels		eager	generated	true	true
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L1	gangbaar		eager	interpreter	true	true
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L1	gangbaar		eager	generated	true	true
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L2	loodstal		eager	interpreter	2	2
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L2	loodstal		eager	generated	2	2
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L2	bekwaam		eager	interpreter	false	false
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L2	bekwaam		eager	generated	false	false
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L2	onbekwaam		eager	interpreter	true	true
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L2	onbekwaam		eager	generated	true	true
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L2	merendeels		eager	interpreter	false	false
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L2	merendeels		eager	generated	false	false
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L2	gangbaar		eager	interpreter	false	false
+jutterswet-loodsgrens	case5-twee-posten-en-een-leeg-lid	L2	gangbaar		eager	generated	false	false
+jutterswet-ketenkwantor	case1-gedeelde-vondst-onder-de-drempel	J1	vondstrijk		lazy	interpreter	true	false
+jutterswet-ketenkwantor	case1-gedeelde-vondst-onder-de-drempel	J1	vondstrijk		lazy	generated	false	false
+jutterswet-ketenkwantor	case1-gedeelde-vondst-onder-de-drempel	J1	vondstarm		lazy	interpreter	false	true
+jutterswet-ketenkwantor	case1-gedeelde-vondst-onder-de-drempel	J1	vondstarm		lazy	generated	true	true
+jutterswet-ketenkwantor	case2-gedeelde-vondst-op-de-drempel	J1	vondstrijk		lazy	interpreter	true	true
+jutterswet-ketenkwantor	case2-gedeelde-vondst-op-de-drempel	J1	vondstrijk		lazy	generated	true	true
+jutterswet-ketenkwantor	case2-gedeelde-vondst-op-de-drempel	J1	vondstarm		lazy	interpreter	false	false
+jutterswet-ketenkwantor	case2-gedeelde-vondst-op-de-drempel	J1	vondstarm		lazy	generated	false	false
+jutterswet-ketenkwantor	case3-toets-beslist-mee	J1	vondstrijk		lazy	interpreter	true	false
+jutterswet-ketenkwantor	case3-toets-beslist-mee	J1	vondstrijk		lazy	generated	false	false
+jutterswet-ketenkwantor	case3-toets-beslist-mee	J1	vondstarm		lazy	interpreter	false	true
+jutterswet-ketenkwantor	case3-toets-beslist-mee	J1	vondstarm		lazy	generated	true	true
+jutterswet-ketenkwantor	case4-bereik-en-tweede-jutter	J1	vondstrijk		lazy	interpreter	true	false
+jutterswet-ketenkwantor	case4-bereik-en-tweede-jutter	J1	vondstrijk		lazy	generated	false	false
+jutterswet-ketenkwantor	case4-bereik-en-tweede-jutter	J1	vondstarm		lazy	interpreter	false	true
+jutterswet-ketenkwantor	case4-bereik-en-tweede-jutter	J1	vondstarm		lazy	generated	true	true
+jutterswet-ketenkwantor	case4-bereik-en-tweede-jutter	J2	vondstrijk		lazy	interpreter	true	true
+jutterswet-ketenkwantor	case4-bereik-en-tweede-jutter	J2	vondstrijk		lazy	generated	true	true
+jutterswet-ketenkwantor	case4-bereik-en-tweede-jutter	J2	vondstarm		lazy	interpreter	false	false
+jutterswet-ketenkwantor	case4-bereik-en-tweede-jutter	J2	vondstarm		lazy	generated	false	false
+jutterswet-ketenkwantor	case1-gedeelde-vondst-onder-de-drempel	J1	vondstrijk		eager	interpreter	true	false
+jutterswet-ketenkwantor	case1-gedeelde-vondst-onder-de-drempel	J1	vondstrijk		eager	generated	false	false
+jutterswet-ketenkwantor	case1-gedeelde-vondst-onder-de-drempel	J1	vondstarm		eager	interpreter	false	true
+jutterswet-ketenkwantor	case1-gedeelde-vondst-onder-de-drempel	J1	vondstarm		eager	generated	true	true
+jutterswet-ketenkwantor	case2-gedeelde-vondst-op-de-drempel	J1	vondstrijk		eager	interpreter	true	true
+jutterswet-ketenkwantor	case2-gedeelde-vondst-op-de-drempel	J1	vondstrijk		eager	generated	true	true
+jutterswet-ketenkwantor	case2-gedeelde-vondst-op-de-drempel	J1	vondstarm		eager	interpreter	false	false
+jutterswet-ketenkwantor	case2-gedeelde-vondst-op-de-drempel	J1	vondstarm		eager	generated	false	false
+jutterswet-ketenkwantor	case3-toets-beslist-mee	J1	vondstrijk		eager	interpreter	true	false
+jutterswet-ketenkwantor	case3-toets-beslist-mee	J1	vondstrijk		eager	generated	false	false
+jutterswet-ketenkwantor	case3-toets-beslist-mee	J1	vondstarm		eager	interpreter	false	true
+jutterswet-ketenkwantor	case3-toets-beslist-mee	J1	vondstarm		eager	generated	true	true
+jutterswet-ketenkwantor	case4-bereik-en-tweede-jutter	J1	vondstrijk		eager	interpreter	true	false
+jutterswet-ketenkwantor	case4-bereik-en-tweede-jutter	J1	vondstrijk		eager	generated	false	false
+jutterswet-ketenkwantor	case4-bereik-en-tweede-jutter	J1	vondstarm		eager	interpreter	false	true
+jutterswet-ketenkwantor	case4-bereik-en-tweede-jutter	J1	vondstarm		eager	generated	true	true
+jutterswet-ketenkwantor	case4-bereik-en-tweede-jutter	J2	vondstrijk		eager	interpreter	true	true
+jutterswet-ketenkwantor	case4-bereik-en-tweede-jutter	J2	vondstrijk		eager	generated	true	true
+jutterswet-ketenkwantor	case4-bereik-en-tweede-jutter	J2	vondstarm		eager	interpreter	false	false
+jutterswet-ketenkwantor	case4-bereik-en-tweede-jutter	J2	vondstarm		eager	generated	false	false
+jutterswet-rekenkamer	case1-berekend	J1	heffing		lazy	interpreter	70	70
+jutterswet-rekenkamer	case1-berekend	J1	heffing		lazy	generated	70	70
+jutterswet-rekenkamer	case2-andere-waarden	J2	heffing		lazy	interpreter	160	160
+jutterswet-rekenkamer	case2-andere-waarden	J2	heffing		lazy	generated	160	160
+jutterswet-rekenkamer	case2-andere-waarden	J3	heffing		lazy	interpreter	-15	-15
+jutterswet-rekenkamer	case2-andere-waarden	J3	heffing		lazy	generated	-15	-15
+jutterswet-rekenkamer	case3-lege-grondslag	J4	heffing		lazy	interpreter	leeg	leeg
+jutterswet-rekenkamer	case3-lege-grondslag	J4	heffing		lazy	generated	leeg	leeg
+jutterswet-rekenkamer	case3-lege-grondslag	J5	heffing		lazy	interpreter	60	60
+jutterswet-rekenkamer	case3-lege-grondslag	J5	heffing		lazy	generated	60	60
+jutterswet-rekenkamer	case4-koppeling-op-de-gemunte-zijde	R1	heffing		lazy	interpreter	fout	6
+jutterswet-rekenkamer	case4-koppeling-op-de-gemunte-zijde	R1	heffing		lazy	generated	6	6
+jutterswet-rekenkamer	case4-koppeling-op-de-gemunte-zijde	J1	heffing		lazy	interpreter	fout	6
+jutterswet-rekenkamer	case4-koppeling-op-de-gemunte-zijde	J1	heffing		lazy	generated	fout	6
+jutterswet-rekenkamer	case1-berekend	J1	heffing		eager	interpreter	70	70
+jutterswet-rekenkamer	case1-berekend	J1	heffing		eager	generated	fout	70
+jutterswet-rekenkamer	case2-andere-waarden	J2	heffing		eager	interpreter	fout	160
+jutterswet-rekenkamer	case2-andere-waarden	J2	heffing		eager	generated	fout	160
+jutterswet-rekenkamer	case2-andere-waarden	J3	heffing		eager	interpreter	fout	-15
+jutterswet-rekenkamer	case2-andere-waarden	J3	heffing		eager	generated	fout	-15
+jutterswet-rekenkamer	case3-lege-grondslag	J4	heffing		eager	interpreter	fout	leeg
+jutterswet-rekenkamer	case3-lege-grondslag	J4	heffing		eager	generated	fout	leeg
+jutterswet-rekenkamer	case3-lege-grondslag	J5	heffing		eager	interpreter	fout	60
+jutterswet-rekenkamer	case3-lege-grondslag	J5	heffing		eager	generated	fout	60
+jutterswet-rekenkamer	case4-koppeling-op-de-gemunte-zijde	R1	heffing		eager	interpreter	fout	6
+jutterswet-rekenkamer	case4-koppeling-op-de-gemunte-zijde	R1	heffing		eager	generated	fout	6
+jutterswet-rekenkamer	case4-koppeling-op-de-gemunte-zijde	J1	heffing		eager	interpreter	fout	6
+jutterswet-rekenkamer	case4-koppeling-op-de-gemunte-zijde	J1	heffing		eager	generated	fout	6
+jutterswet-bergingstoezicht	case	J1	bergingsaandeel		lazy	interpreter	60	60
+jutterswet-bergingstoezicht	case	J1	bergingsaandeel		lazy	generated	60	60
+jutterswet-bergingstoezicht	case	J2	bergingsaandeel		lazy	interpreter	40	40
+jutterswet-bergingstoezicht	case	J2	bergingsaandeel		lazy	generated	40	40
+jutterswet-bergingstoezicht	case	J1	toezichtopbrengst		lazy	interpreter	140	140
+jutterswet-bergingstoezicht	case	J1	toezichtopbrengst		lazy	generated	140	140
+jutterswet-bergingstoezicht	case	J2	toezichtopbrengst		lazy	interpreter	0	0
+jutterswet-bergingstoezicht	case	J2	toezichtopbrengst		lazy	generated	0	0
+jutterswet-bergingstoezicht	case	J1	bergingsaandeel		eager	interpreter	60	60
+jutterswet-bergingstoezicht	case	J1	bergingsaandeel		eager	generated	60	60
+jutterswet-bergingstoezicht	case	J2	bergingsaandeel		eager	interpreter	40	40
+jutterswet-bergingstoezicht	case	J2	bergingsaandeel		eager	generated	40	40
+jutterswet-bergingstoezicht	case	J1	toezichtopbrengst		eager	interpreter	140	140
+jutterswet-bergingstoezicht	case	J1	toezichtopbrengst		eager	generated	140	140
+jutterswet-bergingstoezicht	case	J2	toezichtopbrengst		eager	interpreter	0	0
+jutterswet-bergingstoezicht	case	J2	toezichtopbrengst		eager	generated	0	0
+jutterswet-voorwaardedeling	case	J1	bergdeel		lazy	interpreter	75	75
+jutterswet-voorwaardedeling	case	J1	bergdeel		lazy	generated	75	75
+jutterswet-voorwaardedeling	case	J2	bergdeel		lazy	interpreter	25	25
+jutterswet-voorwaardedeling	case	J2	bergdeel		lazy	generated	25	25
+jutterswet-voorwaardedeling	case	J3	bergdeel		lazy	interpreter	leeg	leeg
+jutterswet-voorwaardedeling	case	J3	bergdeel		lazy	generated	leeg	leeg
+jutterswet-voorwaardedeling	case	J4	bergdeel		lazy	interpreter	leeg	leeg
+jutterswet-voorwaardedeling	case	J4	bergdeel		lazy	generated	leeg	leeg
+jutterswet-voorwaardedeling	case	J1	bergdeel		eager	interpreter	75	75
+jutterswet-voorwaardedeling	case	J1	bergdeel		eager	generated	75	75
+jutterswet-voorwaardedeling	case	J2	bergdeel		eager	interpreter	25	25
+jutterswet-voorwaardedeling	case	J2	bergdeel		eager	generated	25	25
+jutterswet-voorwaardedeling	case	J3	bergdeel		eager	interpreter	leeg	leeg
+jutterswet-voorwaardedeling	case	J3	bergdeel		eager	generated	leeg	leeg
+jutterswet-voorwaardedeling	case	J4	bergdeel		eager	interpreter	leeg	leeg
+jutterswet-voorwaardedeling	case	J4	bergdeel		eager	generated	leeg	leeg
+jutterswet-gelijkdeling	case	J1	veilingdeel		lazy	interpreter	30	30
+jutterswet-gelijkdeling	case	J1	veilingdeel		lazy	generated	30	30
+jutterswet-gelijkdeling	case	J2	veilingdeel		lazy	interpreter	30	30
+jutterswet-gelijkdeling	case	J2	veilingdeel		lazy	generated	30	30
+jutterswet-gelijkdeling	case	J3	veilingdeel		lazy	interpreter	30	30
+jutterswet-gelijkdeling	case	J3	veilingdeel		lazy	generated	30	30
+jutterswet-gelijkdeling	case	V1	veilingrestant		lazy	interpreter	0	0
+jutterswet-gelijkdeling	case	V1	veilingrestant		lazy	generated	0	0
+jutterswet-gelijkdeling	case2-restant	J1	veilingdeel		lazy	interpreter	500	500
+jutterswet-gelijkdeling	case2-restant	J1	veilingdeel		lazy	generated	500	500
+jutterswet-gelijkdeling	case2-restant	J2	veilingdeel		lazy	interpreter	500	500
+jutterswet-gelijkdeling	case2-restant	J2	veilingdeel		lazy	generated	500	500
+jutterswet-gelijkdeling	case2-restant	V1	veilingrestant		lazy	interpreter	1	1
+jutterswet-gelijkdeling	case2-restant	V1	veilingrestant		lazy	generated	1	1
+jutterswet-gelijkdeling	case2-restant	V2	veilingrestant		lazy	interpreter	40	leeg
+jutterswet-gelijkdeling	case2-restant	V2	veilingrestant		lazy	generated	40	leeg
+jutterswet-gelijkdeling	case	J1	veilingdeel		eager	interpreter	30	30
+jutterswet-gelijkdeling	case	J1	veilingdeel		eager	generated	30	30
+jutterswet-gelijkdeling	case	J2	veilingdeel		eager	interpreter	30	30
+jutterswet-gelijkdeling	case	J2	veilingdeel		eager	generated	30	30
+jutterswet-gelijkdeling	case	J3	veilingdeel		eager	interpreter	30	30
+jutterswet-gelijkdeling	case	J3	veilingdeel		eager	generated	30	30
+jutterswet-gelijkdeling	case	V1	veilingrestant		eager	interpreter	0	0
+jutterswet-gelijkdeling	case	V1	veilingrestant		eager	generated	0	0
+jutterswet-gelijkdeling	case2-restant	J1	veilingdeel		eager	interpreter	500	500
+jutterswet-gelijkdeling	case2-restant	J1	veilingdeel		eager	generated	500	500
+jutterswet-gelijkdeling	case2-restant	J2	veilingdeel		eager	interpreter	500	500
+jutterswet-gelijkdeling	case2-restant	J2	veilingdeel		eager	generated	500	500
+jutterswet-gelijkdeling	case2-restant	V1	veilingrestant		eager	interpreter	1	1
+jutterswet-gelijkdeling	case2-restant	V1	veilingrestant		eager	generated	1	1
+jutterswet-gelijkdeling	case2-restant	V2	veilingrestant		eager	interpreter	40	leeg
+jutterswet-gelijkdeling	case2-restant	V2	veilingrestant		eager	generated	40	leeg
+jutterswet-rangdeling	case	J1	toegewezen capaciteit		lazy	interpreter	fout	50
+jutterswet-rangdeling	case	J1	toegewezen capaciteit		lazy	generated	fout	50
+jutterswet-rangdeling	case	J2	toegewezen capaciteit		lazy	interpreter	fout	50
+jutterswet-rangdeling	case	J2	toegewezen capaciteit		lazy	generated	fout	50
+jutterswet-rangdeling	case	J3	toegewezen capaciteit		lazy	interpreter	fout	1
+jutterswet-rangdeling	case	J3	toegewezen capaciteit		lazy	generated	fout	1
+jutterswet-rangdeling	case	J4	toegewezen capaciteit		lazy	interpreter	fout	0
+jutterswet-rangdeling	case	J4	toegewezen capaciteit		lazy	generated	fout	0
+jutterswet-rangdeling	case	K1	restcapaciteit		lazy	interpreter	fout	0
+jutterswet-rangdeling	case	K1	restcapaciteit		lazy	generated	fout	0
+jutterswet-rangdeling	case2-lege-pot	J1	toegewezen capaciteit		lazy	interpreter	fout	leeg
+jutterswet-rangdeling	case2-lege-pot	J1	toegewezen capaciteit		lazy	generated	leeg	leeg
+jutterswet-rangdeling	case2-lege-pot	K1	restcapaciteit		lazy	interpreter	fout	leeg
+jutterswet-rangdeling	case2-lege-pot	K1	restcapaciteit		lazy	generated	leeg	leeg
+jutterswet-rangdeling	case2-lege-pot	J5	toegewezen capaciteit		lazy	interpreter	30	30
+jutterswet-rangdeling	case2-lege-pot	J5	toegewezen capaciteit		lazy	generated	30	30
+jutterswet-rangdeling	case2-lege-pot	J6	toegewezen capaciteit		lazy	interpreter	30	30
+jutterswet-rangdeling	case2-lege-pot	J6	toegewezen capaciteit		lazy	generated	30	30
+jutterswet-rangdeling	case2-lege-pot	K2	restcapaciteit		lazy	interpreter	0	0
+jutterswet-rangdeling	case2-lege-pot	K2	restcapaciteit		lazy	generated	0	0
+jutterswet-rangdeling	case3-negatieve-pot	J1	toegewezen capaciteit		lazy	interpreter	fout	0
+jutterswet-rangdeling	case3-negatieve-pot	J1	toegewezen capaciteit		lazy	generated	fout	0
+jutterswet-rangdeling	case3-negatieve-pot	J2	toegewezen capaciteit		lazy	interpreter	fout	0
+jutterswet-rangdeling	case3-negatieve-pot	J2	toegewezen capaciteit		lazy	generated	fout	0
+jutterswet-rangdeling	case3-negatieve-pot	K1	restcapaciteit		lazy	interpreter	fout	-50
+jutterswet-rangdeling	case3-negatieve-pot	K1	restcapaciteit		lazy	generated	0	-50
+jutterswet-rangdeling	case	J1	toegewezen capaciteit		eager	interpreter	fout	50
+jutterswet-rangdeling	case	J1	toegewezen capaciteit		eager	generated	fout	50
+jutterswet-rangdeling	case	J2	toegewezen capaciteit		eager	interpreter	fout	50
+jutterswet-rangdeling	case	J2	toegewezen capaciteit		eager	generated	fout	50
+jutterswet-rangdeling	case	J3	toegewezen capaciteit		eager	interpreter	fout	1
+jutterswet-rangdeling	case	J3	toegewezen capaciteit		eager	generated	fout	1
+jutterswet-rangdeling	case	J4	toegewezen capaciteit		eager	interpreter	fout	0
+jutterswet-rangdeling	case	J4	toegewezen capaciteit		eager	generated	fout	0
+jutterswet-rangdeling	case	K1	restcapaciteit		eager	interpreter	fout	0
+jutterswet-rangdeling	case	K1	restcapaciteit		eager	generated	fout	0
+jutterswet-rangdeling	case2-lege-pot	J1	toegewezen capaciteit		eager	interpreter	fout	leeg
+jutterswet-rangdeling	case2-lege-pot	J1	toegewezen capaciteit		eager	generated	leeg	leeg
+jutterswet-rangdeling	case2-lege-pot	K1	restcapaciteit		eager	interpreter	fout	leeg
+jutterswet-rangdeling	case2-lege-pot	K1	restcapaciteit		eager	generated	leeg	leeg
+jutterswet-rangdeling	case2-lege-pot	J5	toegewezen capaciteit		eager	interpreter	fout	30
+jutterswet-rangdeling	case2-lege-pot	J5	toegewezen capaciteit		eager	generated	30	30
+jutterswet-rangdeling	case2-lege-pot	J6	toegewezen capaciteit		eager	interpreter	fout	30
+jutterswet-rangdeling	case2-lege-pot	J6	toegewezen capaciteit		eager	generated	30	30
+jutterswet-rangdeling	case2-lege-pot	K2	restcapaciteit		eager	interpreter	fout	0
+jutterswet-rangdeling	case2-lege-pot	K2	restcapaciteit		eager	generated	0	0
+jutterswet-rangdeling	case3-negatieve-pot	J1	toegewezen capaciteit		eager	interpreter	fout	0
+jutterswet-rangdeling	case3-negatieve-pot	J1	toegewezen capaciteit		eager	generated	fout	0
+jutterswet-rangdeling	case3-negatieve-pot	J2	toegewezen capaciteit		eager	interpreter	fout	0
+jutterswet-rangdeling	case3-negatieve-pot	J2	toegewezen capaciteit		eager	generated	fout	0
+jutterswet-rangdeling	case3-negatieve-pot	K1	restcapaciteit		eager	interpreter	fout	-50
+jutterswet-rangdeling	case3-negatieve-pot	K1	restcapaciteit		eager	generated	0	-50
+jutterswet-mastsein	case	M1	seinaantal		lazy	interpreter	3	3
+jutterswet-mastsein	case	M1	seinaantal		lazy	generated	3	3
+jutterswet-mastsein	case	V1	vakseinaantal		lazy	interpreter	2	2
+jutterswet-mastsein	case	V1	vakseinaantal		lazy	generated	2	2
+jutterswet-mastsein	case	M1	seinaantal		eager	interpreter	3	3
+jutterswet-mastsein	case	M1	seinaantal		eager	generated	3	3
+jutterswet-mastsein	case	V1	vakseinaantal		eager	interpreter	2	2
+jutterswet-mastsein	case	V1	vakseinaantal		eager	generated	2	2
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	afgewezen		lazy	interpreter	true	true
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	afgewezen		lazy	generated	true	true
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	roleEmpty:penningbesluit		lazy	interpreter	0	0
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	roleEmpty:penningbesluit		lazy	generated	0	0
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	roleCount:penningbesluit		lazy	interpreter	0	0
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	roleCount:penningbesluit		lazy	generated	0	0
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	roleEmpty:oorkonde		lazy	interpreter	0	0
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	roleEmpty:oorkonde		lazy	generated	0	0
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	roleCount:oorkonde		lazy	interpreter	0	0
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	roleCount:oorkonde		lazy	generated	0	0
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	roleEmpty:toegewezen haven		lazy	interpreter	0	0
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	roleEmpty:toegewezen haven		lazy	generated	0	0
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	roleTarget:thuishaven		lazy	interpreter	H1	H1
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	roleTarget:thuishaven		lazy	generated	H1	H1
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	H1	roleEmpty:aangewezen jutter		lazy	interpreter	0	0
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	H1	roleEmpty:aangewezen jutter		lazy	generated	0	0
+jutterswet-rolverwachting	case2-enkele-creatie-zonder-oorkonde-of-haventoewijzing	J1	afgewezen		lazy	interpreter	false	false
+jutterswet-rolverwachting	case2-enkele-creatie-zonder-oorkonde-of-haventoewijzing	J1	afgewezen		lazy	generated	false	false
+jutterswet-rolverwachting	case2-enkele-creatie-zonder-oorkonde-of-haventoewijzing	J1	roleCount:penningbesluit		lazy	interpreter	1	1
+jutterswet-rolverwachting	case2-enkele-creatie-zonder-oorkonde-of-haventoewijzing	J1	roleCount:penningbesluit		lazy	generated	1	1
+jutterswet-rolverwachting	case2-enkele-creatie-zonder-oorkonde-of-haventoewijzing	J1	roleEmpty:oorkonde		lazy	interpreter	0	0
+jutterswet-rolverwachting	case2-enkele-creatie-zonder-oorkonde-of-haventoewijzing	J1	roleEmpty:oorkonde		lazy	generated	0	0
+jutterswet-rolverwachting	case2-enkele-creatie-zonder-oorkonde-of-haventoewijzing	J1	roleEmpty:toegewezen haven		lazy	interpreter	0	0
+jutterswet-rolverwachting	case2-enkele-creatie-zonder-oorkonde-of-haventoewijzing	J1	roleEmpty:toegewezen haven		lazy	generated	0	0
+jutterswet-rolverwachting	case2-enkele-creatie-zonder-oorkonde-of-haventoewijzing	H1	roleEmpty:aangewezen jutter		lazy	interpreter	0	0
+jutterswet-rolverwachting	case2-enkele-creatie-zonder-oorkonde-of-haventoewijzing	H1	roleEmpty:aangewezen jutter		lazy	generated	0	0
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J1	roleCount:penningbesluit		lazy	interpreter	2	2
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J1	roleCount:penningbesluit		lazy	generated	2	2
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J1	roleCount:oorkonde		lazy	interpreter	1	1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J1	roleCount:oorkonde		lazy	generated	1	1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J1	roleTarget:toegewezen haven		lazy	interpreter	H1	H1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J1	roleTarget:toegewezen haven		lazy	generated	H1	H1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	H1	roleCount:aangewezen jutter		lazy	interpreter	1	1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	H1	roleCount:aangewezen jutter		lazy	generated	1	1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J1	roleCount:strandmaat		lazy	interpreter	1	1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J1	roleCount:strandmaat		lazy	generated	1	1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J2	roleCount:strandmaat		lazy	interpreter	1	1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J2	roleCount:strandmaat		lazy	generated	1	1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J3	roleEmpty:strandmaat		lazy	interpreter	0	0
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J3	roleEmpty:strandmaat		lazy	generated	0	0
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J2	afgewezen		lazy	interpreter	true	true
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J2	afgewezen		lazy	generated	true	true
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J2	roleEmpty:penningbesluit		lazy	interpreter	0	0
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J2	roleEmpty:penningbesluit		lazy	generated	0	0
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J2	roleEmpty:toegewezen haven		lazy	interpreter	0	0
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J2	roleEmpty:toegewezen haven		lazy	generated	0	0
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J3	roleTarget:oorkonde		lazy	interpreter	O1	O1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J3	roleTarget:oorkonde		lazy	generated	O1	O1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J3	roleCount:penningbesluit		lazy	interpreter	1	1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J3	roleCount:penningbesluit		lazy	generated	1	1
+jutterswet-rolverwachting	case4-zelfrelatie-vergunningketen-naast-creatie	J1	roleCount:penningbesluit		lazy	interpreter	1	1
+jutterswet-rolverwachting	case4-zelfrelatie-vergunningketen-naast-creatie	J1	roleCount:penningbesluit		lazy	generated	1	1
+jutterswet-rolverwachting	case4-zelfrelatie-vergunningketen-naast-creatie	V1	roleEmpty:vorige vergunning		lazy	interpreter	0	0
+jutterswet-rolverwachting	case4-zelfrelatie-vergunningketen-naast-creatie	V1	roleEmpty:vorige vergunning		lazy	generated	0	0
+jutterswet-rolverwachting	case4-zelfrelatie-vergunningketen-naast-creatie	V1	roleTarget:volgende vergunning		lazy	interpreter	V2	V2
+jutterswet-rolverwachting	case4-zelfrelatie-vergunningketen-naast-creatie	V1	roleTarget:volgende vergunning		lazy	generated	V2	V2
+jutterswet-rolverwachting	case4-zelfrelatie-vergunningketen-naast-creatie	V2	roleTarget:vorige vergunning		lazy	interpreter	V1	V1
+jutterswet-rolverwachting	case4-zelfrelatie-vergunningketen-naast-creatie	V2	roleTarget:vorige vergunning		lazy	generated	V1	V1
+jutterswet-rolverwachting	case4-zelfrelatie-vergunningketen-naast-creatie	V2	roleEmpty:volgende vergunning		lazy	interpreter	0	0
+jutterswet-rolverwachting	case4-zelfrelatie-vergunningketen-naast-creatie	V2	roleEmpty:volgende vergunning		lazy	generated	0	0
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	afgewezen		eager	interpreter	true	true
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	afgewezen		eager	generated	true	true
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	roleEmpty:penningbesluit		eager	interpreter	0	0
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	roleEmpty:penningbesluit		eager	generated	0	0
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	roleCount:penningbesluit		eager	interpreter	0	0
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	roleCount:penningbesluit		eager	generated	0	0
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	roleEmpty:oorkonde		eager	interpreter	0	0
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	roleEmpty:oorkonde		eager	generated	0	0
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	roleCount:oorkonde		eager	interpreter	0	0
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	roleCount:oorkonde		eager	generated	0	0
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	roleEmpty:toegewezen haven		eager	interpreter	0	0
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	roleEmpty:toegewezen haven		eager	generated	0	0
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	roleTarget:thuishaven		eager	interpreter	H1	H1
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	J1	roleTarget:thuishaven		eager	generated	H1	H1
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	H1	roleEmpty:aangewezen jutter		eager	interpreter	0	0
+jutterswet-rolverwachting	case1-geen-creatie-onder-drempel	H1	roleEmpty:aangewezen jutter		eager	generated	0	0
+jutterswet-rolverwachting	case2-enkele-creatie-zonder-oorkonde-of-haventoewijzing	J1	afgewezen		eager	interpreter	false	false
+jutterswet-rolverwachting	case2-enkele-creatie-zonder-oorkonde-of-haventoewijzing	J1	afgewezen		eager	generated	false	false
+jutterswet-rolverwachting	case2-enkele-creatie-zonder-oorkonde-of-haventoewijzing	J1	roleCount:penningbesluit		eager	interpreter	1	1
+jutterswet-rolverwachting	case2-enkele-creatie-zonder-oorkonde-of-haventoewijzing	J1	roleCount:penningbesluit		eager	generated	2	1
+jutterswet-rolverwachting	case2-enkele-creatie-zonder-oorkonde-of-haventoewijzing	J1	roleEmpty:oorkonde		eager	interpreter	0	0
+jutterswet-rolverwachting	case2-enkele-creatie-zonder-oorkonde-of-haventoewijzing	J1	roleEmpty:oorkonde		eager	generated	0	0
+jutterswet-rolverwachting	case2-enkele-creatie-zonder-oorkonde-of-haventoewijzing	J1	roleEmpty:toegewezen haven		eager	interpreter	0	0
+jutterswet-rolverwachting	case2-enkele-creatie-zonder-oorkonde-of-haventoewijzing	J1	roleEmpty:toegewezen haven		eager	generated	0	0
+jutterswet-rolverwachting	case2-enkele-creatie-zonder-oorkonde-of-haventoewijzing	H1	roleEmpty:aangewezen jutter		eager	interpreter	0	0
+jutterswet-rolverwachting	case2-enkele-creatie-zonder-oorkonde-of-haventoewijzing	H1	roleEmpty:aangewezen jutter		eager	generated	0	0
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J1	roleCount:penningbesluit		eager	interpreter	fout	2
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J1	roleCount:penningbesluit		eager	generated	fout	2
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J1	roleCount:oorkonde		eager	interpreter	fout	1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J1	roleCount:oorkonde		eager	generated	fout	1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J1	roleTarget:toegewezen haven		eager	interpreter	fout	H1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J1	roleTarget:toegewezen haven		eager	generated	fout	H1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	H1	roleCount:aangewezen jutter		eager	interpreter	fout	1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	H1	roleCount:aangewezen jutter		eager	generated	fout	1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J1	roleCount:strandmaat		eager	interpreter	fout	1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J1	roleCount:strandmaat		eager	generated	fout	1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J2	roleCount:strandmaat		eager	interpreter	fout	1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J2	roleCount:strandmaat		eager	generated	fout	1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J3	roleEmpty:strandmaat		eager	interpreter	fout	0
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J3	roleEmpty:strandmaat		eager	generated	fout	0
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J2	afgewezen		eager	interpreter	fout	true
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J2	afgewezen		eager	generated	fout	true
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J2	roleEmpty:penningbesluit		eager	interpreter	fout	0
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J2	roleEmpty:penningbesluit		eager	generated	fout	0
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J2	roleEmpty:toegewezen haven		eager	interpreter	fout	0
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J2	roleEmpty:toegewezen haven		eager	generated	fout	0
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J3	roleTarget:oorkonde		eager	interpreter	fout	O1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J3	roleTarget:oorkonde		eager	generated	fout	O1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J3	roleCount:penningbesluit		eager	interpreter	fout	1
+jutterswet-rolverwachting	case3-meervoudige-creatie-feitcreatie-en-strandmaten	J3	roleCount:penningbesluit		eager	generated	fout	1
+jutterswet-rolverwachting	case4-zelfrelatie-vergunningketen-naast-creatie	J1	roleCount:penningbesluit		eager	interpreter	1	1
+jutterswet-rolverwachting	case4-zelfrelatie-vergunningketen-naast-creatie	J1	roleCount:penningbesluit		eager	generated	2	1
+jutterswet-rolverwachting	case4-zelfrelatie-vergunningketen-naast-creatie	V1	roleEmpty:vorige vergunning		eager	interpreter	0	0
+jutterswet-rolverwachting	case4-zelfrelatie-vergunningketen-naast-creatie	V1	roleEmpty:vorige vergunning		eager	generated	0	0
+jutterswet-rolverwachting	case4-zelfrelatie-vergunningketen-naast-creatie	V1	roleTarget:volgende vergunning		eager	interpreter	V2	V2
+jutterswet-rolverwachting	case4-zelfrelatie-vergunningketen-naast-creatie	V1	roleTarget:volgende vergunning		eager	generated	V2	V2
+jutterswet-rolverwachting	case4-zelfrelatie-vergunningketen-naast-creatie	V2	roleTarget:vorige vergunning		eager	interpreter	V1	V1
+jutterswet-rolverwachting	case4-zelfrelatie-vergunningketen-naast-creatie	V2	roleTarget:vorige vergunning		eager	generated	V1	V1
+jutterswet-rolverwachting	case4-zelfrelatie-vergunningketen-naast-creatie	V2	roleEmpty:volgende vergunning		eager	interpreter	0	0
+jutterswet-rolverwachting	case4-zelfrelatie-vergunningketen-naast-creatie	V2	roleEmpty:volgende vergunning		eager	generated	0	0
+jutterswet-keurcriteria	case1-binnen-de-drempels	V1	oud		lazy	interpreter	true	true
+jutterswet-keurcriteria	case1-binnen-de-drempels	V1	oud		lazy	generated	true	true
+jutterswet-keurcriteria	case1-binnen-de-drempels	V2	oud		lazy	interpreter	true	true
+jutterswet-keurcriteria	case1-binnen-de-drempels	V2	oud		lazy	generated	true	true
+jutterswet-keurcriteria	case1-binnen-de-drempels	V3	oud		lazy	interpreter	true	true
+jutterswet-keurcriteria	case1-binnen-de-drempels	V3	oud		lazy	generated	true	true
+jutterswet-keurcriteria	case1-binnen-de-drempels	V1	keurig		lazy	interpreter	true	true
+jutterswet-keurcriteria	case1-binnen-de-drempels	V1	keurig		lazy	generated	true	true
+jutterswet-keurcriteria	case1-binnen-de-drempels	V2	keurig		lazy	interpreter	true	true
+jutterswet-keurcriteria	case1-binnen-de-drempels	V2	keurig		lazy	generated	true	true
+jutterswet-keurcriteria	case1-binnen-de-drempels	V3	keurig		lazy	interpreter	true	true
+jutterswet-keurcriteria	case1-binnen-de-drempels	V3	keurig		lazy	generated	true	true
+jutterswet-keurcriteria	case1-binnen-de-drempels	V1	consistent		lazy	interpreter	consistent	consistent
+jutterswet-keurcriteria	case1-binnen-de-drempels	V1	consistent		lazy	generated	consistent	consistent
+jutterswet-keurcriteria	case1-binnen-de-drempels	V2	consistent		lazy	interpreter	consistent	consistent
+jutterswet-keurcriteria	case1-binnen-de-drempels	V2	consistent		lazy	generated	consistent	consistent
+jutterswet-keurcriteria	case1-binnen-de-drempels	V3	consistent		lazy	interpreter	consistent	consistent
+jutterswet-keurcriteria	case1-binnen-de-drempels	V3	consistent		lazy	generated	consistent	consistent
+jutterswet-keurcriteria	case2-over-de-drempels	V4	oud		lazy	interpreter	false	false
+jutterswet-keurcriteria	case2-over-de-drempels	V4	oud		lazy	generated	false	false
+jutterswet-keurcriteria	case2-over-de-drempels	V5	oud		lazy	interpreter	false	false
+jutterswet-keurcriteria	case2-over-de-drempels	V5	oud		lazy	generated	false	false
+jutterswet-keurcriteria	case2-over-de-drempels	V6	oud		lazy	interpreter	true	true
+jutterswet-keurcriteria	case2-over-de-drempels	V6	oud		lazy	generated	true	true
+jutterswet-keurcriteria	case2-over-de-drempels	V7	oud		lazy	interpreter	true	true
+jutterswet-keurcriteria	case2-over-de-drempels	V7	oud		lazy	generated	true	true
+jutterswet-keurcriteria	case2-over-de-drempels	V4	keurig		lazy	interpreter	false	false
+jutterswet-keurcriteria	case2-over-de-drempels	V4	keurig		lazy	generated	false	false
+jutterswet-keurcriteria	case2-over-de-drempels	V5	keurig		lazy	interpreter	false	false
+jutterswet-keurcriteria	case2-over-de-drempels	V5	keurig		lazy	generated	false	false
+jutterswet-keurcriteria	case2-over-de-drempels	V6	keurig		lazy	interpreter	false	false
+jutterswet-keurcriteria	case2-over-de-drempels	V6	keurig		lazy	generated	false	false
+jutterswet-keurcriteria	case2-over-de-drempels	V7	keurig		lazy	interpreter	true	true
+jutterswet-keurcriteria	case2-over-de-drempels	V7	keurig		lazy	generated	true	true
+jutterswet-keurcriteria	case2-over-de-drempels	V4	inconsistent:keuring naar ten minste twee criteria		lazy	interpreter	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V4	inconsistent:keuring naar ten minste twee criteria		lazy	generated	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V5	inconsistent:keuring naar ten minste twee criteria		lazy	interpreter	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V5	inconsistent:keuring naar ten minste twee criteria		lazy	generated	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V6	inconsistent:keuring naar ten hoogste een criterium		lazy	interpreter	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V6	inconsistent:keuring naar ten hoogste een criterium		lazy	generated	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V4	inconsistent:keuring naar precies een criterium		lazy	interpreter	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V4	inconsistent:keuring naar precies een criterium		lazy	generated	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V5	inconsistent:keuring naar precies een criterium		lazy	interpreter	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V5	inconsistent:keuring naar precies een criterium		lazy	generated	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V6	inconsistent:keuring naar precies een criterium		lazy	interpreter	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V6	inconsistent:keuring naar precies een criterium		lazy	generated	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V7	inconsistent:keuring naar precies een criterium		lazy	interpreter	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V7	inconsistent:keuring naar precies een criterium		lazy	generated	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V7	inconsistent:keuring naar geen criterium		lazy	interpreter	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V7	inconsistent:keuring naar geen criterium		lazy	generated	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V4	inconsistent:keuring naar een samengesteld criterium		lazy	interpreter	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V4	inconsistent:keuring naar een samengesteld criterium		lazy	generated	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V5	inconsistent:keuring naar een samengesteld criterium		lazy	interpreter	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V5	inconsistent:keuring naar een samengesteld criterium		lazy	generated	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V6	inconsistent:keuring naar een samengesteld criterium		lazy	interpreter	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V6	inconsistent:keuring naar een samengesteld criterium		lazy	generated	inconsistent	inconsistent
+jutterswet-keurcriteria	case1-binnen-de-drempels	V1	oud		eager	interpreter	true	true
+jutterswet-keurcriteria	case1-binnen-de-drempels	V1	oud		eager	generated	true	true
+jutterswet-keurcriteria	case1-binnen-de-drempels	V2	oud		eager	interpreter	true	true
+jutterswet-keurcriteria	case1-binnen-de-drempels	V2	oud		eager	generated	true	true
+jutterswet-keurcriteria	case1-binnen-de-drempels	V3	oud		eager	interpreter	true	true
+jutterswet-keurcriteria	case1-binnen-de-drempels	V3	oud		eager	generated	true	true
+jutterswet-keurcriteria	case1-binnen-de-drempels	V1	keurig		eager	interpreter	true	true
+jutterswet-keurcriteria	case1-binnen-de-drempels	V1	keurig		eager	generated	true	true
+jutterswet-keurcriteria	case1-binnen-de-drempels	V2	keurig		eager	interpreter	true	true
+jutterswet-keurcriteria	case1-binnen-de-drempels	V2	keurig		eager	generated	true	true
+jutterswet-keurcriteria	case1-binnen-de-drempels	V3	keurig		eager	interpreter	true	true
+jutterswet-keurcriteria	case1-binnen-de-drempels	V3	keurig		eager	generated	true	true
+jutterswet-keurcriteria	case1-binnen-de-drempels	V1	consistent		eager	interpreter	consistent	consistent
+jutterswet-keurcriteria	case1-binnen-de-drempels	V1	consistent		eager	generated	consistent	consistent
+jutterswet-keurcriteria	case1-binnen-de-drempels	V2	consistent		eager	interpreter	consistent	consistent
+jutterswet-keurcriteria	case1-binnen-de-drempels	V2	consistent		eager	generated	consistent	consistent
+jutterswet-keurcriteria	case1-binnen-de-drempels	V3	consistent		eager	interpreter	consistent	consistent
+jutterswet-keurcriteria	case1-binnen-de-drempels	V3	consistent		eager	generated	consistent	consistent
+jutterswet-keurcriteria	case2-over-de-drempels	V4	oud		eager	interpreter	false	false
+jutterswet-keurcriteria	case2-over-de-drempels	V4	oud		eager	generated	false	false
+jutterswet-keurcriteria	case2-over-de-drempels	V5	oud		eager	interpreter	false	false
+jutterswet-keurcriteria	case2-over-de-drempels	V5	oud		eager	generated	false	false
+jutterswet-keurcriteria	case2-over-de-drempels	V6	oud		eager	interpreter	true	true
+jutterswet-keurcriteria	case2-over-de-drempels	V6	oud		eager	generated	true	true
+jutterswet-keurcriteria	case2-over-de-drempels	V7	oud		eager	interpreter	true	true
+jutterswet-keurcriteria	case2-over-de-drempels	V7	oud		eager	generated	true	true
+jutterswet-keurcriteria	case2-over-de-drempels	V4	keurig		eager	interpreter	false	false
+jutterswet-keurcriteria	case2-over-de-drempels	V4	keurig		eager	generated	false	false
+jutterswet-keurcriteria	case2-over-de-drempels	V5	keurig		eager	interpreter	false	false
+jutterswet-keurcriteria	case2-over-de-drempels	V5	keurig		eager	generated	false	false
+jutterswet-keurcriteria	case2-over-de-drempels	V6	keurig		eager	interpreter	false	false
+jutterswet-keurcriteria	case2-over-de-drempels	V6	keurig		eager	generated	false	false
+jutterswet-keurcriteria	case2-over-de-drempels	V7	keurig		eager	interpreter	true	true
+jutterswet-keurcriteria	case2-over-de-drempels	V7	keurig		eager	generated	true	true
+jutterswet-keurcriteria	case2-over-de-drempels	V4	inconsistent:keuring naar ten minste twee criteria		eager	interpreter	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V4	inconsistent:keuring naar ten minste twee criteria		eager	generated	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V5	inconsistent:keuring naar ten minste twee criteria		eager	interpreter	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V5	inconsistent:keuring naar ten minste twee criteria		eager	generated	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V6	inconsistent:keuring naar ten hoogste een criterium		eager	interpreter	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V6	inconsistent:keuring naar ten hoogste een criterium		eager	generated	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V4	inconsistent:keuring naar precies een criterium		eager	interpreter	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V4	inconsistent:keuring naar precies een criterium		eager	generated	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V5	inconsistent:keuring naar precies een criterium		eager	interpreter	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V5	inconsistent:keuring naar precies een criterium		eager	generated	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V6	inconsistent:keuring naar precies een criterium		eager	interpreter	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V6	inconsistent:keuring naar precies een criterium		eager	generated	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V7	inconsistent:keuring naar precies een criterium		eager	interpreter	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V7	inconsistent:keuring naar precies een criterium		eager	generated	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V7	inconsistent:keuring naar geen criterium		eager	interpreter	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V7	inconsistent:keuring naar geen criterium		eager	generated	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V4	inconsistent:keuring naar een samengesteld criterium		eager	interpreter	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V4	inconsistent:keuring naar een samengesteld criterium		eager	generated	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V5	inconsistent:keuring naar een samengesteld criterium		eager	interpreter	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V5	inconsistent:keuring naar een samengesteld criterium		eager	generated	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V6	inconsistent:keuring naar een samengesteld criterium		eager	interpreter	inconsistent	inconsistent
+jutterswet-keurcriteria	case2-over-de-drempels	V6	inconsistent:keuring naar een samengesteld criterium		eager	generated	inconsistent	inconsistent
+jutterswet-uniciteit-drie-bronnen	case1-botsing	S1	inconsistent:eenmalige reekscode		lazy	interpreter	inconsistent	inconsistent
+jutterswet-uniciteit-drie-bronnen	case1-botsing	S1	inconsistent:eenmalige reekscode		lazy	generated	inconsistent	inconsistent
+jutterswet-uniciteit-drie-bronnen	case1-botsing	D1	inconsistent:eenmalige reekscode		lazy	interpreter	inconsistent	inconsistent
+jutterswet-uniciteit-drie-bronnen	case1-botsing	D1	inconsistent:eenmalige reekscode		lazy	generated	inconsistent	inconsistent
+jutterswet-uniciteit-drie-bronnen	case2-zonder-botsing	S1	consistent		lazy	interpreter	consistent	consistent
+jutterswet-uniciteit-drie-bronnen	case2-zonder-botsing	S1	consistent		lazy	generated	consistent	consistent
+jutterswet-uniciteit-drie-bronnen	case2-zonder-botsing	W1	consistent		lazy	interpreter	consistent	consistent
+jutterswet-uniciteit-drie-bronnen	case2-zonder-botsing	W1	consistent		lazy	generated	consistent	consistent
+jutterswet-uniciteit-drie-bronnen	case2-zonder-botsing	D1	consistent		lazy	interpreter	consistent	consistent
+jutterswet-uniciteit-drie-bronnen	case2-zonder-botsing	D1	consistent		lazy	generated	consistent	consistent
+jutterswet-uniciteit-drie-bronnen	case1-botsing	S1	inconsistent:eenmalige reekscode		eager	interpreter	fout	inconsistent
+jutterswet-uniciteit-drie-bronnen	case1-botsing	S1	inconsistent:eenmalige reekscode		eager	generated	geen box	inconsistent
+jutterswet-uniciteit-drie-bronnen	case1-botsing	D1	inconsistent:eenmalige reekscode		eager	interpreter	fout	inconsistent
+jutterswet-uniciteit-drie-bronnen	case1-botsing	D1	inconsistent:eenmalige reekscode		eager	generated	geen box	inconsistent
+jutterswet-uniciteit-drie-bronnen	case2-zonder-botsing	S1	consistent		eager	interpreter	consistent	consistent
+jutterswet-uniciteit-drie-bronnen	case2-zonder-botsing	S1	consistent		eager	generated	consistent	consistent
+jutterswet-uniciteit-drie-bronnen	case2-zonder-botsing	W1	consistent		eager	interpreter	consistent	consistent
+jutterswet-uniciteit-drie-bronnen	case2-zonder-botsing	W1	consistent		eager	generated	consistent	consistent
+jutterswet-uniciteit-drie-bronnen	case2-zonder-botsing	D1	consistent		eager	interpreter	consistent	consistent
+jutterswet-uniciteit-drie-bronnen	case2-zonder-botsing	D1	consistent		eager	generated	consistent	consistent
+jutterswet-saldotoezicht	case1-een-negatief-saldo	J1	inconsistent:controle saldo		lazy	interpreter	inconsistent	inconsistent
+jutterswet-saldotoezicht	case1-een-negatief-saldo	J1	inconsistent:controle saldo		lazy	generated	inconsistent	inconsistent
+jutterswet-saldotoezicht	case1-een-negatief-saldo	D1	verscherpt		lazy	interpreter	false	true
+jutterswet-saldotoezicht	case1-een-negatief-saldo	D1	verscherpt		lazy	generated	false	true
+jutterswet-saldotoezicht	case1-een-negatief-saldo	D2	verscherpt		lazy	interpreter	false	true
+jutterswet-saldotoezicht	case1-een-negatief-saldo	D2	verscherpt		lazy	generated	false	true
+jutterswet-saldotoezicht	case2-geen-negatief-saldo	J1	consistent		lazy	interpreter	consistent	consistent
+jutterswet-saldotoezicht	case2-geen-negatief-saldo	J1	consistent		lazy	generated	consistent	consistent
+jutterswet-saldotoezicht	case2-geen-negatief-saldo	J2	consistent		lazy	interpreter	consistent	consistent
+jutterswet-saldotoezicht	case2-geen-negatief-saldo	J2	consistent		lazy	generated	consistent	consistent
+jutterswet-saldotoezicht	case2-geen-negatief-saldo	D1	verscherpt		lazy	interpreter	false	false
+jutterswet-saldotoezicht	case2-geen-negatief-saldo	D1	verscherpt		lazy	generated	false	false
+jutterswet-saldotoezicht	case2-geen-negatief-saldo	D2	verscherpt		lazy	interpreter	false	false
+jutterswet-saldotoezicht	case2-geen-negatief-saldo	D2	verscherpt		lazy	generated	false	false
+jutterswet-saldotoezicht	case1-een-negatief-saldo	J1	inconsistent:controle saldo		eager	interpreter	inconsistent	inconsistent
+jutterswet-saldotoezicht	case1-een-negatief-saldo	J1	inconsistent:controle saldo		eager	generated	inconsistent	inconsistent
+jutterswet-saldotoezicht	case1-een-negatief-saldo	D1	verscherpt		eager	interpreter	false	true
+jutterswet-saldotoezicht	case1-een-negatief-saldo	D1	verscherpt		eager	generated	false	true
+jutterswet-saldotoezicht	case1-een-negatief-saldo	D2	verscherpt		eager	interpreter	false	true
+jutterswet-saldotoezicht	case1-een-negatief-saldo	D2	verscherpt		eager	generated	false	true
+jutterswet-saldotoezicht	case2-geen-negatief-saldo	J1	consistent		eager	interpreter	consistent	consistent
+jutterswet-saldotoezicht	case2-geen-negatief-saldo	J1	consistent		eager	generated	consistent	consistent
+jutterswet-saldotoezicht	case2-geen-negatief-saldo	J2	consistent		eager	interpreter	consistent	consistent
+jutterswet-saldotoezicht	case2-geen-negatief-saldo	J2	consistent		eager	generated	consistent	consistent
+jutterswet-saldotoezicht	case2-geen-negatief-saldo	D1	verscherpt		eager	interpreter	false	false
+jutterswet-saldotoezicht	case2-geen-negatief-saldo	D1	verscherpt		eager	generated	false	false
+jutterswet-saldotoezicht	case2-geen-negatief-saldo	D2	verscherpt		eager	interpreter	false	false
+jutterswet-saldotoezicht	case2-geen-negatief-saldo	D2	verscherpt		eager	generated	false	false
+jutterswet-erflijn	case	W1	erfvolgeraantal		lazy	interpreter	1	3
+jutterswet-erflijn	case	W1	erfvolgeraantal		lazy	generated	2	3
+jutterswet-erflijn	case	W2	erfvolgeraantal		lazy	interpreter	1	2
+jutterswet-erflijn	case	W2	erfvolgeraantal		lazy	generated	2	2
+jutterswet-erflijn	case	W3	erfvolgeraantal		lazy	interpreter	1	1
+jutterswet-erflijn	case	W3	erfvolgeraantal		lazy	generated	1	1
+jutterswet-erflijn	case	W4	erfvolgeraantal		lazy	interpreter	0	0
+jutterswet-erflijn	case	W4	erfvolgeraantal		lazy	generated	0	0
+jutterswet-erflijn	case	W1	erfvolgeraantal		eager	interpreter	3	3
+jutterswet-erflijn	case	W1	erfvolgeraantal		eager	generated	2	3
+jutterswet-erflijn	case	W2	erfvolgeraantal		eager	interpreter	2	2
+jutterswet-erflijn	case	W2	erfvolgeraantal		eager	generated	2	2
+jutterswet-erflijn	case	W3	erfvolgeraantal		eager	interpreter	1	1
+jutterswet-erflijn	case	W3	erfvolgeraantal		eager	generated	1	1
+jutterswet-erflijn	case	W4	erfvolgeraantal		eager	interpreter	0	0
+jutterswet-erflijn	case	W4	erfvolgeraantal		eager	generated	0	0
+jutterswet-wachtersketen	case1	W1	opvolgerrang		lazy	interpreter	fout	2
+jutterswet-wachtersketen	case1	W1	opvolgerrang		lazy	generated	2	2
+jutterswet-wachtersketen	case1	*	inconsistent:rangdetector		lazy	interpreter	inconsistent	inconsistent
+jutterswet-wachtersketen	case1	*	inconsistent:rangdetector		lazy	generated	geen box	inconsistent
+jutterswet-wachtersketen	case2	W2	opvolgerrang		lazy	interpreter	fout	5
+jutterswet-wachtersketen	case2	W2	opvolgerrang		lazy	generated	5	5
+jutterswet-wachtersketen	case2	W3	opvolgerrang		lazy	interpreter	fout	0
+jutterswet-wachtersketen	case2	W3	opvolgerrang		lazy	generated	0	0
+jutterswet-wachtersketen	case2	W3	inconsistent:rangdetector		lazy	interpreter	fout	inconsistent
+jutterswet-wachtersketen	case2	W3	inconsistent:rangdetector		lazy	generated	inconsistent	inconsistent
+jutterswet-wachtersketen	case1	W1	opvolgerrang		eager	interpreter	2	2
+jutterswet-wachtersketen	case1	W1	opvolgerrang		eager	generated	fout	2
+jutterswet-wachtersketen	case1	*	inconsistent:rangdetector		eager	interpreter	consistent	inconsistent
+jutterswet-wachtersketen	case1	*	inconsistent:rangdetector		eager	generated	fout	inconsistent
+jutterswet-wachtersketen	case2	W2	opvolgerrang		eager	interpreter	fout	5
+jutterswet-wachtersketen	case2	W2	opvolgerrang		eager	generated	fout	5
+jutterswet-wachtersketen	case2	W3	opvolgerrang		eager	interpreter	fout	0
+jutterswet-wachtersketen	case2	W3	opvolgerrang		eager	generated	fout	0
+jutterswet-wachtersketen	case2	W3	inconsistent:rangdetector		eager	interpreter	fout	inconsistent
+jutterswet-wachtersketen	case2	W3	inconsistent:rangdetector		eager	generated	fout	inconsistent

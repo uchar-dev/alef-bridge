@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.uchar.alef.preflight.DivergenceDetector.NamedCase;
 import dev.uchar.alef.preflight.Finding;
 import dev.uchar.alef.preflight.PreflightChecker;
+import dev.uchar.alef.translate.AlefProfiles.OutputProfile;
 import dev.uchar.alef.translate.AlefProfiles.RouteMode;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -232,7 +233,7 @@ final class PreflightTest {
     }
     Path goldenRoot = optRoot.get();
 
-    // 1. Supported first- and second-slice goldens must pass --check
+    // 1. Supported first-, second-, and third-slice goldens must pass --check
     List<String> supported =
         List.of(
             "anchor/jutterswet-jutheffing",
@@ -258,7 +259,31 @@ final class PreflightTest {
             "jutterswet-registratienummer",
             "jutterswet-vervaltermijn",
             "jutterswet-fout-op-tussenstand",
-            "synth3-barrierebezit");
+            "synth3-barrierebezit",
+            // Snede 3: relations, aggregations, quantifiers, creations, allocations, consistency, uniqueness, recursion
+            "jutterswet-wachtploeg",
+            "jutterswet-aanmelderkrediet",
+            "anchor-depth-two",
+            "anchor-forms",
+            "jutterswet-peildatum",
+            "jutterswet-sluitsom",
+            "jutterswet-gevuldetelling",
+            "jutterswet-vondstunie",
+            "jutterswet-keurunie",
+            "jutterswet-vuurtoren",
+            "jutterswet-loodsgrens",
+            "jutterswet-ketenkwantor",
+            "anchor/jutterswet-rekenkamer",
+            "anchor/jutterswet-bergingstoezicht",
+            "jutterswet-voorwaardedeling",
+            "jutterswet-gelijkdeling",
+            "jutterswet-rangdeling",
+            "jutterswet-mastsein",
+            "jutterswet-keurcriteria",
+            "jutterswet-uniciteit-drie-bronnen",
+            "jutterswet-saldotoezicht",
+            "anchor/jutterswet-erflijn",
+            "anchor/jutterswet-wachtersketen");
     for (String rel : supported) {
       Path dir = goldenRoot.resolve(rel);
       JsonNode ir = MAPPER.readTree(dir.resolve("ir.json").toFile());
@@ -269,7 +294,20 @@ final class PreflightTest {
       }
     }
 
-    // 2. Divergence warnings must appear on the known classes (slice 1 & slice 2)
+    // roleCount > 0 passes in ORACLE profile and is refused in clean MODEL profile
+    Path rolVerwDir = goldenRoot.resolve("jutterswet-rolverwachting");
+    JsonNode rolVerwIr = MAPPER.readTree(rolVerwDir.resolve("ir.json").toFile());
+    List<NamedCase> rolVerwCases = loadDirCases(rolVerwDir);
+    assertTrue(
+        checker.check(rolVerwIr, rolVerwCases, RouteMode.LAZY, OutputProfile.ORACLE).ok(),
+        "jutterswet-rolverwachting must pass in ORACLE profile");
+    PreflightChecker.Result rolModelRes =
+        checker.check(rolVerwIr, rolVerwCases, RouteMode.LAZY, OutputProfile.MODEL);
+    assertFalse(rolModelRes.ok(), "jutterswet-rolverwachting must be refused in clean MODEL profile");
+    assertTrue(
+        rolModelRes.errors().stream().anyMatch(f -> "ALF-UNSUP-MODEL-ROLE-COUNT".equals(f.code())));
+
+    // 2. Divergence warnings must appear on the known classes (slice 1, slice 2, slice 3)
     PreflightChecker.Result waarderingRes =
         checker.check(
             MAPPER.readTree(goldenRoot.resolve("anchor/jutterswet-waardering-v0vorm/ir.json").toFile()),
@@ -315,6 +353,74 @@ final class PreflightTest {
     assertTrue(
         vervalRes.warnings().stream().anyMatch(f -> "ALF-DIV-FRAC-DURATION".equals(f.code())));
 
+    // Snede 3 measured divergence warnings
+    assertTrue(
+        checker
+            .check(
+                MAPPER.readTree(goldenRoot.resolve("jutterswet-vondstunie/ir.json").toFile()),
+                List.of(),
+                RouteMode.LAZY)
+            .warnings()
+            .stream()
+            .anyMatch(f -> "ALF-DIV-UNION-MULTISETS".equals(f.code())));
+    assertTrue(
+        checker
+            .check(
+                MAPPER.readTree(goldenRoot.resolve("jutterswet-ketenkwantor/ir.json").toFile()),
+                List.of(),
+                RouteMode.LAZY)
+            .warnings()
+            .stream()
+            .anyMatch(f -> "ALF-DIV-MULTIHOP-QUANTIFIER".equals(f.code())));
+    PreflightChecker.Result rekenEagerRes =
+        checker.check(
+            MAPPER.readTree(goldenRoot.resolve("anchor/jutterswet-rekenkamer/ir.json").toFile()),
+            List.of(),
+            RouteMode.EAGER);
+    assertTrue(
+        rekenEagerRes.warnings().stream()
+            .anyMatch(f -> "ALF-DIV-TO-ONE-CREATION".equals(f.code())));
+    assertTrue(
+        rekenEagerRes.warnings().stream()
+            .anyMatch(f -> "ALF-DIV-EAGER-OBJECT-CREATION".equals(f.code())));
+    assertTrue(
+        checker
+            .check(
+                MAPPER.readTree(goldenRoot.resolve("jutterswet-rangdeling/ir.json").toFile()),
+                List.of(),
+                RouteMode.LAZY)
+            .warnings()
+            .stream()
+            .anyMatch(f -> "ALF-DIV-ALLOCATION-EDGE".equals(f.code())));
+    assertTrue(
+        checker
+            .check(
+                MAPPER.readTree(goldenRoot.resolve("jutterswet-saldotoezicht/ir.json").toFile()),
+                List.of(),
+                RouteMode.LAZY)
+            .warnings()
+            .stream()
+            .anyMatch(f -> "ALF-DIV-REGELVERSIE-SCOPE".equals(f.code())));
+    assertTrue(
+        checker
+            .check(
+                MAPPER.readTree(goldenRoot.resolve("anchor/jutterswet-erflijn/ir.json").toFile()),
+                List.of(),
+                RouteMode.LAZY)
+            .warnings()
+            .stream()
+            .anyMatch(f -> "ALF-DIV-RECURSIVE-FACT-CREATION".equals(f.code())));
+    assertTrue(
+        checker
+            .check(
+                MAPPER.readTree(
+                    goldenRoot.resolve("jutterswet-uniciteit-drie-bronnen/ir.json").toFile()),
+                List.of(),
+                RouteMode.EAGER)
+            .warnings()
+            .stream()
+            .anyMatch(f -> "ALF-DIV-EAGER-UNIQUENESS".equals(f.code())));
+
     // 3. Hard-refused goldens across every mandatory category
     record RefusedCase(String rel, String expectedCode) {}
     List<RefusedCase> refused =
@@ -331,7 +437,7 @@ final class PreflightTest {
             new RefusedCase("anchor/jutterswet-beschikkingsom", "ALF-EXT-FUNCTIONAL"),
             new RefusedCase("anchor/jutterswet-vondstdossier", "ALF-EXT-FUNCTIONAL"),
             new RefusedCase("anchor/jutterswet-tariefstelling", "ALF-EXT-FUNCTIONAL"),
-            new RefusedCase("anchor/jutterswet-bergingstoezicht", "ALF-SLICE-RULE-KIND"),
+            new RefusedCase("jutterswet-creatie-per-dag", "ALF-UNSUP-TIMELINE-CREATION"),
             new RefusedCase("anchor/jutterswet-aanmeldquotum", "ALF-SLICE-EXPR"),
             new RefusedCase("anchor/jutterswet-taxatie", "ALF-UNSUP-DIVIDED-BY-ABS"),
             new RefusedCase("anchor/jutterswet-jutleeftijd", "ALF-UNSUP-DURATION-QUARTER"),
@@ -351,6 +457,42 @@ final class PreflightTest {
       assertTrue(
           res.errors().stream().allMatch(f -> f.jsonPointer() != null && f.jsonPointer().startsWith("/")),
           rc.rel() + " must provide RFC 6901 JSON pointers on every finding");
+    }
+
+    // 4. All 6 WF-128 timeline Allocation negatives must be hard-refused with ALF-UNSUP-TIMELINE-ALLOCATION
+    Path negativeRoot = goldenRoot.getParent().resolve("negative");
+    if (Files.isDirectory(negativeRoot)) {
+      for (String wf :
+          List.of(
+              "wf128-source-attribute",
+              "wf128-target-attribute",
+              "wf128-ratio-attribute",
+              "wf128-maximum-attribute",
+              "wf128-ordering-attribute",
+              "wf128-remainder-attribute")) {
+        Path wfIr = negativeRoot.resolve(wf).resolve("ir.json");
+        if (Files.isRegularFile(wfIr)) {
+          PreflightChecker.Result res =
+              checker.check(MAPPER.readTree(wfIr.toFile()), List.of(), RouteMode.LAZY);
+          assertFalse(res.ok(), wf + " must be refused");
+          assertTrue(
+              res.errors().stream().anyMatch(f -> "ALF-UNSUP-TIMELINE-ALLOCATION".equals(f.code())),
+              wf + " expected ALF-UNSUP-TIMELINE-ALLOCATION but got " + res.errors());
+        }
+      }
+    }
+
+    // 5. Runtime-fault 'inconsistent' on non-consistency rule in case file must be refused
+    Path faultDir = goldenRoot.resolve("anchor-once-per-member");
+    if (Files.isDirectory(faultDir)) {
+      PreflightChecker.Result faultRes =
+          checker.check(
+              MAPPER.readTree(faultDir.resolve("ir.json").toFile()),
+              loadDirCases(faultDir),
+              RouteMode.LAZY);
+      assertFalse(faultRes.ok());
+      assertTrue(
+          faultRes.errors().stream().anyMatch(f -> "ALF-SLICE-CASE-FAULT".equals(f.code())));
     }
   }
 
@@ -545,5 +687,172 @@ final class PreflightTest {
                 f ->
                     "ALF-EXT-FUNCTIONAL".equals(f.code())
                         && "/rules/rules/5/versions/0/value".equals(f.jsonPointer())));
+  }
+
+  @Test
+  void slice3RefusesTimelineCreationAllocationK3AndModelRoleCount() throws Exception {
+    // 1. Timeline ObjectCreation + Timeline Allocation + FactType role complete:true (offline JSON)
+    JsonNode badSlice3 =
+        MAPPER.readTree(
+            """
+            {
+              "format": "uchar-ir-v1",
+              "model": {
+                "objectTypes": [
+                  {
+                    "node": "ObjectType", "name": "Kustpost", "animate": false, "plural": "Kustposten",
+                    "attributes": [
+                      {"node": "Attribute", "name": "pot", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}, "timeline": "per maand"}
+                    ],
+                    "characteristics": []
+                  },
+                  {
+                    "node": "ObjectType", "name": "Jutter", "animate": true, "plural": "Jutters",
+                    "attributes": [
+                      {"node": "Attribute", "name": "aandeel", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                      {"node": "Attribute", "name": "dagwaarde", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}, "timeline": "per dag"}
+                    ],
+                    "characteristics": []
+                  }
+                ],
+                "factTypes": [
+                  {
+                    "node": "FactType", "name": "indeling", "reciprocal": false,
+                    "roles": [
+                      {"node": "Role", "name": "post", "plural": "posten", "objectType": "Kustpost", "many": false, "complete": true},
+                      {"node": "Role", "name": "jutter", "plural": "jutters", "objectType": "Jutter", "many": true}
+                    ]
+                  }
+                ],
+                "parameters": [], "domains": [], "unitSystems": [], "dimensions": [],
+                "timelines": [
+                  {"node": "Timeline", "name": "per maand", "granularity": "month"},
+                  {"node": "Timeline", "name": "per dag", "granularity": "day"}
+                ],
+                "dayKinds": []
+              },
+              "rules": {
+                "rules": [], "dayKindDefinitions": [],
+                "objectCreations": [
+                  {
+                    "node": "ObjectCreation", "name": "maak jutter",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "subject": "Kustpost",
+                      "createdType": "Jutter",
+                      "connectingRole": {"factType": "indeling", "role": "jutter"},
+                      "assignments": [
+                        {"node": "MemberAssignment", "member": "dagwaarde", "value": {"node": "Literal", "value": {"number": "5"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}}
+                      ]
+                    }]
+                  }
+                ],
+                "allocations": [
+                  {
+                    "node": "Allocation", "name": "verdeel pot",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "sourceType": "Kustpost",
+                      "sourceAttribute": "pot",
+                      "targetType": "Jutter",
+                      "targetAttribute": "aandeel",
+                      "connectingRole": {"factType": "indeling", "role": "jutter"},
+                      "method": "equal"
+                    }]
+                  }
+                ],
+                "consistencies": [], "uniquenesses": [], "factCreations": [],
+                "startPointDeterminations": [], "ruleGroups": []
+              },
+              "diagnostics": []
+            }
+            """);
+
+    PreflightChecker.Result irRes = checker.check(badSlice3, List.of(), RouteMode.LAZY);
+    assertFalse(irRes.ok());
+    assertTrue(
+        irRes.errors().stream()
+            .anyMatch(
+                f ->
+                    "ALF-K3-COMPLETE-INPUT".equals(f.code())
+                        && "/model/factTypes/0/roles/0/complete".equals(f.jsonPointer())));
+    assertTrue(
+        irRes.errors().stream()
+            .anyMatch(
+                f ->
+                    "ALF-UNSUP-TIMELINE-CREATION".equals(f.code())
+                        && "/rules/objectCreations/0/versions/0/assignments/0"
+                            .equals(f.jsonPointer())));
+    assertTrue(
+        irRes.errors().stream()
+            .anyMatch(
+                f ->
+                    "ALF-UNSUP-TIMELINE-ALLOCATION".equals(f.code())
+                        && "/rules/allocations/0/versions/0/sourceAttribute"
+                            .equals(f.jsonPointer())));
+
+    // 2. K3 case input/expected fields + MODEL roleCount + non-consistency fault
+    JsonNode cleanRelIr =
+        MAPPER.readTree(
+            """
+            {
+              "format": "uchar-ir-v1",
+              "model": {
+                "objectTypes": [
+                  {"node": "ObjectType", "name": "Jutter", "animate": true, "plural": "Jutters", "attributes": [], "characteristics": []},
+                  {"node": "ObjectType", "name": "Boot", "animate": false, "plural": "Boten", "attributes": [], "characteristics": []}
+                ],
+                "factTypes": [
+                  {
+                    "node": "FactType", "name": "vloot", "reciprocal": false,
+                    "roles": [
+                      {"node": "Role", "name": "jutter", "plural": "jutters", "objectType": "Jutter", "many": false},
+                      {"node": "Role", "name": "boot", "plural": "boten", "objectType": "Boot", "many": true}
+                    ]
+                  }
+                ],
+                "parameters": [], "domains": [], "unitSystems": [], "dimensions": [], "timelines": [], "dayKinds": []
+              },
+              "rules": {
+                "rules": [], "dayKindDefinitions": [], "objectCreations": [], "allocations": [],
+                "consistencies": [], "uniquenesses": [], "factCreations": [],
+                "startPointDeterminations": [], "ruleGroups": []
+              },
+              "diagnostics": []
+            }
+            """);
+
+    JsonNode badCase =
+        MAPPER.readTree(
+            """
+            {
+              "format": "uchar-case-v0",
+              "asOfDate": "2025-07-01",
+              "input": {
+                "instances": [
+                  {
+                    "label": "J1", "objectType": "Jutter",
+                    "attributes": {}, "roles": {}, "characteristics": [],
+                    "rolesEmpty": ["boot"], "rolesClosed": ["boot"]
+                  }
+                ],
+                "parameters": {}
+              },
+              "expected": [
+                {"kind": "roleCount", "label": "J1", "role": "boot", "count": 1},
+                {"kind": "roleOpen", "label": "J1", "role": "boot"},
+                {"kind": "inconsistent", "rule": "niet-bestaande-regel", "label": "J1", "code": "EF-005"}
+              ]
+            }
+            """);
+
+    PreflightChecker.Result caseRes =
+        checker.check(
+            cleanRelIr, List.of(new NamedCase("case-k3.json", badCase)), RouteMode.LAZY, OutputProfile.MODEL);
+    assertFalse(caseRes.ok());
+    Set<String> codes = caseRes.errors().stream().map(Finding::code).collect(Collectors.toSet());
+    assertTrue(codes.contains("ALF-K3-COMPLETE-INPUT"));
+    assertTrue(codes.contains("ALF-UNSUP-MODEL-ROLE-COUNT"));
+    assertTrue(codes.contains("ALF-SLICE-CASE-FAULT"));
   }
 }

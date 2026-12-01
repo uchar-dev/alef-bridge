@@ -206,7 +206,7 @@ public final class AlefTranslatorMain {
       JsonNode ir = MAPPER.readTree(doc.irPath().toFile());
       List<NamedCase> cases = loadCases(doc.casePaths());
       for (RouteMode mode : modes) {
-        PreflightChecker.Result res = checker.check(ir, cases, mode);
+        PreflightChecker.Result res = checker.check(ir, cases, mode, profile);
         if (!res.ok()) {
           allOk = false;
           System.err.println("FAIL " + doc.name() + " (route=" + mode.cliName() + "):");

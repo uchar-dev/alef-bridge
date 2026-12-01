@@ -4,12 +4,15 @@ import com.fasterxml.jackson.databind.JsonNode;
 import dev.uchar.alef.mps.MpsModelBuilder;
 import dev.uchar.alef.preflight.DivergenceDetector.NamedCase;
 import dev.uchar.alef.preflight.Finding.Severity;
+import dev.uchar.alef.translate.AlefProfiles.OutputProfile;
 import dev.uchar.alef.translate.AlefProfiles.RouteMode;
+import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -86,6 +89,15 @@ public final class PreflightChecker {
   private static final Set<String> SUPPORTED_GRANULARITIES =
       Set.of("day", "month", "quarter", "year");
 
+  private static final Set<String> SUPPORTED_AGGREGATION_KINDS =
+      Set.of("sum", "count", "minimum", "maximum", "first", "last", "filledCount");
+
+  private static final Set<String> SUPPORTED_QUANTIFIER_FOLDS =
+      Set.of("all", "none", "atLeast", "atMost", "exactly");
+
+  private static final Set<String> SUPPORTED_ALLOCATION_METHODS =
+      Set.of("equalShares", "proportional", "ordered");
+
   private static final Set<String> SUPPORTED_EXPECTATION_KINDS =
       Set.of(
           "attributeValue",
@@ -93,9 +105,134 @@ public final class PreflightChecker {
           "attributeTimeline",
           "characteristicPresent",
           "characteristicAbsent",
-          "consistent");
+          "consistent",
+          "inconsistent",
+          "roleEmpty",
+          "roleCount",
+          "roleTarget");
+
+  private static final Set<String> K3_EXPECTATION_KINDS =
+      Set.of("attributeOpen", "characteristicOpen", "roleOpen");
+
+  private static final Set<String> K3_INSTANCE_FIELDS =
+      Set.of("rolesEmpty", "rolesClosed", "attributesEmpty", "characteristicsAbsent");
 
   private static final Pattern DECIMAL_PATTERN = Pattern.compile("^-?[0-9]+(\\.[0-9]+)?$");
+
+  private static String normIdent(String s) {
+    return s == null ? "" : s.trim().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
+  }
+
+  private record RoleDecl(String factType, String name, String plural, String objectType, boolean many) {}
+
+  private record FactTypeDecl(String name, boolean reciprocal, List<RoleDecl> roles) {}
+
+  private static final class ModelMeta {
+    final Set<String> timelinesSeen = new LinkedHashSet<>();
+    final Set<String> timelineAttrKeys = new LinkedHashSet<>();
+    final Set<String> timelineCharKeys = new LinkedHashSet<>();
+    final Set<String> objectTypes = new LinkedHashSet<>();
+    final Map<String, String> canonicalObjectType = new LinkedHashMap<>();
+    final Map<String, Set<String>> declaredUnits = new LinkedHashMap<>();
+    final Map<String, FactTypeDecl> factTypes = new LinkedHashMap<>();
+    final Map<String, RoleDecl> rolesByBinding = new LinkedHashMap<>();
+    final Set<String> consistencyRuleNames = new LinkedHashSet<>();
+    final Map<String, String> canonicalConsistencyRule = new LinkedHashMap<>();
+    final Set<String> allRuleNames = new LinkedHashSet<>();
+
+    String resolveObjectType(String raw) {
+      if (objectTypes.contains(raw)) {
+        return raw;
+      }
+      return canonicalObjectType.get(normIdent(raw));
+    }
+
+    String resolveConsistencyRule(String raw) {
+      if (consistencyRuleNames.contains(raw)) {
+        return raw;
+      }
+      return canonicalConsistencyRule.get(normIdent(raw));
+    }
+
+    RoleDecl lookupBinding(String factType, String role) {
+      return rolesByBinding.get(factType + "\0" + role);
+    }
+
+    RoleDecl findReachableRole(String rawSubjectOt, String spelling) {
+      String subjectOt = resolveObjectType(rawSubjectOt);
+      if (subjectOt == null) {
+        return null;
+      }
+      String needle = normIdent(spelling);
+      List<RoleDecl> matches = new ArrayList<>();
+      for (FactTypeDecl ft : factTypes.values()) {
+        if (ft.reciprocal()) {
+          if (ft.roles().size() == 1) {
+            RoleDecl r = ft.roles().get(0);
+            if (subjectOt.equals(r.objectType()) && roleMatchesSpelling(r, needle)) {
+              matches.add(r);
+            }
+          }
+        } else if (ft.roles().size() == 2) {
+          RoleDecl r0 = ft.roles().get(0);
+          RoleDecl r1 = ft.roles().get(1);
+          if (subjectOt.equals(r0.objectType()) && roleMatchesSpelling(r1, needle)) {
+            matches.add(r1);
+          }
+          if (subjectOt.equals(r1.objectType()) && roleMatchesSpelling(r0, needle)) {
+            matches.add(r0);
+          }
+        }
+      }
+      return matches.size() == 1 ? matches.get(0) : null;
+    }
+
+    RoleDecl findUniqueConnectingRole(String subjectOt, String createdOt) {
+      List<RoleDecl> matches = new ArrayList<>();
+      for (FactTypeDecl ft : factTypes.values()) {
+        if (ft.reciprocal()) {
+          if (ft.roles().size() == 1
+              && subjectOt.equals(ft.roles().get(0).objectType())
+              && createdOt.equals(ft.roles().get(0).objectType())) {
+            matches.add(ft.roles().get(0));
+          }
+        } else if (ft.roles().size() == 2) {
+          RoleDecl r0 = ft.roles().get(0);
+          RoleDecl r1 = ft.roles().get(1);
+          if (subjectOt.equals(r0.objectType()) && createdOt.equals(r1.objectType())) {
+            matches.add(r1);
+          }
+          if (subjectOt.equals(r1.objectType()) && createdOt.equals(r0.objectType())) {
+            matches.add(r0);
+          }
+        }
+      }
+      return matches.size() == 1 ? matches.get(0) : null;
+    }
+
+    RoleDecl counterpartRole(String factType, String roleName) {
+      FactTypeDecl ft = factTypes.get(factType);
+      if (ft == null) {
+        return null;
+      }
+      if (ft.reciprocal()) {
+        return ft.roles().isEmpty() ? null : ft.roles().get(0);
+      }
+      for (RoleDecl r : ft.roles()) {
+        if (!r.name().equals(roleName)) {
+          return r;
+        }
+      }
+      return null;
+    }
+
+    private static boolean roleMatchesSpelling(RoleDecl r, String normNeedle) {
+      if (normIdent(r.name()).equals(normNeedle)) {
+        return true;
+      }
+      return r.plural() != null && normIdent(r.plural()).equals(normNeedle);
+    }
+  }
 
   public record Result(List<Finding> findings) {
     public boolean ok() {
@@ -112,6 +249,10 @@ public final class PreflightChecker {
   }
 
   public Result check(JsonNode ir, List<NamedCase> cases, RouteMode mode) {
+    return check(ir, cases, mode, null);
+  }
+
+  public Result check(JsonNode ir, List<NamedCase> cases, RouteMode mode, OutputProfile profile) {
     List<Finding> findings = new ArrayList<>();
     if (ir == null || !ir.isObject()) {
       findings.add(
@@ -164,9 +305,7 @@ public final class PreflightChecker {
                   + " entries) is skipped without semantic loss."));
     }
 
-    Set<String> timelinesSeen = new LinkedHashSet<>();
-    Set<String> timelineAttrKeys = new LinkedHashSet<>();
-    Map<String, Set<String>> declaredUnits = new LinkedHashMap<>();
+    ModelMeta meta = new ModelMeta();
 
     JsonNode model = ir.path("model");
     if (!model.isObject()) {
@@ -181,7 +320,7 @@ public final class PreflightChecker {
       return new Result(findings);
     }
 
-    checkModel(model, timelinesSeen, timelineAttrKeys, declaredUnits, findings);
+    checkModel(model, meta, findings);
 
     JsonNode rules = ir.path("rules");
     if (!rules.isObject()) {
@@ -196,9 +335,9 @@ public final class PreflightChecker {
       return new Result(findings);
     }
 
-    checkRules(rules, timelineAttrKeys, declaredUnits, findings);
+    checkRules(rules, meta, findings);
 
-    if (timelinesSeen.size() > 1) {
+    if (meta.timelinesSeen.size() > 1) {
       findings.add(
           new Finding(
               Severity.ERROR,
@@ -206,16 +345,16 @@ public final class PreflightChecker {
               "/model/timelines",
               null,
               null,
-              "First slice supports at most one timeline granularity per document; found "
-                  + timelinesSeen.size()
+              "This translator slice supports at most one timeline granularity per document; found "
+                  + meta.timelinesSeen.size()
                   + " ("
-                  + String.join(", ", timelinesSeen)
+                  + String.join(", ", meta.timelinesSeen)
                   + ")."));
     }
 
     if (cases != null) {
       for (NamedCase nc : cases) {
-        checkCase(nc, findings);
+        checkCase(nc, meta, profile, findings);
       }
     }
 
@@ -226,12 +365,7 @@ public final class PreflightChecker {
     return new Result(findings);
   }
 
-  private void checkModel(
-      JsonNode model,
-      Set<String> timelinesSeen,
-      Set<String> timelineAttrKeys,
-      Map<String, Set<String>> declaredUnits,
-      List<Finding> findings) {
+  private void checkModel(JsonNode model, ModelMeta meta, List<Finding> findings) {
     // Hard refusal: functionDefs (functional/Catala core)
     JsonNode fnDefs = model.path("functionDefs");
     if (fnDefs.isArray()) {
@@ -251,7 +385,7 @@ public final class PreflightChecker {
     // UnitSystems (validated first so attribute/parameter/domain datatypes can resolve units)
     JsonNode unitSystems = model.path("unitSystems");
     for (int i = 0; i < unitSystems.size(); i++) {
-      checkUnitSystem(unitSystems.get(i), "/model/unitSystems/" + i, declaredUnits, findings);
+      checkUnitSystem(unitSystems.get(i), "/model/unitSystems/" + i, meta.declaredUnits, findings);
     }
 
     // ObjectTypes
@@ -260,6 +394,8 @@ public final class PreflightChecker {
       JsonNode ot = objectTypes.get(i);
       String otPtr = "/model/objectTypes/" + i;
       String otName = ot.path("name").asText("");
+      meta.objectTypes.add(otName);
+      meta.canonicalObjectType.put(normIdent(otName), otName);
       if (ot.hasNonNull("supertype")) {
         findings.add(
             new Finding(
@@ -310,11 +446,11 @@ public final class PreflightChecker {
                       + "' is outside this translator slice."));
         }
         if (a.hasNonNull("datatype")) {
-          checkDatatype(a.get("datatype"), aPtr + "/datatype", declaredUnits, findings);
+          checkDatatype(a.get("datatype"), aPtr + "/datatype", meta.declaredUnits, findings);
         }
         if (a.hasNonNull("timeline")) {
-          checkTimelineFacet(a.get("timeline"), aPtr + "/timeline", timelinesSeen, findings);
-          timelineAttrKeys.add(otName + "\0" + aName);
+          checkTimelineFacet(a.get("timeline"), aPtr + "/timeline", meta.timelinesSeen, findings);
+          meta.timelineAttrKeys.add(otName + "\0" + aName);
         }
         notePresentationSkip(a, aPtr, findings);
       }
@@ -339,45 +475,86 @@ public final class PreflightChecker {
                       + "' carries completeInput (complete: true), which requires Kleene K3 semantics not present in ALEF."));
         }
         if (c.hasNonNull("timeline")) {
-          checkTimelineFacet(c.get("timeline"), cPtr + "/timeline", timelinesSeen, findings);
+          checkTimelineFacet(c.get("timeline"), cPtr + "/timeline", meta.timelinesSeen, findings);
+          meta.timelineCharKeys.add(otName + "\0" + cName);
         }
         notePresentationSkip(c, cPtr, findings);
       }
     }
 
-    // FactTypes (check Role.complete for hard K3 refusal as well as slice boundary)
+    // FactTypes (supported in Snede 3; Role.complete remains hard-refused for K3)
     JsonNode factTypes = model.path("factTypes");
     for (int i = 0; i < factTypes.size(); i++) {
       JsonNode ft = factTypes.get(i);
       String ftPtr = "/model/factTypes/" + i;
+      String ftName = ft.path("name").asText("");
+      boolean reciprocal = ft.path("reciprocal").asBoolean(false);
+      notePresentationSkip(ft, ftPtr, findings);
       JsonNode roles = ft.path("roles");
+      int expectedRoles = reciprocal ? 1 : 2;
+      if (!roles.isArray() || roles.size() != expectedRoles) {
+        findings.add(
+            new Finding(
+                Severity.ERROR,
+                "ALF-INVALID-FORMAT",
+                ftPtr + "/roles",
+                null,
+                null,
+                "FactType '"
+                    + ftName
+                    + "' (reciprocal="
+                    + reciprocal
+                    + ") must declare "
+                    + expectedRoles
+                    + " role(s), found "
+                    + (roles.isArray() ? roles.size() : 0)
+                    + "."));
+        continue;
+      }
+      List<RoleDecl> roleDecls = new ArrayList<>();
       for (int j = 0; j < roles.size(); j++) {
         JsonNode role = roles.get(j);
+        String rPtr = ftPtr + "/roles/" + j;
+        String rName = role.path("name").asText("");
+        String rPlural = role.hasNonNull("plural") ? role.get("plural").asText() : null;
+        String rOt = role.path("objectType").asText("");
+        boolean many = role.path("many").asBoolean(false);
+        notePresentationSkip(role, rPtr, findings);
         if (role.path("complete").asBoolean(false)) {
           findings.add(
               new Finding(
                   Severity.ERROR,
                   "ALF-K3-COMPLETE-INPUT",
-                  ftPtr + "/roles/" + j + "/complete",
+                  rPtr + "/complete",
                   null,
                   null,
                   "Role '"
-                      + role.path("name").asText("")
+                      + rName
                       + "' on FactType '"
-                      + ft.path("name").asText("")
+                      + ftName
                       + "' carries completeInput (complete: true), which requires Kleene K3 semantics not present in ALEF."));
         }
+        if (!meta.objectTypes.contains(rOt)) {
+          findings.add(
+              new Finding(
+                  Severity.ERROR,
+                  "ALF-INVALID-FORMAT",
+                  rPtr + "/objectType",
+                  null,
+                  null,
+                  "Role '"
+                      + rName
+                      + "' on FactType '"
+                      + ftName
+                      + "' references unknown ObjectType '"
+                      + rOt
+                      + "'."));
+        }
+        RoleDecl decl = new RoleDecl(ftName, rName, rPlural, rOt, many);
+        roleDecls.add(decl);
+        meta.rolesByBinding.put(ftName + "\0" + rName, decl);
       }
-      findings.add(
-          new Finding(
-              Severity.ERROR,
-              "ALF-SLICE-FACT-TYPE",
-              ftPtr,
-              null,
-              null,
-              "FactType '"
-                  + ft.path("name").asText("")
-                  + "' (relations/roles) is outside this translator slice."));
+      meta.factTypes.put(ftName, new FactTypeDecl(ftName, reciprocal, roleDecls));
     }
 
     // Parameters
@@ -386,7 +563,7 @@ public final class PreflightChecker {
       JsonNode p = params.get(i);
       String pPtr = "/model/parameters/" + i;
       if (p.hasNonNull("datatype")) {
-        checkDatatype(p.get("datatype"), pPtr + "/datatype", declaredUnits, findings);
+        checkDatatype(p.get("datatype"), pPtr + "/datatype", meta.declaredUnits, findings);
       }
       if (p.hasNonNull("timeline")) {
         findings.add(
@@ -410,7 +587,7 @@ public final class PreflightChecker {
       String dPtr = "/model/domains/" + i;
       if (d.hasNonNull("datatype")) {
         JsonNode dt = d.get("datatype");
-        checkDatatype(dt, dPtr + "/datatype", declaredUnits, findings);
+        checkDatatype(dt, dPtr + "/datatype", meta.declaredUnits, findings);
         if (dt.has("valueDesignations") && !dt.get("valueDesignations").isEmpty()) {
           findings.add(
               new Finding(
@@ -458,7 +635,7 @@ public final class PreflightChecker {
                     + tl.path("name").asText("")
                     + "' with variableStart/fixedStart is outside this translator slice."));
       }
-      checkTimelineFacet(tl, tlPtr, timelinesSeen, findings);
+      checkTimelineFacet(tl, tlPtr, meta.timelinesSeen, findings);
     }
 
     // DayKinds
@@ -753,11 +930,23 @@ public final class PreflightChecker {
     }
   }
 
-  private void checkRules(
-      JsonNode rules,
-      Set<String> timelineAttrKeys,
-      Map<String, Set<String>> declaredUnits,
-      List<Finding> findings) {
+  private void checkRules(JsonNode rules, ModelMeta meta, List<Finding> findings) {
+    // Index declared rule names first (needed for Regelversie condition validation and RuleGroups)
+    for (String listKey :
+        List.of("rules", "objectCreations", "allocations", "consistencies", "uniquenesses", "factCreations")) {
+      JsonNode arr = rules.path(listKey);
+      for (int i = 0; i < arr.size(); i++) {
+        String name = arr.get(i).path("name").asText("");
+        if (!name.isEmpty()) {
+          meta.allRuleNames.add(name);
+          if ("consistencies".equals(listKey) || "uniquenesses".equals(listKey)) {
+            meta.consistencyRuleNames.add(name);
+            meta.canonicalConsistencyRule.put(normIdent(name), name);
+          }
+        }
+      }
+    }
+
     // Hard refusal: prioritizedDefaults
     JsonNode pds = rules.path("prioritizedDefaults");
     if (pds.isArray()) {
@@ -774,62 +963,60 @@ public final class PreflightChecker {
       }
     }
 
-    // Rule forms outside slice 2
-    String[] unsupportedRuleLists = {
-      "dayKindDefinitions",
-      "objectCreations",
-      "allocations",
-      "consistencies",
-      "uniquenesses",
-      "factCreations",
-      "startPointDeterminations"
-    };
-    for (String listKey : unsupportedRuleLists) {
+    // Rule forms outside slice 3 (Snede 4 temporal definitions)
+    for (String listKey : List.of("dayKindDefinitions", "startPointDeterminations")) {
       JsonNode arr = rules.path(listKey);
       for (int i = 0; i < arr.size(); i++) {
         JsonNode item = arr.get(i);
-        String ptr = "/rules/" + listKey + "/" + i;
-        String extra = "";
-        if ("allocations".equals(listKey) && targetsTimelineAllocation(item, timelineAttrKeys)) {
-          extra =
-              " (ALEF also rejects allocation on a timeline attribute in typesystem and generator: TimelineWriters v1/v2).";
-        } else if ("objectCreations".equals(listKey)
-            && targetsTimelineCreation(item, timelineAttrKeys)) {
-          extra =
-              " (ALEF also fails to generate/compile object creation setting a timeline attribute: TimelineWriters c1-c4).";
-        }
         findings.add(
             errorWithSource(
                 "ALF-SLICE-RULE-KIND",
-                ptr,
+                "/rules/" + listKey + "/" + i,
                 item,
                 "Rule form '"
                     + listKey
                     + "' ('"
                     + item.path("name").asText(item.path("dayKind").asText(""))
-                    + "') is outside this translator slice."
-                    + extra));
+                    + "') is outside this translator slice."));
       }
     }
 
-    // RuleGroups (recursive rule groups refused)
+    // RuleGroups (both presentation-only and recursive: true supported in Snede 3)
     JsonNode ruleGroups = rules.path("ruleGroups");
     for (int i = 0; i < ruleGroups.size(); i++) {
       JsonNode rg = ruleGroups.get(i);
+      String rgPtr = "/rules/ruleGroups/" + i;
       if (rg.path("recursive").asBoolean(false)) {
-        findings.add(
-            errorWithSource(
-                "ALF-SLICE-RECURSIVE-GROUP",
-                "/rules/ruleGroups/" + i + "/recursive",
-                rg,
-                "Recursive RuleGroup '"
-                    + rg.path("name").asText("")
-                    + "' is outside this translator slice."));
+        JsonNode members = rg.path("members");
+        if (!members.isArray() || members.isEmpty()) {
+          findings.add(
+              errorWithSource(
+                  "ALF-INVALID-FORMAT",
+                  rgPtr + "/members",
+                  rg,
+                  "Recursive RuleGroup '" + rg.path("name").asText("") + "' declares no members."));
+        } else {
+          for (int mIdx = 0; mIdx < members.size(); mIdx++) {
+            String mName = members.get(mIdx).asText("");
+            if (!meta.allRuleNames.contains(mName)) {
+              findings.add(
+                  errorWithSource(
+                      "ALF-INVALID-FORMAT",
+                      rgPtr + "/members/" + mIdx,
+                      rg,
+                      "Recursive RuleGroup '"
+                          + rg.path("name").asText("")
+                          + "' references unknown rule '"
+                          + mName
+                          + "'."));
+            }
+          }
+        }
       }
-      notePresentationSkip(rg, "/rules/ruleGroups/" + i, findings);
+      notePresentationSkip(rg, rgPtr, findings);
     }
 
-    // Rules
+    // 1. Rules (Attribute / Characteristic rules)
     JsonNode ruleList = rules.path("rules");
     for (int i = 0; i < ruleList.size(); i++) {
       JsonNode r = ruleList.get(i);
@@ -868,54 +1055,321 @@ public final class PreflightChecker {
           }
         }
         Set<String> ruleBinders = new LinkedHashSet<>();
-        checkExpr(
-            v.path("value"),
-            vPtr + "/value",
-            declaredUnits,
-            true,
-            Set.of(),
-            ruleBinders,
-            findings);
+        checkExpr(v.path("value"), vPtr + "/value", meta, true, Set.of(), ruleBinders, findings);
         if (v.hasNonNull("condition")) {
-          checkCondition(v.path("condition"), vPtr + "/condition", declaredUnits, findings);
+          checkCondition(v.path("condition"), vPtr + "/condition", meta, false, false, findings);
+        }
+      }
+    }
+
+    // 2. ObjectCreations (scalar targets only; timeline targets hard-refused per TimelineWriters c1-c4)
+    JsonNode objectCreations = rules.path("objectCreations");
+    for (int i = 0; i < objectCreations.size(); i++) {
+      JsonNode oc = objectCreations.get(i);
+      String ocPtr = "/rules/objectCreations/" + i;
+      notePresentationSkip(oc, ocPtr, findings);
+      JsonNode versions = oc.path("versions");
+      for (int j = 0; j < versions.size(); j++) {
+        JsonNode v = versions.get(j);
+        String vPtr = ocPtr + "/versions/" + j;
+        String createdType = v.path("createdType").asText("");
+        String subject = v.path("subject").asText("");
+        if (v.hasNonNull("connectingRole")) {
+          checkRoleBinding(v.get("connectingRole"), vPtr + "/connectingRole", meta, findings);
+        } else if (meta.findUniqueConnectingRole(subject, createdType) == null) {
+          findings.add(
+              errorWithSource(
+                  "ALF-SLICE-RULE-KIND",
+                  vPtr,
+                  v,
+                  "ObjectCreation '"
+                      + oc.path("name").asText("")
+                      + "' omits connectingRole and has no unique FactType connecting '"
+                      + subject
+                      + "' and '"
+                      + createdType
+                      + "'."));
+        }
+        Set<String> ruleBinders = new LinkedHashSet<>();
+        JsonNode assignments = v.path("assignments");
+        for (int k = 0; k < assignments.size(); k++) {
+          JsonNode asn = assignments.get(k);
+          String aPtr = vPtr + "/assignments/" + k;
+          String member = asn.path("member").asText("");
+          boolean isChar = asn.path("characteristic").asBoolean(false);
+          if (asn.has("labels") && asn.get("labels").isArray() && !asn.get("labels").isEmpty()) {
+            findings.add(
+                errorWithSource(
+                    "ALF-SLICE-DIMENSION",
+                    aPtr + "/labels",
+                    asn,
+                    "Dimension labels on ObjectCreation MemberAssignment are outside this translator slice."));
+          }
+          String key = createdType + "\0" + member;
+          if ((isChar && meta.timelineCharKeys.contains(key))
+              || (!isChar && meta.timelineAttrKeys.contains(key))) {
+            findings.add(
+                errorWithSource(
+                    "ALF-UNSUP-TIMELINE-CREATION",
+                    aPtr,
+                    asn,
+                    "ObjectCreation '"
+                        + oc.path("name").asText("")
+                        + "' initializes timeline "
+                        + (isChar ? "characteristic" : "attribute")
+                        + " '"
+                        + createdType
+                        + "."
+                        + member
+                        + "'; ALEF fails to generate/compile object creation targeting timeline members (TimelineWriters c1-c4)."));
+          }
+          checkExpr(asn.path("value"), aPtr + "/value", meta, true, Set.of(), ruleBinders, findings);
+        }
+        if (v.hasNonNull("condition")) {
+          checkCondition(v.path("condition"), vPtr + "/condition", meta, false, false, findings);
+        }
+      }
+    }
+
+    // 3. Allocations (scalar attributes only; timeline attributes hard-refused per TimelineWriters v1-v2 / WF-128)
+    JsonNode allocations = rules.path("allocations");
+    for (int i = 0; i < allocations.size(); i++) {
+      JsonNode al = allocations.get(i);
+      String alPtr = "/rules/allocations/" + i;
+      notePresentationSkip(al, alPtr, findings);
+      JsonNode versions = al.path("versions");
+      for (int j = 0; j < versions.size(); j++) {
+        JsonNode v = versions.get(j);
+        String vPtr = alPtr + "/versions/" + j;
+        String method = v.path("method").asText("");
+        if (!SUPPORTED_ALLOCATION_METHODS.contains(method)) {
+          findings.add(
+              errorWithSource(
+                  "ALF-SLICE-RULE-KIND",
+                  vPtr + "/method",
+                  v,
+                  "Unsupported Allocation method '" + method + "'."));
+        }
+        String srcOt = v.path("sourceType").asText("");
+        String dstOt = v.path("targetType").asText("");
+        checkNonTimelineAllocationAttr(al, v, vPtr, srcOt, "sourceAttribute", meta, findings);
+        checkNonTimelineAllocationAttr(al, v, vPtr, dstOt, "targetAttribute", meta, findings);
+        checkNonTimelineAllocationAttr(al, v, vPtr, srcOt, "remainderAttribute", meta, findings);
+        checkNonTimelineAllocationAttr(al, v, vPtr, dstOt, "ratioAttribute", meta, findings);
+        checkNonTimelineAllocationAttr(al, v, vPtr, dstOt, "maximumAttribute", meta, findings);
+        checkNonTimelineAllocationAttr(al, v, vPtr, dstOt, "orderingAttribute", meta, findings);
+        if (v.hasNonNull("connectingRole")) {
+          checkRoleBinding(v.get("connectingRole"), vPtr + "/connectingRole", meta, findings);
+        } else {
+          findings.add(
+              errorWithSource(
+                  "ALF-INVALID-FORMAT",
+                  vPtr + "/connectingRole",
+                  v,
+                  "Allocation '" + al.path("name").asText("") + "' is missing connectingRole."));
+        }
+        if (v.hasNonNull("condition")) {
+          checkCondition(v.path("condition"), vPtr + "/condition", meta, false, false, findings);
+        }
+      }
+    }
+
+    // 4. FactCreations
+    JsonNode factCreations = rules.path("factCreations");
+    for (int i = 0; i < factCreations.size(); i++) {
+      JsonNode fc = factCreations.get(i);
+      String fcPtr = "/rules/factCreations/" + i;
+      notePresentationSkip(fc, fcPtr, findings);
+      JsonNode versions = fc.path("versions");
+      for (int j = 0; j < versions.size(); j++) {
+        JsonNode v = versions.get(j);
+        String vPtr = fcPtr + "/versions/" + j;
+        String ftName = v.path("factType").asText("");
+        String targetRole = v.path("targetRole").asText("");
+        if (meta.lookupBinding(ftName, targetRole) == null) {
+          findings.add(
+              errorWithSource(
+                  "ALF-INVALID-FORMAT",
+                  vPtr + "/targetRole",
+                  v,
+                  "FactCreation '"
+                      + fc.path("name").asText("")
+                      + "' references unknown target role '"
+                      + ftName
+                      + "."
+                      + targetRole
+                      + "'."));
+        }
+        JsonNode path = v.path("path");
+        if (!path.isArray() || path.isEmpty()) {
+          findings.add(
+              errorWithSource(
+                  "ALF-INVALID-FORMAT",
+                  vPtr + "/path",
+                  v,
+                  "FactCreation '" + fc.path("name").asText("") + "' must declare a non-empty navigation path."));
+        } else {
+          for (int h = 0; h < path.size(); h++) {
+            checkRoleBinding(path.get(h), vPtr + "/path/" + h, meta, findings);
+          }
+        }
+        if (v.hasNonNull("condition")) {
+          checkCondition(v.path("condition"), vPtr + "/condition", meta, false, true, findings);
+        }
+      }
+    }
+
+    // 5. Consistencies
+    JsonNode consistencies = rules.path("consistencies");
+    for (int i = 0; i < consistencies.size(); i++) {
+      JsonNode c = consistencies.get(i);
+      String cPtr = "/rules/consistencies/" + i;
+      notePresentationSkip(c, cPtr, findings);
+      JsonNode versions = c.path("versions");
+      for (int j = 0; j < versions.size(); j++) {
+        JsonNode v = versions.get(j);
+        String vPtr = cPtr + "/versions/" + j;
+        checkCondition(v.path("assertion"), vPtr + "/assertion", meta, false, false, findings);
+      }
+    }
+
+    // 6. Uniquenesses
+    JsonNode uniquenesses = rules.path("uniquenesses");
+    for (int i = 0; i < uniquenesses.size(); i++) {
+      JsonNode u = uniquenesses.get(i);
+      String uPtr = "/rules/uniquenesses/" + i;
+      notePresentationSkip(u, uPtr, findings);
+      JsonNode versions = u.path("versions");
+      for (int j = 0; j < versions.size(); j++) {
+        JsonNode v = versions.get(j);
+        String vPtr = uPtr + "/versions/" + j;
+        JsonNode sources = v.path("sources");
+        if (!sources.isArray() || sources.isEmpty()) {
+          findings.add(
+              errorWithSource(
+                  "ALF-INVALID-FORMAT",
+                  vPtr + "/sources",
+                  v,
+                  "Uniqueness '" + u.path("name").asText("") + "' must declare at least one source."));
+          continue;
+        }
+        if (v.hasNonNull("scope")) {
+          if (sources.size() > 1) {
+            findings.add(
+                errorWithSource(
+                    "ALF-SLICE-RULE-KIND",
+                    vPtr + "/scope",
+                    v,
+                    "Scoped Uniqueness with multiple sources is unsupported."));
+          }
+          checkRoleBinding(v.get("scope"), vPtr + "/scope", meta, findings);
+        }
+        int expectedKeys = -1;
+        for (int s = 0; s < sources.size(); s++) {
+          JsonNode src = sources.get(s);
+          String sPtr = vPtr + "/sources/" + s;
+          String srcOt = src.path("objectType").asText("");
+          JsonNode keys = src.path("keys");
+          if (!keys.isArray() || keys.isEmpty()) {
+            findings.add(
+                errorWithSource(
+                    "ALF-INVALID-FORMAT",
+                    sPtr + "/keys",
+                    v,
+                    "Uniqueness source '" + srcOt + "' must declare at least one key attribute."));
+            continue;
+          }
+          if (expectedKeys < 0) {
+            expectedKeys = keys.size();
+          } else if (keys.size() != expectedKeys) {
+            findings.add(
+                errorWithSource(
+                    "ALF-SLICE-RULE-KIND",
+                    sPtr + "/keys",
+                    v,
+                    "Multi-source Uniqueness '"
+                        + u.path("name").asText("")
+                        + "' has mismatched key counts ("
+                        + expectedKeys
+                        + " vs "
+                        + keys.size()
+                        + "); ALEF requires identical key arity across sources."));
+          }
+          for (int k = 0; k < keys.size(); k++) {
+            String keyAttr = keys.get(k).asText("");
+            if (meta.timelineAttrKeys.contains(srcOt + "\0" + keyAttr)) {
+              findings.add(
+                  errorWithSource(
+                      "ALF-SLICE-RULE-KIND",
+                      sPtr + "/keys/" + k,
+                      v,
+                      "Uniqueness over timeline attribute '"
+                          + srcOt
+                          + "."
+                          + keyAttr
+                          + "' is outside this translator slice."));
+            }
+          }
         }
       }
     }
   }
 
-  private boolean targetsTimelineAllocation(JsonNode alloc, Set<String> timelineAttrKeys) {
-    JsonNode versions = alloc.path("versions");
-    for (int i = 0; i < versions.size(); i++) {
-      JsonNode v = versions.get(i);
-      String src = v.path("sourceType").asText("") + "\0" + v.path("sourceAttribute").asText("");
-      String dst = v.path("targetType").asText("") + "\0" + v.path("targetAttribute").asText("");
-      if (timelineAttrKeys.contains(src) || timelineAttrKeys.contains(dst)) {
-        return true;
-      }
+  private void checkNonTimelineAllocationAttr(
+      JsonNode al,
+      JsonNode v,
+      String vPtr,
+      String otName,
+      String fieldName,
+      ModelMeta meta,
+      List<Finding> findings) {
+    if (!v.hasNonNull(fieldName)) {
+      return;
     }
-    return false;
+    String attrName = v.get(fieldName).asText("");
+    if (meta.timelineAttrKeys.contains(otName + "\0" + attrName)) {
+      findings.add(
+          errorWithSource(
+              "ALF-UNSUP-TIMELINE-ALLOCATION",
+              vPtr + "/" + fieldName,
+              v,
+              "Allocation '"
+                  + al.path("name").asText("")
+                  + "' references timeline attribute '"
+                  + otName
+                  + "."
+                  + attrName
+                  + "' via '"
+                  + fieldName
+                  + "'; ALEF rejects allocation on timeline attributes in typesystem and generator (TimelineWriters v1-v2 / WF-128)."));
+    }
   }
 
-  private boolean targetsTimelineCreation(JsonNode creation, Set<String> timelineAttrKeys) {
-    JsonNode versions = creation.path("versions");
-    for (int i = 0; i < versions.size(); i++) {
-      JsonNode v = versions.get(i);
-      String createdType = v.path("createdType").asText("");
-      JsonNode assignments = v.path("assignments");
-      for (int j = 0; j < assignments.size(); j++) {
-        String member = assignments.get(j).path("member").asText("");
-        if (timelineAttrKeys.contains(createdType + "\0" + member)) {
-          return true;
-        }
-      }
+  private void checkRoleBinding(
+      JsonNode rb, String ptr, ModelMeta meta, List<Finding> findings) {
+    if (rb == null || !rb.isObject()) {
+      findings.add(
+          new Finding(Severity.ERROR, "ALF-INVALID-FORMAT", ptr, null, null, "Expected RoleBinding object."));
+      return;
     }
-    return false;
+    String ft = rb.path("factType").asText("");
+    String role = rb.path("role").asText("");
+    if (meta.lookupBinding(ft, role) == null) {
+      findings.add(
+          new Finding(
+              Severity.ERROR,
+              "ALF-INVALID-FORMAT",
+              ptr,
+              null,
+              null,
+              "RoleBinding references unknown role '" + ft + "." + role + "'."));
+    }
   }
 
   private void checkExpr(
       JsonNode expr,
       String ptr,
-      Map<String, Set<String>> declaredUnits,
+      ModelMeta meta,
       boolean allowLet,
       Set<String> activeBinders,
       Set<String> ruleBinders,
@@ -939,26 +1393,34 @@ public final class PreflightChecker {
       return;
     }
     if (expr.hasNonNull("type")) {
-      checkDatatype(expr.get("type"), ptr + "/type", declaredUnits, findings);
+      checkDatatype(expr.get("type"), ptr + "/type", meta.declaredUnits, findings);
     }
     switch (node) {
       case "Literal" -> checkLiteralValue(expr.path("value"), ptr + "/value", expr, findings);
       case "AttributeReference" -> {
-        if (expr.has("path") && !expr.get("path").isEmpty()) {
+        if (expr.has("dimensionSelections")
+            && expr.get("dimensionSelections").isArray()
+            && !expr.get("dimensionSelections").isEmpty()) {
           findings.add(
               errorWithSource(
-                  "ALF-SLICE-NAVIGATION",
-                  ptr + "/path",
+                  "ALF-SLICE-DIMENSION",
+                  ptr + "/dimensionSelections",
                   expr,
-                  "Role navigation path on AttributeReference is outside this translator slice."));
+                  "Dimension selections on AttributeReference are outside this translator slice."));
         }
-        if (expr.hasNonNull("anchor")) {
+        if (expr.has("path") && expr.get("path").isArray()) {
+          JsonNode path = expr.get("path");
+          for (int i = 0; i < path.size(); i++) {
+            checkRoleBinding(path.get(i), ptr + "/path/" + i, meta, findings);
+          }
+        }
+        if (expr.hasNonNull("anchor") && !"form".equals(expr.get("anchor").asText(""))) {
           findings.add(
               errorWithSource(
                   "ALF-SLICE-NAVIGATION",
                   ptr + "/anchor",
                   expr,
-                  "Form anchor on AttributeReference is outside this translator slice."));
+                  "Unsupported anchor '" + expr.get("anchor").asText("") + "' on AttributeReference."));
         }
       }
       case "ParameterReference" -> {
@@ -992,10 +1454,8 @@ public final class PreflightChecker {
                   expr,
                   "Binary operator '" + op + "' is outside this translator slice."));
         }
-        checkExpr(
-            expr.path("left"), ptr + "/left", declaredUnits, allowLet, activeBinders, ruleBinders, findings);
-        checkExpr(
-            expr.path("right"), ptr + "/right", declaredUnits, allowLet, activeBinders, ruleBinders, findings);
+        checkExpr(expr.path("left"), ptr + "/left", meta, allowLet, activeBinders, ruleBinders, findings);
+        checkExpr(expr.path("right"), ptr + "/right", meta, allowLet, activeBinders, ruleBinders, findings);
       }
       case "Rounding" -> {
         String mode = expr.path("mode").asText("");
@@ -1016,8 +1476,7 @@ public final class PreflightChecker {
                   expr,
                   "Negative rounding decimals (" + dec + ") is outside this translator slice."));
         }
-        checkExpr(
-            expr.path("base"), ptr + "/base", declaredUnits, allowLet, activeBinders, ruleBinders, findings);
+        checkExpr(expr.path("base"), ptr + "/base", meta, allowLet, activeBinders, ruleBinders, findings);
       }
       case "Clamp" -> {
         boolean hasMin = expr.hasNonNull("minimum");
@@ -1030,27 +1489,12 @@ public final class PreflightChecker {
                   expr,
                   "Clamp expression must specify at least one of minimum or maximum."));
         }
-        checkExpr(
-            expr.path("base"), ptr + "/base", declaredUnits, allowLet, activeBinders, ruleBinders, findings);
+        checkExpr(expr.path("base"), ptr + "/base", meta, allowLet, activeBinders, ruleBinders, findings);
         if (hasMin) {
-          checkExpr(
-              expr.get("minimum"),
-              ptr + "/minimum",
-              declaredUnits,
-              allowLet,
-              activeBinders,
-              ruleBinders,
-              findings);
+          checkExpr(expr.get("minimum"), ptr + "/minimum", meta, allowLet, activeBinders, ruleBinders, findings);
         }
         if (hasMax) {
-          checkExpr(
-              expr.get("maximum"),
-              ptr + "/maximum",
-              declaredUnits,
-              allowLet,
-              activeBinders,
-              ruleBinders,
-              findings);
+          checkExpr(expr.get("maximum"), ptr + "/maximum", meta, allowLet, activeBinders, ruleBinders, findings);
         }
       }
       case "TextComposition" -> {
@@ -1085,14 +1529,7 @@ public final class PreflightChecker {
                         expr,
                         "EmbeddedExpression with unit: true cannot be represented in ALEF's TekstDeel without semantic loss."));
               }
-              checkExpr(
-                  part.path("expr"),
-                  pPtr + "/expr",
-                  declaredUnits,
-                  allowLet,
-                  activeBinders,
-                  ruleBinders,
-                  findings);
+              checkExpr(part.path("expr"), pPtr + "/expr", meta, allowLet, activeBinders, ruleBinders, findings);
             } else {
               findings.add(
                   errorWithSource(
@@ -1191,16 +1628,10 @@ public final class PreflightChecker {
           default -> {}
         }
         for (int i = 0; i < nArgs; i++) {
-          checkExpr(
-              args.get(i),
-              ptr + "/arguments/" + i,
-              declaredUnits,
-              allowLet,
-              activeBinders,
-              ruleBinders,
-              findings);
+          checkExpr(args.get(i), ptr + "/arguments/" + i, meta, allowLet, activeBinders, ruleBinders, findings);
         }
       }
+      case "Aggregation" -> checkAggregation(expr, ptr, meta, allowLet, activeBinders, ruleBinders, findings);
       case "Let" -> {
         String binder = expr.path("binder").asText("");
         if (!allowLet) {
@@ -1234,15 +1665,7 @@ public final class PreflightChecker {
                       + "' cannot be lowered flat to ALEF ActieIndienVoorwaarde.var."));
           return;
         }
-        // Check value in outer scope (binder not yet in scope)
-        checkExpr(
-            expr.path("value"),
-            ptr + "/value",
-            declaredUnits,
-            true,
-            activeBinders,
-            ruleBinders,
-            findings);
+        checkExpr(expr.path("value"), ptr + "/value", meta, true, activeBinders, ruleBinders, findings);
         if (!containsBinderRef(expr.path("body"), binder)) {
           findings.add(
               errorWithSource(
@@ -1257,14 +1680,7 @@ public final class PreflightChecker {
         ruleBinders.add(binder);
         Set<String> nextActive = new LinkedHashSet<>(activeBinders);
         nextActive.add(binder);
-        checkExpr(
-            expr.path("body"),
-            ptr + "/body",
-            declaredUnits,
-            true,
-            nextActive,
-            ruleBinders,
-            findings);
+        checkExpr(expr.path("body"), ptr + "/body", meta, true, nextActive, ruleBinders, findings);
       }
       case "BinderRef" -> {
         String name = expr.path("name").asText("");
@@ -1286,6 +1702,169 @@ public final class PreflightChecker {
                   ptr,
                   expr,
                   "Expression node '" + node + "' is outside this translator slice."));
+    }
+  }
+
+  private void checkAggregation(
+      JsonNode expr,
+      String ptr,
+      ModelMeta meta,
+      boolean allowLet,
+      Set<String> activeBinders,
+      Set<String> ruleBinders,
+      List<Finding> findings) {
+    String kind = expr.path("kind").asText("");
+    if (!SUPPORTED_AGGREGATION_KINDS.contains(kind)) {
+      findings.add(
+          errorWithSource(
+              "ALF-SLICE-EXPR",
+              ptr + "/kind",
+              expr,
+              "Aggregation kind '" + kind + "' is outside this translator slice."));
+      return;
+    }
+    if (expr.has("dimensionSelections")
+        && expr.get("dimensionSelections").isArray()
+        && !expr.get("dimensionSelections").isEmpty()) {
+      findings.add(
+          errorWithSource(
+              "ALF-SLICE-DIMENSION",
+              ptr + "/dimensionSelections",
+              expr,
+              "Dimension selections on Aggregation are outside this translator slice."));
+    }
+    if (expr.hasNonNull("anchor") && !"form".equals(expr.get("anchor").asText(""))) {
+      findings.add(
+          errorWithSource(
+              "ALF-SLICE-NAVIGATION",
+              ptr + "/anchor",
+              expr,
+              "Unsupported anchor '" + expr.get("anchor").asText("") + "' on Aggregation."));
+    }
+    if (expr.hasNonNull("emptyFallback")) {
+      JsonNode fb = expr.get("emptyFallback");
+      boolean isZeroLiteral =
+          "Literal".equals(fb.path("node").asText(""))
+              && fb.path("value").has("number")
+              && isZeroDecimal(fb.path("value").get("number").asText(""));
+      if (!"sum".equals(kind) || !isZeroLiteral) {
+        findings.add(
+            errorWithSource(
+                "ALF-SLICE-EXPR",
+                ptr + "/emptyFallback",
+                expr,
+                "ALEF Aggregatie only supports emptyFallback of 0 on 'sum' (via initLeeg=false)."));
+      }
+    }
+
+    JsonNode args = expr.path("arguments");
+    int nArgs = args.isArray() ? args.size() : 0;
+    boolean hasSourceRole = expr.hasNonNull("sourceRole");
+    boolean hasSourcePath =
+        expr.has("sourcePath") && expr.get("sourcePath").isArray() && !expr.get("sourcePath").isEmpty();
+
+    // Mode 1: InstanceSetUnion count
+    if ("count".equals(kind)
+        && nArgs == 1
+        && "InstanceSetUnion".equals(args.get(0).path("node").asText(""))) {
+      JsonNode union = args.get(0);
+      JsonNode branches = union.path("branches");
+      if (!branches.isArray() || branches.isEmpty()) {
+        findings.add(
+            errorWithSource(
+                "ALF-SLICE-EXPR",
+                ptr + "/arguments/0/branches",
+                union,
+                "InstanceSetUnion must declare at least one branch."));
+        return;
+      }
+      for (int i = 0; i < branches.size(); i++) {
+        JsonNode br = branches.get(i);
+        String bPtr = ptr + "/arguments/0/branches/" + i;
+        checkRoleBinding(br.path("sourceRole"), bPtr + "/sourceRole", meta, findings);
+        if (br.hasNonNull("filter")) {
+          checkCondition(br.get("filter"), bPtr + "/filter", meta, true, false, findings);
+        }
+      }
+      return;
+    }
+
+    // Mode 2: Listed value fold (2+ scalar expressions without sourceRole/sourcePath)
+    if (nArgs >= 2 && !hasSourceRole && !hasSourcePath) {
+      if (expr.hasNonNull("filter")) {
+        findings.add(
+            errorWithSource(
+                "ALF-SLICE-EXPR",
+                ptr + "/filter",
+                expr,
+                "Filter on listed-value Aggregation is outside this translator slice."));
+      }
+      for (int i = 0; i < nArgs; i++) {
+        checkExpr(
+            args.get(i),
+            ptr + "/arguments/" + i,
+            meta,
+            allowLet,
+            activeBinders,
+            ruleBinders,
+            findings);
+      }
+      return;
+    }
+
+    // Mode 3: Instance fold over sourceRole or sourcePath
+    if ((hasSourceRole || hasSourcePath) && nArgs == 1) {
+      if (hasSourceRole && hasSourcePath) {
+        findings.add(
+            errorWithSource(
+                "ALF-INVALID-FORMAT",
+                ptr,
+                expr,
+                "Aggregation must not specify both sourceRole and sourcePath."));
+      }
+      if (hasSourceRole) {
+        checkRoleBinding(expr.get("sourceRole"), ptr + "/sourceRole", meta, findings);
+      }
+      if (hasSourcePath) {
+        JsonNode sp = expr.get("sourcePath");
+        for (int i = 0; i < sp.size(); i++) {
+          checkRoleBinding(sp.get(i), ptr + "/sourcePath/" + i, meta, findings);
+        }
+      }
+      JsonNode arg0 = args.get(0);
+      if (!"count".equals(kind)) {
+        if (!"AttributeReference".equals(arg0.path("node").asText(""))) {
+          findings.add(
+              errorWithSource(
+                  "ALF-SLICE-EXPR",
+                  ptr + "/arguments/0",
+                  arg0,
+                  "Instance-fold Aggregation argument must be an AttributeReference in ALEF (got '"
+                      + arg0.path("node").asText("")
+                      + "')."));
+        } else {
+          checkExpr(arg0, ptr + "/arguments/0", meta, false, Set.of(), Set.of(), findings);
+        }
+      }
+      if (expr.hasNonNull("filter")) {
+        checkCondition(expr.get("filter"), ptr + "/filter", meta, true, false, findings);
+      }
+      return;
+    }
+
+    findings.add(
+        errorWithSource(
+            "ALF-SLICE-EXPR",
+            ptr,
+            expr,
+            "Unsupported Aggregation shape (kind=" + kind + ", args=" + nArgs + ")."));
+  }
+
+  private static boolean isZeroDecimal(String raw) {
+    try {
+      return new BigDecimal(raw).compareTo(BigDecimal.ZERO) == 0;
+    } catch (NumberFormatException e) {
+      return false;
     }
   }
 
@@ -1352,7 +1931,9 @@ public final class PreflightChecker {
   private void checkCondition(
       JsonNode cond,
       String ptr,
-      Map<String, Set<String>> declaredUnits,
+      ModelMeta meta,
+      boolean inElementScope,
+      boolean allowHost,
       List<Finding> findings) {
     if (cond == null || cond.isNull() || cond.isMissingNode()) {
       return;
@@ -1377,25 +1958,28 @@ public final class PreflightChecker {
                   cond,
                   "WholePeriod modifier on Comparison is outside this translator slice."));
         }
-        checkExpr(cond.path("left"), ptr + "/left", declaredUnits, false, Set.of(), Set.of(), findings);
-        checkExpr(cond.path("right"), ptr + "/right", declaredUnits, false, Set.of(), Set.of(), findings);
+        checkExpr(cond.path("left"), ptr + "/left", meta, false, Set.of(), Set.of(), findings);
+        checkExpr(cond.path("right"), ptr + "/right", meta, false, Set.of(), Set.of(), findings);
       }
       case "CharacteristicCheck" -> {
-        if (cond.has("navigation") && !cond.get("navigation").isEmpty()) {
-          findings.add(
-              errorWithSource(
-                  "ALF-SLICE-NAVIGATION",
-                  ptr + "/navigation",
-                  cond,
-                  "Role navigation on CharacteristicCheck is outside this translator slice."));
+        if (cond.hasNonNull("navigation")) {
+          checkRoleBinding(cond.get("navigation"), ptr + "/navigation", meta, findings);
         }
-        if (cond.hasNonNull("anchor")) {
+        if (cond.hasNonNull("anchor") && !"form".equals(cond.get("anchor").asText(""))) {
           findings.add(
               errorWithSource(
                   "ALF-SLICE-NAVIGATION",
                   ptr + "/anchor",
                   cond,
-                  "Form anchor on CharacteristicCheck is outside this translator slice."));
+                  "Unsupported anchor '" + cond.get("anchor").asText("") + "' on CharacteristicCheck."));
+        }
+        if (cond.hasNonNull("host") && !allowHost) {
+          findings.add(
+              errorWithSource(
+                  "ALF-SLICE-COND",
+                  ptr + "/host",
+                  cond,
+                  "CharacteristicCheck.host outside FactCreation condition is unsupported."));
         }
         if (cond.hasNonNull("wholePeriod")) {
           findings.add(
@@ -1404,6 +1988,123 @@ public final class PreflightChecker {
                   ptr + "/wholePeriod",
                   cond,
                   "WholePeriod modifier on CharacteristicCheck is outside this translator slice."));
+        }
+      }
+      case "RoleMembership" -> {
+        String ft = cond.path("factType").asText("");
+        String role = cond.path("role").asText("");
+        RoleDecl decl = meta.lookupBinding(ft, role);
+        if (decl == null) {
+          findings.add(
+              errorWithSource(
+                  "ALF-INVALID-FORMAT",
+                  ptr,
+                  cond,
+                  "RoleMembership references unknown role '" + ft + "." + role + "'."));
+        } else if (cond.hasNonNull("counterpartType")) {
+          String cpType = cond.get("counterpartType").asText("");
+          RoleDecl other = meta.counterpartRole(ft, role);
+          if (other == null || !cpType.equals(other.objectType())) {
+            findings.add(
+                errorWithSource(
+                    "ALF-EXT-SUPERTYPE",
+                    ptr + "/counterpartType",
+                    cond,
+                    "RoleMembership counterpartType narrowing ('"
+                        + cpType
+                        + "') requires subtyping outside ALEF's v2.3.0 core."));
+          }
+        }
+      }
+      case "IdentityCheck" -> {
+        if (!"form".equals(cond.path("anchor").asText(""))) {
+          findings.add(
+              errorWithSource(
+                  "ALF-SLICE-NAVIGATION",
+                  ptr + "/anchor",
+                  cond,
+                  "Unsupported anchor '" + cond.path("anchor").asText("") + "' on IdentityCheck."));
+        }
+        if (!inElementScope) {
+          findings.add(
+              errorWithSource(
+                  "ALF-SLICE-NAVIGATION",
+                  ptr,
+                  cond,
+                  "IdentityCheck outside an element filter/quantifier scope is unsupported."));
+        }
+      }
+      case "QuantifierFold" -> {
+        String q = cond.path("quantifier").asText("");
+        if (!SUPPORTED_QUANTIFIER_FOLDS.contains(q)) {
+          findings.add(
+              errorWithSource(
+                  "ALF-SLICE-COND",
+                  ptr + "/quantifier",
+                  cond,
+                  "QuantifierFold quantifier '" + q + "' is outside this translator slice."));
+        }
+        if (("atLeast".equals(q) || "atMost".equals(q) || "exactly".equals(q))
+            && cond.path("threshold").asInt(0) < 1) {
+          findings.add(
+              errorWithSource(
+                  "ALF-INVALID-FORMAT",
+                  ptr + "/threshold",
+                  cond,
+                  "Counting QuantifierFold '" + q + "' requires threshold >= 1."));
+        }
+        if (cond.hasNonNull("anchor") && !"form".equals(cond.get("anchor").asText(""))) {
+          findings.add(
+              errorWithSource(
+                  "ALF-SLICE-NAVIGATION",
+                  ptr + "/anchor",
+                  cond,
+                  "Unsupported anchor '" + cond.get("anchor").asText("") + "' on QuantifierFold."));
+        }
+        boolean hasRole = cond.hasNonNull("sourceRole");
+        boolean hasPath =
+            cond.has("sourcePath") && cond.get("sourcePath").isArray() && !cond.get("sourcePath").isEmpty();
+        if (hasRole == hasPath) {
+          findings.add(
+              errorWithSource(
+                  "ALF-INVALID-FORMAT",
+                  ptr,
+                  cond,
+                  "QuantifierFold must specify exactly one of sourceRole or sourcePath."));
+        }
+        if (hasRole) {
+          checkRoleBinding(cond.get("sourceRole"), ptr + "/sourceRole", meta, findings);
+        }
+        if (hasPath) {
+          JsonNode sp = cond.get("sourcePath");
+          for (int i = 0; i < sp.size(); i++) {
+            checkRoleBinding(sp.get(i), ptr + "/sourcePath/" + i, meta, findings);
+          }
+        }
+        if (cond.hasNonNull("filter")) {
+          checkCondition(cond.get("filter"), ptr + "/filter", meta, true, false, findings);
+        }
+        checkCondition(cond.path("test"), ptr + "/test", meta, true, false, findings);
+      }
+      case "Regelversie" -> {
+        String regel = cond.path("regel").asText("");
+        if (!cond.path("inconsistent").asBoolean(false)) {
+          findings.add(
+              errorWithSource(
+                  "ALF-SLICE-COND",
+                  ptr + "/inconsistent",
+                  cond,
+                  "Regelversie condition without inconsistent: true is outside this translator slice."));
+        }
+        if (!meta.consistencyRuleNames.contains(regel)) {
+          findings.add(
+              errorWithSource(
+                  "ALF-SLICE-COND",
+                  ptr + "/regel",
+                  cond,
+                  "Regelversie references '"
+                      + regel
+                      + "', which is not a declared Consistency or Uniqueness rule."));
         }
       }
       case "Predicate" -> {
@@ -1433,8 +2134,7 @@ public final class PreflightChecker {
                   cond,
                   "WholePeriod modifier on Predicate is outside this translator slice."));
         }
-        checkExpr(
-            cond.path("operand"), ptr + "/operand", declaredUnits, false, Set.of(), Set.of(), findings);
+        checkExpr(cond.path("operand"), ptr + "/operand", meta, false, Set.of(), Set.of(), findings);
       }
       case "TimeWindow" -> {
         checkDateLiteral(cond.path("from"), ptr + "/from", findings);
@@ -1452,7 +2152,7 @@ public final class PreflightChecker {
         }
         JsonNode parts = cond.path("parts");
         for (int i = 0; i < parts.size(); i++) {
-          checkCondition(parts.get(i), ptr + "/parts/" + i, declaredUnits, findings);
+          checkCondition(parts.get(i), ptr + "/parts/" + i, meta, inElementScope, false, findings);
         }
       }
       default ->
@@ -1476,7 +2176,8 @@ public final class PreflightChecker {
     }
   }
 
-  private void checkCase(NamedCase nc, List<Finding> findings) {
+  private void checkCase(
+      NamedCase nc, ModelMeta meta, OutputProfile profile, List<Finding> findings) {
     JsonNode c = nc.node();
     String prefix = "case:" + nc.name() + "#";
     if (!"uchar-case-v0".equals(c.path("format").asText(""))) {
@@ -1500,19 +2201,69 @@ public final class PreflightChecker {
               null,
               "Red-path expectedFault case is outside this translator slice."));
     }
+    Map<String, String> instTypes = new LinkedHashMap<>();
     JsonNode instances = c.path("input").path("instances");
     for (int i = 0; i < instances.size(); i++) {
       JsonNode inst = instances.get(i);
+      instTypes.put(inst.path("label").asText(""), inst.path("objectType").asText(""));
+    }
+    for (int i = 0; i < instances.size(); i++) {
+      JsonNode inst = instances.get(i);
       String iPtr = prefix + "/input/instances/" + i;
-      if (inst.path("roles").isObject() && !inst.path("roles").isEmpty()) {
-        findings.add(
-            new Finding(
-                Severity.ERROR,
-                "ALF-SLICE-CASE-INPUT",
-                iPtr + "/roles",
-                null,
-                null,
-                "Role links in case input are outside this translator slice."));
+      String otName = inst.path("objectType").asText("");
+      // Hard refusal for Kleene K3 instance fields
+      for (String k3Field : K3_INSTANCE_FIELDS) {
+        if (inst.has(k3Field) && inst.get(k3Field).isArray() && !inst.get(k3Field).isEmpty()) {
+          findings.add(
+              new Finding(
+                  Severity.ERROR,
+                  "ALF-K3-COMPLETE-INPUT",
+                  iPtr + "/" + k3Field,
+                  null,
+                  null,
+                  "Case instance field '"
+                      + k3Field
+                      + "' requires Kleene K3 semantics (strict empty / open vs closed world) not present in ALEF."));
+        }
+      }
+      JsonNode roles = inst.path("roles");
+      if (roles.isObject()) {
+        for (var e : roles.properties()) {
+          String roleKey = e.getKey();
+          RoleDecl targetRole = meta.findReachableRole(otName, roleKey);
+          if (targetRole == null) {
+            findings.add(
+                new Finding(
+                    Severity.ERROR,
+                    "ALF-INVALID-FORMAT",
+                    iPtr + "/roles/" + escapePointer(roleKey),
+                    null,
+                    null,
+                    "Role link '"
+                        + roleKey
+                        + "' on instance '"
+                        + inst.path("label").asText("")
+                        + "' ("
+                        + otName
+                        + ") does not resolve to a unique declared role."));
+          }
+          JsonNode targets = e.getValue();
+          if (targets.isArray()) {
+            for (int t = 0; t < targets.size(); t++) {
+              String tgtLabel = targets.get(t).asText("");
+              if (!instTypes.containsKey(tgtLabel)) {
+                findings.add(
+                    new Finding(
+                        Severity.ERROR,
+                        "ALF-INVALID-FORMAT",
+                        iPtr + "/roles/" + escapePointer(roleKey) + "/" + t,
+                        null,
+                        null,
+                        "Role target label '" + tgtLabel + "' is not declared in case input instances."));
+              }
+            }
+          }
+        }
       }
       JsonNode attrs = inst.path("attributes");
       if (attrs.isObject()) {
@@ -1534,7 +2285,18 @@ public final class PreflightChecker {
       JsonNode exp = expected.get(i);
       String ePtr = prefix + "/expected/" + i;
       String kind = exp.path("kind").asText("");
-      if (!SUPPORTED_EXPECTATION_KINDS.contains(kind)) {
+      if (K3_EXPECTATION_KINDS.contains(kind)) {
+        findings.add(
+            new Finding(
+                Severity.ERROR,
+                "ALF-K3-COMPLETE-INPUT",
+                ePtr + "/kind",
+                null,
+                null,
+                "Case expectation kind '"
+                    + kind
+                    + "' tests Kleene K3 open-world semantics not present in ALEF."));
+      } else if (!SUPPORTED_EXPECTATION_KINDS.contains(kind)) {
         findings.add(
             new Finding(
                 Severity.ERROR,
@@ -1549,6 +2311,76 @@ public final class PreflightChecker {
         JsonNode segs = exp.get("timeline");
         for (int s = 0; s < segs.size(); s++) {
           checkCaseValue(segs.get(s).path("value"), ePtr + "/timeline/" + s + "/value", findings);
+        }
+      } else if ("inconsistent".equals(kind)) {
+        String ruleName = exp.path("rule").asText("");
+        if (meta.resolveConsistencyRule(ruleName) == null) {
+          String code = exp.path("code").asText("");
+          findings.add(
+              new Finding(
+                  Severity.ERROR,
+                  "ALF-SLICE-CASE-FAULT",
+                  ePtr,
+                  null,
+                  null,
+                  "Runtime fault expectation 'inconsistent' on non-consistency rule '"
+                      + ruleName
+                      + "'"
+                      + (code.isEmpty() ? "" : " (code=" + code + ")")
+                      + " cannot be expressed as an ALEF ConsistentieVoorspelling."));
+        }
+      } else if ("roleEmpty".equals(kind) || "roleCount".equals(kind) || "roleTarget".equals(kind)) {
+        String label = exp.path("label").asText("");
+        String roleSpelling = exp.path("role").asText("");
+        String otName = instTypes.get(label);
+        if (otName == null || meta.findReachableRole(otName, roleSpelling) == null) {
+          findings.add(
+              new Finding(
+                  Severity.ERROR,
+                  "ALF-INVALID-FORMAT",
+                  ePtr + "/role",
+                  null,
+                  null,
+                  "Role expectation '"
+                      + kind
+                      + "' on '"
+                      + label
+                      + "."
+                      + roleSpelling
+                      + "' does not resolve to a unique declared role."));
+        }
+        if ("roleCount".equals(kind) && exp.path("count").asInt(0) > 0) {
+          if (profile == OutputProfile.MODEL) {
+            findings.add(
+                new Finding(
+                    Severity.ERROR,
+                    "ALF-UNSUP-MODEL-ROLE-COUNT",
+                    ePtr,
+                    null,
+                    null,
+                    "Clean model profile cannot assert positive roleCount ("
+                        + label
+                        + "."
+                        + roleSpelling
+                        + "="
+                        + exp.path("count").asInt()
+                        + ") in ALEF Testspraak without synthetic attributes; export with --profile oracle to measure roleCount."));
+          } else {
+            findings.add(
+                new Finding(
+                    Severity.INFO,
+                    "ALF-INFO-ROLE-COUNT-PROBE",
+                    ePtr,
+                    null,
+                    null,
+                    "Positive roleCount expectation ("
+                        + label
+                        + "."
+                        + roleSpelling
+                        + "="
+                        + exp.path("count").asInt()
+                        + ") is measured via a synthetic count probe rule in oracle profile."));
+          }
         }
       }
     }

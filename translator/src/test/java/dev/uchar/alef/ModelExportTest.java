@@ -359,4 +359,312 @@ final class ModelExportTest {
             .count();
     assertEquals(1, tenProbes, "Numeric probes must deduplicate 10 / 10.0 / 10.00");
   }
+
+  @Test
+  void slice3ExportsAllRelationsCollectionsRulesAndOracleRoleProbes() throws Exception {
+    Path repoRoot = Path.of("").toAbsolutePath().getParent();
+    MpsRegistry reg = MpsRegistry.fromModelDirectory(repoRoot.resolve("alef-models"));
+    IrToAlefTranslator translator = new IrToAlefTranslator(reg);
+
+    JsonNode s3Ir =
+        MAPPER.readTree(
+            """
+            {
+              "format": "uchar-ir-v1",
+              "model": {
+                "objectTypes": [
+                  {
+                    "node": "ObjectType", "name": "Kustpost", "animate": false, "plural": "Kustposten",
+                    "attributes": [
+                      {"node": "Attribute", "name": "pot", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                      {"node": "Attribute", "name": "totaal", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
+                    ],
+                    "characteristics": [
+                      {"node": "Characteristic", "name": "vol", "kind": "adjectival"}
+                    ]
+                  },
+                  {
+                    "node": "ObjectType", "name": "Jutter", "animate": true, "plural": "Jutters",
+                    "attributes": [
+                      {"node": "Attribute", "name": "code", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                      {"node": "Attribute", "name": "rang", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                      {"node": "Attribute", "name": "aandeel", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
+                    ],
+                    "characteristics": [
+                      {"node": "Characteristic", "name": "bevoegd", "kind": "adjectival"},
+                      {"node": "Characteristic", "name": "alarm", "kind": "adjectival"}
+                    ]
+                  },
+                  {
+                    "node": "ObjectType", "name": "Besluit", "animate": false, "plural": "Besluiten",
+                    "attributes": [
+                      {"node": "Attribute", "name": "bedrag", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
+                    ],
+                    "characteristics": []
+                  }
+                ],
+                "factTypes": [
+                  {
+                    "node": "FactType", "name": "indeling", "reciprocal": false,
+                    "roles": [
+                      {"node": "Role", "name": "post", "plural": "posten", "objectType": "Kustpost", "many": false},
+                      {"node": "Role", "name": "jutter", "plural": "jutters", "objectType": "Jutter", "many": true}
+                    ]
+                  },
+                  {
+                    "node": "FactType", "name": "maatverband", "reciprocal": true,
+                    "roles": [
+                      {"node": "Role", "name": "maat", "plural": "maten", "objectType": "Jutter", "many": true}
+                    ]
+                  },
+                  {
+                    "node": "FactType", "name": "besluitverlening", "reciprocal": false,
+                    "roles": [
+                      {"node": "Role", "name": "ontvanger", "plural": "ontvangers", "objectType": "Jutter", "many": false},
+                      {"node": "Role", "name": "besluit", "plural": "besluiten", "objectType": "Besluit", "many": true}
+                    ]
+                  }
+                ],
+                "parameters": [], "domains": [], "unitSystems": [], "dimensions": [], "timelines": [], "dayKinds": []
+              },
+              "rules": {
+                "rules": [
+                  {
+                    "node": "Rule", "name": "totaal pot",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "totaal", "subjectType": "Kustpost"},
+                      "value": {
+                        "node": "Aggregation", "kind": "count",
+                        "arguments": [
+                          {
+                            "node": "InstanceSetUnion",
+                            "branches": [
+                              {"sourceRole": {"factType": "indeling", "role": "jutter"}},
+                              {"sourceRole": {"factType": "indeling", "role": "jutter"}, "filter": {"node": "CharacteristicCheck", "characteristic": "bevoegd", "negated": false}}
+                            ]
+                          }
+                        ],
+                        "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}
+                      },
+                      "initialisation": false
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "post is vol",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "vol", "subjectType": "Kustpost"},
+                      "condition": {
+                        "node": "QuantifierFold", "quantifier": "atLeast", "threshold": 1,
+                        "sourceRole": {"factType": "indeling", "role": "jutter"},
+                        "test": {"node": "CharacteristicCheck", "characteristic": "bevoegd", "negated": false}
+                      },
+                      "initialisation": false
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "zet alarm",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "alarm", "subjectType": "Jutter"},
+                      "condition": {"node": "Regelversie", "regel": "code controle", "inconsistent": true},
+                      "initialisation": false
+                    }]
+                  }
+                ],
+                "dayKindDefinitions": [],
+                "objectCreations": [
+                  {
+                    "node": "ObjectCreation", "name": "maak besluit",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "subject": "Jutter",
+                      "createdType": "Besluit",
+                      "connectingRole": {"factType": "besluitverlening", "role": "besluit"},
+                      "assignments": [
+                        {"node": "MemberAssignment", "member": "bedrag", "value": {"node": "AttributeReference", "attribute": "aandeel", "subjectType": "Jutter"}}
+                      ]
+                    }]
+                  }
+                ],
+                "allocations": [
+                  {
+                    "node": "Allocation", "name": "verdeel op rang",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "sourceType": "Kustpost",
+                      "sourceAttribute": "pot",
+                      "targetType": "Jutter",
+                      "targetAttribute": "aandeel",
+                      "connectingRole": {"factType": "indeling", "role": "jutter"},
+                      "method": "ordered",
+                      "orderingAttribute": "rang",
+                      "orderingDirection": "ascending"
+                    }]
+                  }
+                ],
+                "consistencies": [
+                  {
+                    "node": "Consistency", "name": "code controle",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "subject": "Jutter",
+                      "assertion": {
+                        "node": "Comparison", "op": "greater",
+                        "left": {"node": "AttributeReference", "attribute": "code", "subjectType": "Jutter"},
+                        "right": {"node": "Literal", "value": {"number": "0"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
+                      }
+                    }]
+                  }
+                ],
+                "uniquenesses": [
+                  {
+                    "node": "Uniqueness", "name": "unieke code",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "sources": [
+                        {"objectType": "Jutter", "keys": ["code", "rang"]}
+                      ]
+                    }]
+                  }
+                ],
+                "factCreations": [
+                  {
+                    "node": "FactCreation", "name": "breid maatverband uit",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "factType": "maatverband",
+                      "anchor": "Jutter",
+                      "targetRole": "maat",
+                      "path": [{"factType": "maatverband", "role": "maat"}, {"factType": "maatverband", "role": "maat"}]
+                    }]
+                  }
+                ],
+                "startPointDeterminations": [],
+                "ruleGroups": [
+                  {"node": "RuleGroup", "name": "keten", "recursive": true, "members": ["breid maatverband uit"]}
+                ]
+              },
+              "diagnostics": []
+            }
+            """);
+
+    JsonNode s3Case =
+        MAPPER.readTree(
+            """
+            {
+              "format": "uchar-case-v0",
+              "asOfDate": "2025-07-01",
+              "input": {
+                "instances": [
+                  {"label": "K1", "objectType": "Kustpost", "attributes": {"pot": {"number": "100"}}, "roles": {"jutter": ["J1", "J2"]}, "characteristics": []},
+                  {"label": "J1", "objectType": "Jutter", "attributes": {"code": {"number": "1"}, "rang": {"number": "1"}}, "roles": {"maat": ["J2"]}, "characteristics": ["bevoegd"]},
+                  {"label": "J2", "objectType": "Jutter", "attributes": {"code": {"number": "0"}, "rang": {"number": "2"}}, "roles": {}, "characteristics": []}
+                ],
+                "parameters": {}
+              },
+              "expected": [
+                {"kind": "inconsistent", "rule": "code controle", "label": "J2"},
+                {"kind": "roleCount", "label": "J1", "role": "besluit", "count": 1},
+                {"kind": "roleEmpty", "label": "J2", "role": "maat"},
+                {"kind": "roleTarget", "label": "J1", "role": "maat", "target": "J2"}
+              ]
+            }
+            """);
+
+    // 1. ORACLE LAZY export covers all Snede 3 concepts + synthesized remainder sink + role-count probes
+    TranslatedModel oracleLazy =
+        translator.translate(
+            "AlefBridge_S3Export",
+            "s3_full",
+            s3Ir,
+            List.of(new NamedCase("case1.json", s3Case)),
+            RouteMode.LAZY,
+            OutputProfile.ORACLE);
+    String xml = oracleLazy.xml();
+    for (String concept :
+        List.of(
+            "gegevensspraak.structure.FeitType",
+            "gegevensspraak.structure.Rol",
+            "regelspraak.structure.RolSelector",
+            "regelspraak.structure.SubSelectie",
+            "regelspraak.structure.Aggregatie",
+            "gegevensspraak.structure.Concatenatie",
+            "regelspraak.structure.ObjectCreatie",
+            "regelspraak.structure.EigenschapInitialisatie",
+            "regelspraak.structure.Verdeling",
+            "regelspraak.structure.Ontvanger",
+            "regelspraak.structure.SorteerCriterium",
+            "regelspraak.structure.FeitCreatie",
+            "regelspraak.structure.ConsistentieRegel",
+            "regelspraak.structure.Uniciteit",
+            "regelspraak.structure.AlleOnderwerp",
+            "regelspraak.structure.Combinatie",
+            "regelspraak.structure.EnkelvoudigeRegelVersieConditie",
+            "regelspraak.structure.IsInconsistent",
+            "gegevensspraak.structure.ObjectListLiteral",
+            "gegevensspraak.structure.ObjectReference",
+            "testspraak.structure.ConsistentieVoorspelling")) {
+      assertTrue(xml.contains(concept), "Expected Snede 3 concept in XML: " + concept);
+    }
+    assertTrue(xml.contains("wederkerig"), "Reciprocal FactType property must be emitted");
+    assertTrue(xml.contains("recursief"), "Recursive RuleGroup property must be emitted");
+    assertTrue(xml.contains("__alef_rest_"), "Synthetic remainder sink attribute must be emitted when remainderAttribute omitted");
+    assertTrue(xml.contains("__alef_probe_rc_"), "Oracle profile must synthesize roleCount probe attributes");
+    assertTrue(
+        oracleLazy.probes().stream().anyMatch(p -> p.member().startsWith("inconsistent:")),
+        "Oracle profile must emit inconsistency probes");
+    assertTrue(
+        oracleLazy.probes().stream().anyMatch(p -> p.member().startsWith("roleCount:")),
+        "Oracle profile must emit roleCount probes");
+    assertTrue(
+        oracleLazy.probes().stream().anyMatch(p -> p.member().startsWith("roleTarget:")),
+        "Oracle profile must emit roleTarget probes");
+
+    // 2. EAGER export separates Uniqueness into a non-imperative Regelgroep not invoked by Flow
+    TranslatedModel oracleEager =
+        translator.translate(
+            "AlefBridge_S3Export",
+            "s3_full",
+            s3Ir,
+            List.of(new NamedCase("case1.json", s3Case)),
+            RouteMode.EAGER,
+            OutputProfile.ORACLE);
+    assertTrue(oracleEager.xml().contains("s3_full eager uniciteit"));
+    assertTrue(oracleEager.xml().contains("besturingspraak.structure.Flow"));
+
+    // 3. Clean MODEL export (without roleCount>0) must NOT emit any __alef_probe_rc_ attributes
+    JsonNode cleanCase =
+        MAPPER.readTree(
+            """
+            {
+              "format": "uchar-case-v0",
+              "asOfDate": "2025-07-01",
+              "input": {
+                "instances": [
+                  {"label": "K1", "objectType": "Kustpost", "attributes": {"pot": {"number": "100"}}, "roles": {"jutter": ["J1"]}, "characteristics": []},
+                  {"label": "J1", "objectType": "Jutter", "attributes": {"code": {"number": "0"}, "rang": {"number": "1"}}, "roles": {}, "characteristics": ["bevoegd"]}
+                ],
+                "parameters": {}
+              },
+              "expected": [
+                {"kind": "inconsistent", "rule": "code controle", "label": "J1"},
+                {"kind": "roleEmpty", "label": "J1", "role": "maat"}
+              ]
+            }
+            """);
+    TranslatedModel cleanModel =
+        translator.translate(
+            "AlefBridge_S3Export",
+            "s3_full",
+            s3Ir,
+            List.of(new NamedCase("case1.json", cleanCase)),
+            RouteMode.LAZY,
+            OutputProfile.MODEL);
+    assertFalse(
+        cleanModel.xml().contains("__alef_probe_rc_"),
+        "Clean MODEL profile must never synthesize oracle role-count probes");
+    assertTrue(cleanModel.probes().isEmpty());
+  }
 }

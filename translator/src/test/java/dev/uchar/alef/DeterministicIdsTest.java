@@ -239,6 +239,239 @@ final class DeterministicIdsTest {
     assertTrue(runExt.xml().contains("regelspraak.structure.VariabeleRef"));
   }
 
+  @Test
+  void slice3RelationsRulesAndRecursionKeepDeterministicNodeIdsAndByteIdenticalXml() throws Exception {
+    MpsRegistry reg = localRegistry();
+    IrToAlefTranslator translator = new IrToAlefTranslator(reg);
+
+    String s3Json =
+        """
+        {
+          "format": "uchar-ir-v1",
+          "model": {
+            "objectTypes": [
+              {
+                "node": "ObjectType", "name": "Kustpost", "animate": false, "plural": "Kustposten",
+                "attributes": [
+                  {"node": "Attribute", "name": "pot", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                  {"node": "Attribute", "name": "rest", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
+                ],
+                "characteristics": []
+              },
+              {
+                "node": "ObjectType", "name": "Jutter", "animate": true, "plural": "Jutters",
+                "attributes": [
+                  {"node": "Attribute", "name": "code", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                  {"node": "Attribute", "name": "aandeel", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                  {"node": "Attribute", "name": "aantal maten", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
+                ],
+                "characteristics": [
+                  {"node": "Characteristic", "name": "bevoegd", "kind": "adjectival"},
+                  {"node": "Characteristic", "name": "alarm", "kind": "adjectival"}
+                ]
+              },
+              {
+                "node": "ObjectType", "name": "Besluit", "animate": false, "plural": "Besluiten",
+                "attributes": [
+                  {"node": "Attribute", "name": "bedrag", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
+                ],
+                "characteristics": []
+              }
+            ],
+            "factTypes": [
+              {
+                "node": "FactType", "name": "indeling", "reciprocal": false,
+                "roles": [
+                  {"node": "Role", "name": "post", "plural": "posten", "objectType": "Kustpost", "many": false},
+                  {"node": "Role", "name": "jutter", "plural": "jutters", "objectType": "Jutter", "many": true}
+                ]
+              },
+              {
+                "node": "FactType", "name": "maatverband", "reciprocal": true,
+                "roles": [
+                  {"node": "Role", "name": "maat", "plural": "maten", "objectType": "Jutter", "many": true}
+                ]
+              },
+              {
+                "node": "FactType", "name": "besluitverlening", "reciprocal": false,
+                "roles": [
+                  {"node": "Role", "name": "ontvanger", "plural": "ontvangers", "objectType": "Jutter", "many": false},
+                  {"node": "Role", "name": "besluit", "plural": "besluiten", "objectType": "Besluit", "many": true}
+                ]
+              }
+            ],
+            "parameters": [], "domains": [], "unitSystems": [], "dimensions": [], "timelines": [], "dayKinds": []
+          },
+          "rules": {
+            "rules": [
+              {
+                "node": "Rule", "name": "tel maten",
+                "versions": [{
+                  "validity": {"node": "Validity"},
+                  "target": {"node": "AttributeReference", "attribute": "aantal maten", "subjectType": "Jutter"},
+                  "value": {
+                    "node": "Aggregation", "kind": "count",
+                    "sourceRole": {"factType": "maatverband", "role": "maat"},
+                    "arguments": [],
+                    "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}
+                  },
+                  "initialisation": false
+                }]
+              },
+              {
+                "node": "Rule", "name": "zet alarm",
+                "versions": [{
+                  "validity": {"node": "Validity"},
+                  "target": {"node": "AttributeReference", "attribute": "alarm", "subjectType": "Jutter"},
+                  "condition": {"node": "Regelversie", "regel": "code controle", "inconsistent": true},
+                  "initialisation": false
+                }]
+              }
+            ],
+            "dayKindDefinitions": [],
+            "objectCreations": [
+              {
+                "node": "ObjectCreation", "name": "maak besluit",
+                "versions": [{
+                  "validity": {"node": "Validity"},
+                  "subject": "Jutter",
+                  "createdType": "Besluit",
+                  "connectingRole": {"factType": "besluitverlening", "role": "besluit"},
+                  "assignments": [
+                    {"node": "MemberAssignment", "member": "bedrag", "value": {"node": "AttributeReference", "attribute": "aandeel", "subjectType": "Jutter"}}
+                  ],
+                  "condition": {"node": "CharacteristicCheck", "characteristic": "bevoegd", "negated": false}
+                }]
+              }
+            ],
+            "allocations": [
+              {
+                "node": "Allocation", "name": "verdeel pot",
+                "versions": [{
+                  "validity": {"node": "Validity"},
+                  "sourceType": "Kustpost",
+                  "sourceAttribute": "pot",
+                  "targetType": "Jutter",
+                  "targetAttribute": "aandeel",
+                  "remainderAttribute": "rest",
+                  "connectingRole": {"factType": "indeling", "role": "jutter"},
+                  "method": "equal"
+                }]
+              }
+            ],
+            "consistencies": [
+              {
+                "node": "Consistency", "name": "code controle",
+                "versions": [{
+                  "validity": {"node": "Validity"},
+                  "subject": "Jutter",
+                  "assertion": {
+                    "node": "Comparison", "op": "greater",
+                    "left": {"node": "AttributeReference", "attribute": "code", "subjectType": "Jutter"},
+                    "right": {"node": "Literal", "value": {"number": "0"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
+                  }
+                }]
+              }
+            ],
+            "uniquenesses": [
+              {
+                "node": "Uniqueness", "name": "unieke code",
+                "versions": [{
+                  "validity": {"node": "Validity"},
+                  "sources": [
+                    {"objectType": "Jutter", "keys": ["code"]}
+                  ]
+                }]
+              }
+            ],
+            "factCreations": [
+              {
+                "node": "FactCreation", "name": "breid maatverband uit",
+                "versions": [{
+                  "validity": {"node": "Validity"},
+                  "factType": "maatverband",
+                  "anchor": "Jutter",
+                  "targetRole": "maat",
+                  "path": [{"factType": "maatverband", "role": "maat"}, {"factType": "maatverband", "role": "maat"}]
+                }]
+              }
+            ],
+            "startPointDeterminations": [],
+            "ruleGroups": [
+              {"node": "RuleGroup", "name": "keten", "recursive": true, "members": ["breid maatverband uit"]}
+            ]
+          },
+          "diagnostics": []
+        }
+        """;
+
+    JsonNode s3Case =
+        MAPPER.readTree(
+            """
+            {
+              "format": "uchar-case-v0",
+              "asOfDate": "2025-07-01",
+              "input": {
+                "instances": [
+                  {"label": "K1", "objectType": "Kustpost", "attributes": {"pot": {"number": "100"}}, "roles": {"jutter": ["J1", "J2"]}, "characteristics": []},
+                  {"label": "J1", "objectType": "Jutter", "attributes": {"code": {"number": "1"}}, "roles": {"maat": ["J2"]}, "characteristics": ["bevoegd"]},
+                  {"label": "J2", "objectType": "Jutter", "attributes": {"code": {"number": "2"}}, "roles": {}, "characteristics": []}
+                ],
+                "parameters": {}
+              },
+              "expected": [
+                {"kind": "attributeValue", "label": "J1", "attribute": "aandeel", "value": {"number": "50"}},
+                {"kind": "attributeValue", "label": "J1", "attribute": "aantal maten", "value": {"number": "1"}}
+              ]
+            }
+            """);
+
+    JsonNode baseIr = MAPPER.readTree(s3Json);
+    List<NamedCase> cases = List.of(new NamedCase("case1.json", s3Case));
+
+    ObjectNode extIr = (ObjectNode) MAPPER.readTree(s3Json);
+    // Insert a brand-new FactType and Attribute at index 0
+    ((ArrayNode) extIr.path("model").path("objectTypes").get(0).path("attributes"))
+        .insert(
+            0,
+            MAPPER.readTree(
+                """
+                {"node": "Attribute", "name": "extra_kop", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
+                """));
+    ((ArrayNode) extIr.path("model").path("factTypes"))
+        .insert(
+            0,
+            MAPPER.readTree(
+                """
+                {
+                  "node": "FactType", "name": "extra_band", "reciprocal": false,
+                  "roles": [
+                    {"node": "Role", "name": "bron", "plural": "bronnen", "objectType": "Kustpost", "many": false},
+                    {"node": "Role", "name": "doel", "plural": "doelen", "objectType": "Besluit", "many": true}
+                  ]
+                }
+                """));
+
+    for (RouteMode mode : RouteMode.values()) {
+      TranslatedModel r1 =
+          translator.translate("AlefBridge_S3Test", "s3_det", baseIr, cases, mode, OutputProfile.MODEL);
+      TranslatedModel r2 =
+          translator.translate("AlefBridge_S3Test", "s3_det", baseIr, cases, mode, OutputProfile.MODEL);
+      assertEquals(r1.xml(), r2.xml(), "Repeated Snede 3 exports must be byte-identical (" + mode + ")");
+
+      TranslatedModel rExt =
+          translator.translate("AlefBridge_S3Test", "s3_det", extIr, cases, mode, OutputProfile.MODEL);
+      Map<String, String> ids1 = allNodeIdsByConcept(r1.xml());
+      Map<String, String> ids2 = allNodeIdsByConcept(rExt.xml());
+      for (Map.Entry<String, String> e : ids1.entrySet()) {
+        assertEquals(
+            e.getValue(),
+            ids2.get(e.getKey()),
+            "Pre-existing Snede 3 node id=" + e.getKey() + " changed after inserting FactType/Attribute (" + mode + ")");
+      }
+    }
+  }
+
   private static Map<String, String> namedNodeIds(String xml) throws Exception {
     Document doc = parseXml(xml);
     String nameRole = findFeatureIndex(doc, "INamedConcept", "property", "name");

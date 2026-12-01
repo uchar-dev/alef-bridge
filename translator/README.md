@@ -76,18 +76,20 @@ java -jar translator/target/alef-translator-shaded.jar verify \
 |---|---|---|
 | `ALF-INVALID-FORMAT` | Ontbrekend/verkeerd `format`, `model` of `rules` | Alleen `uchar-ir-v1` (en `uchar-case-v0`) worden gelezen |
 | `ALF-K3-INFER-FROM-EMPTY` | `inferFromEmpty: false` | ALEF werkt met gesloten wereld; negeren zou besluiten wijzigen |
-| `ALF-K3-COMPLETE-INPUT` | `complete: true` op attribuut, kenmerk of rol | Vereist Kleene K3-semantiek buiten ALEF |
+| `ALF-K3-COMPLETE-INPUT` | `complete: true` op attribuut, kenmerk of rol, of K3-casevelden (`rolesEmpty`, `rolesClosed`, `attributesEmpty`, `characteristicsAbsent`, `attributeOpen`, `characteristicOpen`, `roleOpen`) | Vereist Kleene K3-semantiek buiten ALEF |
 | `ALF-EXT-PRIORITIZED-DEFAULTS` | `rules.prioritizedDefaults` | `Uitzondering op` / `Uitzonderingen ongeordend` niet in ALEF v2.3.0 |
 | `ALF-EXT-SUPERTYPE` | `ObjectType.supertype` | Subtypering valt buiten ALEF v2.3.0 |
 | `ALF-EXT-FUNCTIONAL` | `FunctionDef`, `SumType`, `StructType`, `ListType`, `Match`, `Construct`, `StructLiteral`, `FieldAccess`, `ListLiteral`, `Lambda`, `IfThenElse`, `Invoke`, `Fold`, `MapList`, `FilterList`, `ListLength`, of niet-vlakke/ongebruikte/ongedekte `Let`/`BinderRef` | Functionele/Catala-kernconstructies (of `Let`-vormen die niet vlak naar ALEF's `Variabele` te vertalen zijn) buiten ALEF v2.3.0 |
 | `ALF-UNSUP-DIVIDED-BY-ABS` | `Binary(dividedByAbs)` | Delen met 0-behandeling van lege teller en afkapping op 5 decimalen bestaat niet in ALEF v2.3.0 (geen stilzwijgende lowering naar `DelenExpressie`) |
 | `ALF-UNSUP-DURATION-QUARTER` | `BuiltinCall(duration\|absoluteDuration)` met granulariteit `quarter` | ALEF's runtime (`Timespan.chronoUnit`) gooit `IllegalArgumentException: QUARTER is geen valide granulariteit voor een tijdsduur` |
+| `ALF-UNSUP-TIMELINE-CREATION` | `ObjectCreation` die een tijdlijnattribuut of -kenmerk initialiseert | Niet ondersteund in ALEF (`TimelineWriters` c1–c4: stopt generatie/compilatie) |
+| `ALF-UNSUP-TIMELINE-ALLOCATION` | `Allocation` met tijdlijnattribuut (bron, doel, rato, max, sortering of restant) | Niet ondersteund in ALEF (`TimelineWriters` v1–v2 / WF-128) |
+| `ALF-UNSUP-MODEL-ROLE-COUNT` | Case-verwachting `roleCount > 0` onder `--profile model` | Schone `Testspraak` kan positieve roltelling niet zonder synthetisch oracle-probe-attribuut uitdrukken (gebruik `--profile oracle`) |
 
 ### Snedegrenzen (`ERROR`, v2.3.0-vorm voor latere sneden of buiten ondersteunde deelverzameling)
 
 | Code | Vorm |
 |---|---|
-| `ALF-SLICE-FACT-TYPE` | `model.factTypes` (relaties/rollen — snede 3) |
 | `ALF-SLICE-DIMENSION` | `model.dimensions` of `Attribute.dimensions` (snede 5) |
 | `ALF-SLICE-DAY-KIND` | `model.dayKinds` (snede 4) |
 | `ALF-SLICE-UNIT` | Niet-eindig decimale `Omrekenfactor`, ontbrekende/meervoudige canonieke eenheid, samengesteld `%` of niet-gedeclareerde eenheid |
@@ -95,17 +97,17 @@ java -jar translator/target/alef-translator-shaded.jar verify \
 | `ALF-SLICE-TIMELINE-START` | Tijdlijn met `variableStart` of `fixedStart` (snede 4) |
 | `ALF-SLICE-TIMELINE-GRANULARITY` | Andere granulariteit dan `day`/`month`/`quarter`/`year` met `count: 1` (snede 4) |
 | `ALF-SLICE-TIMELINE-PARAM` | Tijdsafhankelijke parameter (snede 4) |
-| `ALF-SLICE-RULE-KIND` | `dayKindDefinitions`, `objectCreations`, `allocations`, `consistencies`, `uniquenesses`, `factCreations`, `startPointDeterminations` (sneden 3–4) |
-| `ALF-SLICE-RECURSIVE-GROUP` | `RuleGroup` met `recursive: true` (snede 3) |
+| `ALF-SLICE-RULE-KIND` | `dayKindDefinitions`, `startPointDeterminations` (snede 4) |
 | `ALF-SLICE-DATATYPE` | `Date` met `millisecond`-precisie of onbekend datatype |
-| `ALF-SLICE-TARGET` / `ALF-SLICE-NAVIGATION` | Niet-lokaal doel, rolpad (`path`) of anker (`anchor`) (snede 3) |
-| `ALF-SLICE-EXPR` / `ALF-SLICE-COND` | Expressie of conditie buiten sneden 1–2 (o.a. `EmbeddedExpression` met `unit: true`, `Aggregation`, `QuantifierFold`, `TemporalRead`, `timeProportionalPart`, `dayCount`) |
-| `ALF-SLICE-CASE-FAULT` / `ALF-SLICE-CASE-INPUT` / `ALF-SLICE-CASE-EXPECTATION` | Red-path case, rollen/cellen in invoer of niet-ondersteunde verwachting (o.a. `inconsistent`) |
+| `ALF-SLICE-TARGET` / `ALF-SLICE-NAVIGATION` | Niet-ondersteunde navigatie of doelvorm buiten sneden 1–3 |
+| `ALF-SLICE-EXPR` / `ALF-SLICE-COND` | Expressie of conditie buiten sneden 1–3 (o.a. `EmbeddedExpression` met `unit: true`, `TemporalRead`, `timeProportionalPart`, `dayCount`, `CharacteristicCheck.host` buiten `FactCreation`) |
+| `ALF-SLICE-CASE-FAULT` / `ALF-SLICE-CASE-INPUT` / `ALF-SLICE-CASE-EXPECTATION` | Runtime-fault `inconsistent` op niet-consistentieregel, gedimensioneerde cellen in invoer of niet-ondersteunde verwachting |
 
-### Ondersteunde constructies in snede 1 + snede 2
+### Ondersteunde constructies in snede 1 + snede 2 + snede 3
 
 - **Snede 1:** `ObjectType`, `Attribute`, `Characteristic`, `Domain` (`Enumeration`), `Parameter`, `Rule` (`Gelijkstelling`, `Initialisatie`, `KenmerkToekenning`), enkele tijdlijn (`day`/`month`/`quarter`/`year`, `count: 1`), `Binary` (`plus`, `minus`, `reducedBy` → `VerminderdMet`/`TermList`/`Term`, `times`, `dividedBy`), `Comparison`, `CharacteristicCheck`, `Predicate` (`empty`, `filled`), `TimeWindow`, `Compound` (`the`, `all`, `none`, `atLeast`, `atMost`, `exactly`), `statuteAnnotations` → `BronVerwijzingAttribute`/`VrijeVerwijzing`.
 - **Snede 2:** `UnitSystem` (`EenheidSysteem`, `BasisEenheid`, `Omrekenfactor` met verplichte ALEF-volgorde kleiner → canoniek → groter), `Number.unit` (`Eenheid`/`EenheidMacht`, inclusief ingebouwde kalendereenheden uit `gegevensspraak.base`), percentages (`PercentageType`, `PercentageLiteral`, `PercentageVanExpressie`), `Binary` (`power` → `Machtsverheffen`, `percentageOf` → `PercentageVanExpressie`), `Rounding` (`Afronden` met alle 5 modi), `Clamp` (`BegrensdeExpressie`/`GrensWaarde`), `TextComposition` (zonder `unit: true`) en `BuiltinCall(concatenation)` → `TekstExpressie`/`TekstDeel`, `ContextValue` (`evaluationDate` → `Rekendatum`, `evaluationYear` → `Rekenjaar`), `BuiltinCall` (`squareRoot` → `Worteltrekken`, `absoluteValue` → `AbsoluteWaarde`, `easterSunday` → `EerstePaasdag`, `yearOf`/`monthOf`/`dayOf` → `DatumElementUit`, `dateWith` → `DatumMetJaarMaandEnDag`, `duration`/`absoluteDuration` op `day`/`week`/`month`/`year` → `DatumTijdVerschil`), `Predicate(exactDigits)` → `IsNumeriekMetLengte`, en vlakke, gebruikte RegelSpraak-`Let`/`BinderRef` → `Variabele`/`VariabeleRef`.
+- **Snede 3:** `FactType` en `Rol` (incl. `wederkerig` en `single`/`many`), navigatiepaden (`AttributeReference.path`, `CharacteristicCheck.navigation`, `RolSelector`), `RoleMembership`, `IdentityCheck` en `anchor: "form"`; `Aggregation` (`Aggregatie`, incl. `SubSelectie`-filters, `emptyFallback: 0`, waardelijsten, `first`/`last` → `min`/`max`, `filledCount`, `InstanceSetUnion` → `Concatenatie`) en `QuantifierFold` (alle 5 kwantoren, incl. gefilterde kwantoren met workaround voor ALEF's `m_onderwerpVar`-generatorbug); scalaire `ObjectCreation` (`ObjectCreatie` + `EigenschapInitialisatie`), scalaire `Allocation` (`Verdeling` + `Ontvanger` + `SorteerCriterium`, met synthetische schrijfsink `__alef_rest_*` wanneer `remainderAttribute` ontbreekt vanwege ALEF's verplichte `Verdeling.rest`), `FactCreation` (`FeitCreatie`, incl. `CharacteristicCheck.host`), `Consistency` (`ConsistentieRegel` + `ConsistentieVoorspelling`), `Uniqueness` (`Uniciteit` + `AlleOnderwerp` + `Combinatie`), `Regelversie` (`EnkelvoudigeRegelVersieConditie`/`IsInconsistent`), recursieve `RuleGroup` (`Regelgroep.recursief="true"`), en case-invoer/verwachtingen voor relaties (`roles` via `ObjectListLiteral`/`ObjectReference`, `inconsistent`, `roleEmpty`, `roleTarget`, plus `roleCount` in `--profile oracle`).
 
 ### Divergentiemeldingen en presentatie (`WARNING` / `INFO`, blokkeren uitvoer niet)
 
@@ -117,4 +119,12 @@ java -jar translator/target/alef-translator-shaded.jar verify \
 | `ALF-DIV-LET-LEEG-BARRIER` | `WARNING` | `Let` → ALEF `Variabele` (`MLocalVar`): ALEF kent geen leeg-barrière (leeg in `+` wordt `0`, gemeten op `synth3-barrierebezit`) |
 | `ALF-DIV-FRAC-DURATION` | `WARNING` | Fractionele kalenderduur bij `Date +/- duration`: uchar kapt af richting nul, ALEF rondt rekenkundig af (gemeten op `jutterswet-vervaltermijn`) |
 | `ALF-DIV-CLAMP-EMPTY` | `WARNING` | `Clamp` → `BegrensdeExpressie`: bij leeg argument gooit ALEF's MPS-interpreter een `NullPointerException`, terwijl gegenereerde Java `leeg` teruggeeft (gemeten op `jutterswet-grensbedrag`) |
+| `ALF-DIV-UNION-MULTISETS` | `WARNING` | `InstanceSetUnion` → `Aggregatie(aantal, Concatenatie(...))`: ALEF telt multisets zonder ontdubbeling op instantie-identiteit, uchar ontdubbelt (gemeten op `jutterswet-vondstunie` en `jutterswet-keurunie`) |
+| `ALF-DIV-MULTIHOP-QUANTIFIER` | `WARNING` | Multi-hop `QuantifierFold`: bij gedeelde doelinstanties telt ALEF's MPS-interpreter bag-duplicaten, terwijl gegenereerde Java ontdubbelt zoals uchar (gemeten op `jutterswet-ketenkwantor`) |
+| `ALF-DIV-TO-ONE-CREATION` | `WARNING` | `ObjectCreation` op een `single`-rol: wanneer invoer al een link heeft, maakt ALEF alsnog een tweede object aan en gooit `Single relation role access on manny relation role` (gemeten op `jutterswet-rekenkamer` en `jutterswet-penninguitgifte`) |
+| `ALF-DIV-ALLOCATION-EDGE` | `WARNING` | `Allocation`-randgevallen: lege sorteerwaarde (`NullPointerException`), lege bronpot (`RtThrowable` in interpreter), negatieve pot (verdeeld i.p.v. `0`) en 0 ontvangers met `remainderAttribute` (volle bronpot i.p.v. `leeg`; gemeten op `jutterswet-rangdeling` en `jutterswet-gelijkdeling`) |
+| `ALF-DIV-REGELVERSIE-SCOPE` | `WARNING` | Cross-ObjectType `Regelversie`: ALEF's `MObject.isInconsistent` controleert alleen consistentieregels op het eigen subject-object i.p.v. universumbreed (gemeten op `jutterswet-saldotoezicht`) |
+| `ALF-DIV-RECURSIVE-FACT-CREATION` | `WARNING` | Recursieve `RuleGroup` met `FactCreation`: ALEF's `MFactCreationRule` draait via `fireOnlyOnce` (enkele slag, geen transitief dekpunt in gegenereerde Java; gemeten op `jutterswet-erflijn`) |
+| `ALF-DIV-EAGER-OBJECT-CREATION` | `WARNING` | `ObjectCreation` onder `--mode eager` (`Flow`): ALEF's `merlinTests` roept zowel `Flow.implementFlow` als `makeCreatedObjectTypes` aan, waardoor objecten tweemaal worden aangemaakt (en recursieve `ObjectCreation` `ConcurrentModificationException` gooit); gebruik `--mode lazy` |
+| `ALF-DIV-EAGER-UNIQUENESS` | `WARNING` | `Uniqueness` (`Uniciteit`) onder `--mode eager` (`Flow`): `Uniciteit` compileert naar `MDelegateeRule` (niet `MRuleBase`) en wordt door `TeTestenFlow` niet geregistreerd; gebruik `--mode lazy` |
 | `ALF-INFO-PRESENTATION-SKIP` | `INFO` | Presentatie-only tabel (`vocabularies`, `designations`, `valueDesignations`, `origin`) zonder semantiekverlies overgeslagen |
