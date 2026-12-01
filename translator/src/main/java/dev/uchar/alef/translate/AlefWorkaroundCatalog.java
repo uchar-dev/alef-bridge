@@ -79,11 +79,11 @@ public final class AlefWorkaroundCatalog {
               "ALF-WA-004",
               Category.MPS_INVARIANT,
               2,
-              "Explicit decimalen=-1 for unbounded decimals and DAG granularity on Date",
+              "Explicit decimalen=-1 for unbounded decimals and DAG/TIJDSTIP granularity on Date",
               ALEF_COMMIT,
               "gegevensspraak.structure.AbstractNumeriekType / DatumTijdType",
-              "Leaving decimalen=0 on whole=false/decimals=0 truncates decimals to integers; omitting DatumTijdType.granulariteit causes date-time formatting mismatches.",
-              "Emit decimalen=\"-1\" for unbounded fractional Number/UitvoerVoorspelling nodes and explicit 58tBIcSIKQf/DAG on Date(day).",
+              "Leaving decimalen=0 on whole=false/decimals=0 truncates decimals to integers; omitting DatumTijdType.granulariteit causes date-time formatting mismatches, and DatumTijdType rejects MILLISECONDE in favor of TIJDSTIP.",
+              "Emit decimalen=\"-1\" for unbounded fractional Number/UitvoerVoorspelling nodes, explicit 58tBIcSIKQf/DAG on Date(day), and 2HjUWz6rdAL/TIJDSTIP on Date(millisecond).",
               "IrToAlefTranslator.buildDatatypeNode"),
           new Entry(
               "ALF-WA-005",
@@ -204,7 +204,17 @@ public final class AlefWorkaroundCatalog {
               "regelspraak.structure.DimensieAggregatie / Aggregatie.initLeeg",
               "ALEF's DimensieAggregatie has no initLeeg ('of 0 als die er niet zijn') flag and always returns null when all selected cells are empty, whereas Aggregatie(som, initLeeg=false) returns 0.",
               "When Aggregation(sum) carries both dimensionSelections and emptyFallback=0, expand the selected cell coordinates into DimAttribuutSelector expressions folded via Concatenatie inside Aggregatie(som, initLeeg=false).",
-              "IrToAlefTranslator.buildDimensionAggregation"));
+              "IrToAlefTranslator.buildDimensionAggregation"),
+          new Entry(
+              "ALF-WA-017",
+              Category.MPS_INVARIANT,
+              6,
+              "Convert dateTimeWith milliseconds to nanoseconde on DatumMetJaarMaandDagEnTijd",
+              ALEF_COMMIT,
+              "regelspraak.structure.DatumMetJaarMaandDagEnTijd / ExpressieInterpreter / Util.datetimeOfYearMonthDayAndTime",
+              "ALEF's DatumMetJaarMaandDagEnTijd interpreter and Merlin generator ignore the deprecated milliseconde child and pass nanoseconde directly to LocalDateTime.of(..., int nanoOfSecond).",
+              "Bind IR BuiltinCall(dateTimeWith)'s 7th (millisecond) argument to DatumMetJaarMaandDagEnTijd.nanoseconde scaled by 1_000_000 (direct integer literal when constant, or VermenigvuldigExpressie(..., 1000000)).",
+              "IrToAlefTranslator.buildDateTimeWith"));
 
   private AlefWorkaroundCatalog() {}
 

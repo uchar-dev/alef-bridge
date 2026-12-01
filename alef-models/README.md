@@ -254,3 +254,37 @@ java -jar translator/target/alef-translator-shaded.jar verify \
   --expected alef-models/IrSlice5/expected.tsv
 scripts/run.sh measure /bridge/scripts/container/measure.sh IrSlice5Models
 ```
+
+## IrSlice6 en IrSlice6Models
+
+De zesde snede van de vertaler (`translator/`, kaart `backlog/done/20261201-ir-to-alef-datetime-and-gaps.md`):
+milliseconde-tijdstippen (`DatumTijdType(TIJDSTIP)`, `DatumTijdLiteral` met `uur`/`minuut`/`seconde` en
+3-cijferige `fractioneleSeconde`), `BuiltinCall(dateTimeWith)` → `DatumMetJaarMaandDagEnTijd` (met
+`ALF-WA-017` voor `nanoseconde = ms * 1_000_000`), alle 8 `DatumTijdVerschil`-granulariteiten
+(`year`/`month`/`week`/`day`/`hour`/`minute`/`second`/`millisecond`) inclusief eenheden onder een
+expliciet kalender-`Eenheidsysteem`, `CharacteristicCheck.host` op het eigen onderwerptype, en
+hoofdletterongevoelige naamkoppeling conform `IR-SPEC.md` §2.1. Beide solutions vallen onder EUPL-1.2.
+
+- `IrSlice6` (`--profile oracle --mode both`): 24 modellen (`lazy` en `eager` via `Flow`) uit 12 echte
+  uchar-goldens (`jutterswet-getijdenpaar`, `jutterswet-getijklok`, `jutterswet-hoogwaterpaar`,
+  `jutterswet-meldstip`, `jutterswet-meldtijdstip-delen`, `jutterswet-sluitstip`, `date-with-parts`,
+  `jutterswet-termijnoverdracht`, `jutterswet-vergunningketen`, `jutterswet-vergunningketen-eigenaarsrol`,
+  `jutterswet-vergunningtermijnen`, `jutterswet-keurhouder`). 4220 probes (`probes.tsv`) en 820 vastgelegde
+  lezingen (`expected.tsv`, **749/820** gelijk aan uchar, **205/205 (100%)** op `lazy/generated`; 7 goldens
+  zijn 100% gelijk op alle vier de routes, 4 zelfverwijzende `vorige vergunning`-ketengoldens zijn 100%
+  gelijk op `lazy/interpreter` en `lazy/generated` en hebben 62 enkelvoudige-slag-volgordeverschillen onder
+  `eager`/`Flow`, en `date-with-parts` `case3-leeg` heeft 9 bekende `Leeg vergeleken met leeg`-verschillen
+  in ALEF's MPS-interpreter terwijl gegenereerde Java 32/32 gelijk is).
+- `IrSlice6Models` (`--profile model --mode lazy`): 11 schone, leesbare ALEF-modellen met directe
+  `TestGeval`len (alle bovenstaande behalve `date-with-parts`, waarvan `case3-leeg` in de MPS-interpreter op
+  `Leeg vergeleken met leeg` stuit; 28 testgevallen, **28/28 geslaagd** in zowel MPS `launchtests` als
+  `RunJUnit`).
+
+```
+scripts/run.sh measure /bridge/scripts/container/measure.sh IrSlice6
+java -jar translator/target/alef-translator-shaded.jar verify \
+  alef-models/IrSlice6/probes.tsv work/measure-IrSlice6/reports \
+  work/measure-IrSlice6/generated-tests.txt work/measure-IrSlice6/readings.tsv \
+  --expected alef-models/IrSlice6/expected.tsv
+scripts/run.sh measure /bridge/scripts/container/measure.sh IrSlice6Models
+```

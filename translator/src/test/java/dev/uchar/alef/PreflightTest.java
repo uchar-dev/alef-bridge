@@ -291,7 +291,20 @@ final class PreflightTest {
             "jutterswet-seizoenboeking",
             "jutterswet-ploegseizoen",
             "jutterswet-strandseizoen",
-            "jutterswet-vormenkabinet");
+            "jutterswet-vormenkabinet",
+            // Millisecond timestamps, dateTimeWith, sub-day / calendar-system durations, same-subject host
+            "jutterswet-getijdenpaar",
+            "jutterswet-getijklok",
+            "jutterswet-hoogwaterpaar",
+            "jutterswet-meldstip",
+            "jutterswet-meldtijdstip-delen",
+            "jutterswet-sluitstip",
+            "date-with-parts",
+            "jutterswet-termijnoverdracht",
+            "jutterswet-vergunningketen",
+            "jutterswet-vergunningketen-eigenaarsrol",
+            "jutterswet-vergunningtermijnen",
+            "jutterswet-keurhouder");
     for (String rel : supported) {
       Path dir = goldenRoot.resolve(rel);
       JsonNode ir = MAPPER.readTree(dir.resolve("ir.json").toFile());
@@ -449,7 +462,9 @@ final class PreflightTest {
             new RefusedCase("anchor/jutterswet-aanmeldquotum", "ALF-EXT-TEMPORAL-READ"),
             new RefusedCase("anchor/jutterswet-taxatie", "ALF-UNSUP-DIVIDED-BY-ABS"),
             new RefusedCase("anchor/jutterswet-jutleeftijd", "ALF-UNSUP-DURATION-QUARTER"),
-            new RefusedCase("jutterswet-tekst-van-een-waarde", "ALF-SLICE-EXPR"),
+            new RefusedCase("jutterswet-tekst-van-een-waarde", "ALF-UNSUP-EMBEDDED-UNIT"),
+            new RefusedCase("anchor/jutterswet-nummerregister", "ALF-UNSUP-TIMELINE-UNIQUENESS"),
+            new RefusedCase("anchor/jutterswet-strandregister", "ALF-UNSUP-TIMELINE-UNIQUENESS"),
             // Snede 5: permanent ALEF dimension refusals
             new RefusedCase("jutterswet-seizoenvouw", "ALF-UNSUP-EMPTY-FALLBACK"),
             new RefusedCase("jutterswet-seizoenlogboek", "ALF-UNSUP-NONNUM-DIM-COUNT"));
@@ -666,7 +681,7 @@ final class PreflightTest {
         badRes.errors().stream()
             .anyMatch(
                 f ->
-                    "ALF-SLICE-EXPR".equals(f.code())
+                    "ALF-UNSUP-EMBEDDED-UNIT".equals(f.code())
                         && "/rules/rules/2/versions/0/value/parts/0/unit".equals(f.jsonPointer())));
     assertTrue(
         badRes.errors().stream()
@@ -1231,5 +1246,168 @@ final class PreflightTest {
                     "ALF-INVALID-FORMAT".equals(f.code())
                         && "/rules/rules/2/versions/0/target".equals(f.jsonPointer())),
         "Expected WF-125 bare write error, got: " + badRes.errors());
+  }
+
+  @Test
+  void millisecondDateTimeDurationHostAndPermanentLimitsWorkOffline() throws Exception {
+    JsonNode goodIr =
+        MAPPER.readTree(
+            """
+            {
+              "format": "uchar-ir-v1",
+              "model": {
+                "objectTypes": [{
+                  "node": "ObjectType", "name": "Peiling", "animate": false, "plural": "Peilingen",
+                  "attributes": [
+                    {"node": "Attribute", "name": "begin", "datatype": {"node": "Date", "precision": "millisecond"}},
+                    {"node": "Attribute", "name": "eind", "datatype": {"node": "Date", "precision": "millisecond"}},
+                    {"node": "Attribute", "name": "uren", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified",
+                      "unit": [{"node": "Unit", "abbreviation": "u", "system": "Tijd", "canonical": "dg", "factorToCanonical": {"num": 1, "den": 24}}]}},
+                    {"node": "Attribute", "name": "stip", "datatype": {"node": "Date", "precision": "millisecond"}}
+                  ],
+                  "characteristics": [{"node": "Characteristic", "name": "geldig", "kind": "adjectival"}]
+                }],
+                "factTypes": [], "parameters": [], "domains": [],
+                "unitSystems": [{
+                  "node": "UnitSystem", "name": "Tijd",
+                  "units": [
+                    {"node": "Unit", "abbreviation": "u", "system": "Tijd", "canonical": "dg", "factorToCanonical": {"num": 1, "den": 24}},
+                    {"node": "Unit", "abbreviation": "dg", "system": "Tijd", "canonical": "dg", "factorToCanonical": {"num": 1, "den": 1}}
+                  ]
+                }],
+                "dimensions": [], "timelines": [], "dayKinds": []
+              },
+              "rules": {
+                "rules": [
+                  {
+                    "node": "Rule", "name": "uren tussen tijdstippen",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "uren", "subjectType": "Peiling"},
+                      "value": {
+                        "node": "BuiltinCall", "kind": "duration",
+                        "arguments": [
+                          {"node": "AttributeReference", "attribute": "begin", "subjectType": "Peiling"},
+                          {"node": "AttributeReference", "attribute": "eind", "subjectType": "Peiling"}
+                        ],
+                        "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified",
+                          "unit": [{"node": "Unit", "abbreviation": "u", "system": "Tijd", "canonical": "dg", "factorToCanonical": {"num": 1, "den": 24}}]}
+                      },
+                      "condition": {"node": "CharacteristicCheck", "characteristic": "geldig", "negated": false, "host": "Peiling"},
+                      "initialisation": false
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "maak stip",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "stip", "subjectType": "Peiling"},
+                      "value": {
+                        "node": "BuiltinCall", "kind": "dateTimeWith",
+                        "arguments": [
+                          {"node": "Literal", "value": {"number": "2026"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                          {"node": "Literal", "value": {"number": "6"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                          {"node": "Literal", "value": {"number": "15"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                          {"node": "Literal", "value": {"number": "10"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                          {"node": "Literal", "value": {"number": "30"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                          {"node": "Literal", "value": {"number": "0"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                          {"node": "Literal", "value": {"number": "250"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
+                        ],
+                        "type": {"node": "Date", "precision": "millisecond"}
+                      },
+                      "initialisation": false
+                    }]
+                  }
+                ],
+                "dayKindDefinitions": [], "objectCreations": [], "allocations": [],
+                "consistencies": [], "uniquenesses": [], "factCreations": [],
+                "startPointDeterminations": [], "ruleGroups": []
+              },
+              "diagnostics": []
+            }
+            """);
+    JsonNode goodCase =
+        MAPPER.readTree(
+            """
+            {
+              "format": "uchar-case-v0", "asOfDate": "2026-06-15",
+              "input": {
+                "instances": [{
+                  "label": "P1", "objectType": "Peiling",
+                  "attributes": {
+                    "begin": {"dateTime": "2026-06-15T08:00:00.000"},
+                    "eind": {"dateTime": "2026-06-15T10:30:00.500"}
+                  },
+                  "roles": {}, "characteristics": ["geldig"]
+                }],
+                "parameters": {}
+              },
+              "expected": [
+                {"kind": "attributeValue", "label": "P1", "attribute": "uren", "value": {"number": "2"}},
+                {"kind": "attributeValue", "label": "P1", "attribute": "stip", "value": {"dateTime": "2026-06-15T10:30:00.250"}}
+              ]
+            }
+            """);
+    PreflightChecker.Result goodRes =
+        checker.check(goodIr, List.of(new NamedCase("case1.json", goodCase)), RouteMode.LAZY);
+    assertTrue(goodRes.ok(), "Millisecond dateTime/dateTimeWith/duration/same-subject host should pass: " + goodRes.errors());
+
+    // Timeline uniqueness must be refused with ALF-UNSUP-TIMELINE-UNIQUENESS and cross-subject host with ALF-SLICE-COND
+    JsonNode badIr =
+        MAPPER.readTree(
+            """
+            {
+              "format": "uchar-ir-v1",
+              "model": {
+                "objectTypes": [
+                  {
+                    "node": "ObjectType", "name": "Vondst", "animate": false, "plural": "Vondsten",
+                    "attributes": [
+                      {"node": "Attribute", "name": "nr", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"},
+                        "timeline": {"node": "TimelineFacet", "granularity": "year", "count": 1}},
+                      {"node": "Attribute", "name": "x", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
+                    ],
+                    "characteristics": []
+                  },
+                  {"node": "ObjectType", "name": "Jutter", "animate": true, "plural": "Jutters", "attributes": [],
+                    "characteristics": [{"node": "Characteristic", "name": "actief", "kind": "adjectival"}]}
+                ],
+                "factTypes": [], "parameters": [], "domains": [], "unitSystems": [], "dimensions": [], "timelines": [], "dayKinds": []
+              },
+              "rules": {
+                "rules": [{
+                  "node": "Rule", "name": "cross host",
+                  "versions": [{
+                    "validity": {"node": "Validity"},
+                    "target": {"node": "AttributeReference", "attribute": "x", "subjectType": "Vondst"},
+                    "value": {"node": "Literal", "value": {"number": "1"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                    "condition": {"node": "CharacteristicCheck", "characteristic": "actief", "negated": false, "host": "Jutter"},
+                    "initialisation": false
+                  }]
+                }],
+                "dayKindDefinitions": [], "objectCreations": [], "allocations": [], "consistencies": [],
+                "uniquenesses": [{
+                  "node": "Uniqueness", "name": "uniek nr",
+                  "versions": [{"validity": {"node": "Validity"}, "sources": [{"objectType": "Vondst", "keys": ["nr"]}]}]
+                }],
+                "factCreations": [], "startPointDeterminations": [], "ruleGroups": []
+              },
+              "diagnostics": []
+            }
+            """);
+    PreflightChecker.Result badRes = checker.check(badIr, List.of(), RouteMode.LAZY);
+    assertFalse(badRes.ok());
+    assertTrue(
+        badRes.errors().stream()
+            .anyMatch(
+                f ->
+                    "ALF-UNSUP-TIMELINE-UNIQUENESS".equals(f.code())
+                        && "/rules/uniquenesses/0/versions/0/sources/0/keys/0".equals(f.jsonPointer())));
+    assertTrue(
+        badRes.errors().stream()
+            .anyMatch(
+                f ->
+                    "ALF-SLICE-COND".equals(f.code())
+                        && "/rules/rules/0/versions/0/condition/host".equals(f.jsonPointer())));
   }
 }

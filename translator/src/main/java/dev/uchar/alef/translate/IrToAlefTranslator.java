@@ -13,6 +13,7 @@ import dev.uchar.alef.translate.AlefProfiles.RouteMode;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -43,6 +44,8 @@ public final class IrToAlefTranslator {
   private static final String SENTINEL_NUMBER = "999999";
   private static final String SENTINEL_TEXT = "__alef_sentinel__";
   private static final String SENTINEL_DATE = "1900-01-01";
+  private static final String SENTINEL_DATE_TIME = "1900-01-01T00:00:00.000";
+  private static final String DATE_TIME_TYPE_GRANULARITY = "2HjUWz6rdAL/TIJDSTIP";
   private static final String DEFAULT_AS_OF_DATE = "2025-07-01";
 
   private static final Map<String, String> COMPARISON_OPS =
@@ -71,7 +74,11 @@ public final class IrToAlefTranslator {
           "quarter", "58tBIcSIKQ8/KWARTAAL",
           "month", "5ZzkcdUMWK0/MAAND",
           "week", "58tBIcSIKQb/WEEK",
-          "day", "58tBIcSIKQf/DAG");
+          "day", "58tBIcSIKQf/DAG",
+          "hour", "58tBIcSIKQk/UUR",
+          "minute", "58tBIcSIKQq/MINUUT",
+          "second", "58tBIcSIKQx/SECONDE",
+          "millisecond", "58tBIcSIKQD/MILLISECONDE");
 
   private static final String CLAMP_MIN = "7GpC0jq9vfN/minimum";
   private static final String CLAMP_MAX = "7GpC0jq9vx4/maximum";
@@ -161,6 +168,7 @@ public final class IrToAlefTranslator {
     ModelIndex idx =
         buildObjectModel(m, ir.path("model"), roleCountProbes, allocRestSinks, definedDayKinds);
     collectIrNumbers(ir.path("rules"), idx.irNumberLiterals);
+    collectIrDateTimes(ir.path("rules"), idx.irDateTimeLiterals);
     RuleGroupsResult rgResult =
         buildRuleGroups(m, docSlug, ir.path("rules"), idx, mode, roleCountProbes);
     List<MpsNode> ruleGroups = rgResult.allGroups();
@@ -286,6 +294,7 @@ public final class IrToAlefTranslator {
     final Map<String, Map<String, MpsNode>> dimensionLabelNodes = new LinkedHashMap<>();
     final Map<String, List<String>> attrDimensions = new LinkedHashMap<>();
     final Map<String, MpsNode> domains = new LinkedHashMap<>();
+    final Map<String, String> canonicalDomain = new LinkedHashMap<>();
     final Map<String, List<String>> enumDeclaredValues = new LinkedHashMap<>();
     final Map<String, Map<String, MpsNode>> enumValueNodes = new LinkedHashMap<>();
     final Map<String, MpsNode> parameters = new LinkedHashMap<>();
@@ -310,6 +319,8 @@ public final class IrToAlefTranslator {
     final Map<RoleCountProbeKey, MpsNode> probeRoleCountAttrs = new LinkedHashMap<>();
     final Map<AllocRestSinkKey, MpsNode> allocRestSinkAttrs = new LinkedHashMap<>();
     final Set<String> irNumberLiterals = new LinkedHashSet<>();
+    final Set<String> irDateTimeLiterals = new LinkedHashSet<>();
+    final Set<String> calendarUnitSystems = new LinkedHashSet<>();
 
     MpsNode lookupDayKind(String spelling) {
       String canon = dayKindCanonical.get(normIdent(spelling));
@@ -334,38 +345,31 @@ public final class IrToAlefTranslator {
           : canonicalObjectType.getOrDefault(normIdent(raw), raw);
     }
 
+    String resolveDomain(String raw) {
+      return domains.containsKey(raw) ? raw : canonicalDomain.getOrDefault(normIdent(raw), raw);
+    }
+
     String resolveAttrName(String otName, String raw) {
-      if (attributes.containsKey(memberKey(otName, raw))) {
-        return raw;
-      }
-      return canonicalAttr.getOrDefault(otName + "\0" + normIdent(raw), raw);
+      return canonicalAttr.getOrDefault(memberKey(otName, raw), raw);
     }
 
     String resolveCharName(String otName, String raw) {
-      if (characteristics.containsKey(memberKey(otName, raw))) {
-        return raw;
-      }
-      return canonicalChar.getOrDefault(otName + "\0" + normIdent(raw), raw);
+      return canonicalChar.getOrDefault(memberKey(otName, raw), raw);
     }
 
     String resolveMemberName(String otName, String raw, boolean preferChar) {
+      String mk = memberKey(otName, raw);
       if (preferChar) {
-        if (characteristics.containsKey(memberKey(otName, raw))) {
-          return raw;
-        }
-        String c = canonicalChar.get(otName + "\0" + normIdent(raw));
+        String c = canonicalChar.get(mk);
         if (c != null) {
           return c;
         }
       }
-      if (attributes.containsKey(memberKey(otName, raw))) {
-        return raw;
-      }
-      String a = canonicalAttr.get(otName + "\0" + normIdent(raw));
+      String a = canonicalAttr.get(mk);
       if (a != null) {
         return a;
       }
-      return canonicalChar.getOrDefault(otName + "\0" + normIdent(raw), raw);
+      return canonicalChar.getOrDefault(mk, raw);
     }
 
     String resolveParamName(String raw) {
@@ -379,7 +383,7 @@ public final class IrToAlefTranslator {
     }
 
     RoleMeta lookupRole(String factType, String role) {
-      RoleMeta rm = rolesByBinding.get(factType + "\0" + role);
+      RoleMeta rm = rolesByBinding.get(normIdent(factType) + "\0" + normIdent(role));
       if (rm == null) {
         throw new IllegalArgumentException("Unknown role binding: " + factType + "." + role);
       }
@@ -387,15 +391,16 @@ public final class IrToAlefTranslator {
     }
 
     RoleMeta counterpartRole(String factType, String roleName) {
-      FactTypeMeta ft = factTypes.get(factType);
+      FactTypeMeta ft = factTypes.get(normIdent(factType));
       if (ft == null) {
         throw new IllegalArgumentException("Unknown FactType: " + factType);
       }
       if (ft.reciprocal()) {
         return ft.roles().get(0);
       }
+      String normRole = normIdent(roleName);
       for (RoleMeta r : ft.roles()) {
-        if (!r.name().equals(roleName)) {
+        if (!normIdent(r.name()).equals(normRole)) {
           return r;
         }
       }
@@ -465,7 +470,8 @@ public final class IrToAlefTranslator {
     }
 
     MpsNode lookupEnumValue(String domainName, String valueLabel) {
-      Map<String, MpsNode> map = enumValueNodes.get(domainName);
+      String dom = resolveDomain(domainName);
+      Map<String, MpsNode> map = enumValueNodes.get(dom);
       if (map == null) {
         throw new IllegalArgumentException("Unknown enumeration domain: " + domainName);
       }
@@ -584,6 +590,7 @@ public final class IrToAlefTranslator {
       JsonNode us = unitSystems.get(i);
       if (MpsModelBuilder.isCalendarUnitSystem(us)) {
         String sysName = us.path("name").asText();
+        idx.calendarUnitSystems.add(sysName);
         JsonNode units = us.path("units");
         for (int uIdx = 0; uIdx < units.size(); uIdx++) {
           JsonNode u = units.get(uIdx);
@@ -679,6 +686,7 @@ public final class IrToAlefTranslator {
               null,
               List.of(baseType));
       idx.domains.put(name, domNode);
+      idx.canonicalDomain.put(normIdent(name), name);
       elems.add(domNode);
     }
 
@@ -773,7 +781,7 @@ public final class IrToAlefTranslator {
                 List.of(typeNode));
         String mk = memberKey(otName, aName);
         idx.attributes.put(mk, aNode);
-        idx.canonicalAttr.put(otName + "\0" + normIdent(aName), aName);
+        idx.canonicalAttr.put(mk, aName);
         idx.attributeSpecs.put(mk, a);
         otElems.add(aNode);
       }
@@ -799,7 +807,7 @@ public final class IrToAlefTranslator {
             m.node(cKey, "Kenmerk", "ObjectType.elem", props, null, null, cChildren);
         String mk = memberKey(otName, cName);
         idx.characteristics.put(mk, cNode);
-        idx.canonicalChar.put(otName + "\0" + normIdent(cName), cName);
+        idx.canonicalChar.put(mk, cName);
         idx.characteristicSpecs.put(mk, c);
         otElems.add(cNode);
       }
@@ -807,7 +815,7 @@ public final class IrToAlefTranslator {
       // Synthetic write-only remainder sink attributes for Allocations omitting remainderAttribute
       // (ALEF's Verdeling.rest child has mandatory cardinality 1)
       for (AllocRestSinkKey sk : allocRestSinks) {
-        if (!otName.equals(sk.sourceOt())) {
+        if (!normIdent(otName).equals(normIdent(sk.sourceOt()))) {
           continue;
         }
         String sinkAttrName = "__alef_rest_" + sanitizeIdent(sk.allocName());
@@ -884,7 +892,7 @@ public final class IrToAlefTranslator {
         JsonNode role = roles.get(j);
         String rName = role.path("name").asText();
         String rPlural = role.hasNonNull("plural") ? role.get("plural").asText() : null;
-        String rOtName = role.path("objectType").asText();
+        String rOtName = idx.resolveObjectType(role.path("objectType").asText());
         boolean many = role.path("many").asBoolean(false);
         MpsNode rOtNode = idx.objectTypes.get(rOtName);
         if (rOtNode == null) {
@@ -909,7 +917,7 @@ public final class IrToAlefTranslator {
         RoleMeta rm = new RoleMeta(ftName, rName, rPlural, rOtName, many, rNode);
         roleNodes.add(rNode);
         roleMetas.add(rm);
-        idx.rolesByBinding.put(ftName + "\0" + rName, rm);
+        idx.rolesByBinding.put(normIdent(ftName) + "\0" + normIdent(rName), rm);
       }
       Map<String, String> ftProps = new LinkedHashMap<>();
       ftProps.put("INamedConcept.name", ftName);
@@ -918,7 +926,7 @@ public final class IrToAlefTranslator {
       }
       MpsNode ftNode =
           m.node(ftKey, "FeitType", "ObjectModel.elem", ftProps, null, null, roleNodes);
-      idx.factTypes.put(ftName, new FactTypeMeta(ftName, reciprocal, roleMetas));
+      idx.factTypes.put(normIdent(ftName), new FactTypeMeta(ftName, reciprocal, roleMetas));
       elems.add(ftNode);
     }
 
@@ -1147,8 +1155,18 @@ public final class IrToAlefTranslator {
   }
 
   private static MpsNode lookupDimLabel(ModelIndex idx, String dimName, String lbl) {
-    Map<String, MpsNode> map = idx.dimensionLabelNodes.get(dimName);
+    String canonDim = idx.canonicalDimension.getOrDefault(normIdent(dimName), dimName);
+    Map<String, MpsNode> map = idx.dimensionLabelNodes.get(canonDim);
     MpsNode node = map != null ? map.get(lbl) : null;
+    if (node == null && map != null) {
+      String needle = normIdent(lbl);
+      for (Map.Entry<String, MpsNode> e : map.entrySet()) {
+        if (normIdent(e.getKey()).equals(needle)) {
+          node = e.getValue();
+          break;
+        }
+      }
+    }
     if (node == null) {
       throw new IllegalArgumentException(
           "Unknown label '" + lbl + "' on dimension '" + dimName + "'");
@@ -1304,17 +1322,22 @@ public final class IrToAlefTranslator {
       }
       case "Boolean" -> m.node(key, "BooleanType", role, null, null, null, dims);
       case "Text" -> m.node(key, "TekstType", role, null, null, null, dims);
-      case "Date" ->
-          m.node(
-              key,
-              "DatumTijdType",
-              role,
-              Map.of("DatumTijdType.granulariteit", GRANULARITIES.get("day")),
-              null,
-              null,
-              dims);
+      case "Date" -> {
+        String gran =
+            "millisecond".equals(dt.path("precision").asText("day"))
+                ? DATE_TIME_TYPE_GRANULARITY
+                : GRANULARITIES.get("day");
+        yield m.node(
+            key,
+            "DatumTijdType",
+            role,
+            Map.of("DatumTijdType.granulariteit", gran),
+            null,
+            null,
+            dims);
+      }
       case "Enumeration" -> {
-        String domName = dt.path("domain").asText("");
+        String domName = idx.resolveDomain(dt.path("domain").asText(""));
         MpsNode domNode = idx.domains.get(domName);
         if (domNode == null) {
           throw new IllegalArgumentException("Undeclared enumeration domain: " + domName);
@@ -2042,7 +2065,7 @@ public final class IrToAlefTranslator {
     JsonNode target = v.path("target");
     boolean isDimCellTarget = "DimensionCellRead".equals(target.path("node").asText(""));
     JsonNode targetAttrRef = isDimCellTarget ? target.path("attribute") : target;
-    String otName = targetAttrRef.path("subjectType").asText();
+    String otName = idx.resolveObjectType(targetAttrRef.path("subjectType").asText());
     String memberName = targetAttrRef.path("attribute").asText();
     MpsNode otNode = idx.objectTypes.get(otName);
     String mk = memberKey(otName, memberName);
@@ -2189,8 +2212,8 @@ public final class IrToAlefTranslator {
 
   private MpsNode buildObjectCreationVersion(
       MpsModelBuilder m, String vKey, JsonNode v, ModelIndex idx) {
-    String subjectOt = v.path("subject").asText();
-    String createdOt = v.path("createdType").asText();
+    String subjectOt = idx.resolveObjectType(v.path("subject").asText());
+    String createdOt = idx.resolveObjectType(v.path("createdType").asText());
     MpsNode subjectNode = idx.objectTypes.get(subjectOt);
     RoleMeta connectingRol =
         v.hasNonNull("connectingRole")
@@ -2278,9 +2301,10 @@ public final class IrToAlefTranslator {
   @AlefWorkaround("ALF-WA-007")
   private MpsNode buildAllocationVersion(
       MpsModelBuilder m, String vKey, String allocName, JsonNode v, ModelIndex idx) {
-    String srcOt = v.path("sourceType").asText();
+    String rawSrcOt = v.path("sourceType").asText();
+    String srcOt = idx.resolveObjectType(rawSrcOt);
     String srcAttrName = v.path("sourceAttribute").asText();
-    String dstOt = v.path("targetType").asText();
+    String dstOt = idx.resolveObjectType(v.path("targetType").asText());
     String dstAttrName = v.path("targetAttribute").asText();
     MpsNode srcOtNode = idx.objectTypes.get(srcOt);
     MpsNode srcAttrNode = idx.attributes.get(memberKey(srcOt, srcAttrName));
@@ -2324,7 +2348,7 @@ public final class IrToAlefTranslator {
     MpsNode remAttr =
         v.hasNonNull("remainderAttribute")
             ? idx.attributes.get(memberKey(srcOt, v.get("remainderAttribute").asText()))
-            : idx.allocRestSinkAttrs.get(new AllocRestSinkKey(srcOt, srcAttrName, allocName));
+            : idx.allocRestSinkAttrs.get(new AllocRestSinkKey(rawSrcOt, srcAttrName, allocName));
     verdelingChildren.add(
         m.node(
             vKey + "/stmt/act/rest",
@@ -2490,7 +2514,7 @@ public final class IrToAlefTranslator {
       MpsModelBuilder m, String vKey, JsonNode v, ModelIndex idx) {
     String ftName = v.path("factType").asText();
     String targetRoleName = v.path("targetRole").asText();
-    String anchorOt = v.path("anchor").asText();
+    String anchorOt = idx.resolveObjectType(v.path("anchor").asText());
     RoleMeta targetRol = idx.lookupRole(ftName, targetRoleName);
     MpsNode anchorNode = idx.objectTypes.get(anchorOt);
 
@@ -2533,7 +2557,7 @@ public final class IrToAlefTranslator {
       boolean targetFilterCond =
           "CharacteristicCheck".equals(cond.path("node").asText(""))
               && cond.hasNonNull("host")
-              && targetRol.objectType().equals(cond.get("host").asText(""));
+              && normIdent(targetRol.objectType()).equals(normIdent(cond.get("host").asText("")));
       ScopeCtx condScope =
           targetFilterCond
               ? new ScopeCtx(nav.lastRolSel(), nav.targetType(), univ, anchorOt)
@@ -2550,7 +2574,7 @@ public final class IrToAlefTranslator {
 
   private MpsNode buildConsistencyVersion(
       MpsModelBuilder m, String vKey, JsonNode v, ModelIndex idx) {
-    String subjectOt = v.path("subject").asText();
+    String subjectOt = idx.resolveObjectType(v.path("subject").asText());
     MpsNode subjectNode = idx.objectTypes.get(subjectOt);
     MpsNode univ =
         m.node(
@@ -2597,7 +2621,7 @@ public final class IrToAlefTranslator {
 
     for (int s = 0; s < sources.size(); s++) {
       JsonNode src = sources.get(s);
-      String srcOt = src.path("objectType").asText();
+      String srcOt = idx.resolveObjectType(src.path("objectType").asText());
       subjectOtsOut.add(srcOt);
       MpsNode srcOtNode = idx.objectTypes.get(srcOt);
       String sKey = vKey + "/stmt/act/crit/sel/" + s;
@@ -2912,7 +2936,7 @@ public final class IrToAlefTranslator {
                 objNode));
       }
       case "ParameterReference" -> {
-        String pName = expr.path("parameter").asText();
+        String pName = idx.resolveParamName(expr.path("parameter").asText());
         MpsNode pNode = idx.parameters.get(pName);
         if (pNode == null) {
           throw new IllegalArgumentException("Unknown parameter reference: " + pName);
@@ -3837,7 +3861,7 @@ public final class IrToAlefTranslator {
         yield spec != null && datatypeHasTimeDenom(spec.path("datatype"), idx);
       }
       case "ParameterReference" -> {
-        JsonNode dt = idx.parameterDatatypes.get(expr.path("parameter").asText(""));
+        JsonNode dt = idx.parameterDatatypes.get(idx.resolveParamName(expr.path("parameter").asText("")));
         yield datatypeHasTimeDenom(dt, idx);
       }
       case "BinderRef" ->
@@ -3879,7 +3903,7 @@ public final class IrToAlefTranslator {
         yield null;
       }
       case "ParameterReference" -> {
-        JsonNode spec = idx.parameterSpecs.get(expr.path("parameter").asText(""));
+        JsonNode spec = idx.parameterSpecs.get(idx.resolveParamName(expr.path("parameter").asText("")));
         if (spec != null && spec.hasNonNull("timeline")) {
           JsonNode tl = spec.get("timeline");
           yield new TimelineSpec(tl.path("granularity").asText("month"), tl.path("count").asInt(1));
@@ -4175,8 +4199,10 @@ public final class IrToAlefTranslator {
         yield m.node(
             key, "DatumMetJaarMaandEnDag", role, null, null, null, List.of(jaar, maand, dag));
       }
+      case "dateTimeWith" ->
+          buildDateTimeWith(m, key, role, args, scope, idx, varScope);
       case "duration", "absoluteDuration" -> {
-        String gran = PreflightChecker.resolveDurationGranularity(expr);
+        String gran = PreflightChecker.resolveDurationGranularity(expr, idx.calendarUnitSystems);
         String rawGran = gran == null ? null : GRANULARITIES.get(gran);
         if (rawGran == null) {
           throw new IllegalArgumentException("Unsupported duration granularity: " + gran);
@@ -4518,6 +4544,9 @@ public final class IrToAlefTranslator {
     if (val.has("date")) {
       return dateLiteral(m, key, role, val.get("date").asText());
     }
+    if (val.has("dateTime")) {
+      return dateTimeLiteral(m, key, role, val.get("dateTime").asText());
+    }
     if (val.has("enumeration")) {
       String domName = datatype.path("domain").asText("");
       MpsNode enumVal = idx.lookupEnumValue(domName, val.get("enumeration").asText());
@@ -4598,7 +4627,8 @@ public final class IrToAlefTranslator {
                   null,
                   null);
         }
-        MpsNode charNode = idx.characteristics.get(memberKey(targetOt, cName));
+        String canonChar = idx.resolveCharName(targetOt, cName);
+        MpsNode charNode = idx.characteristics.get(memberKey(targetOt, canonChar));
         if (charNode == null) {
           throw new IllegalArgumentException("Unknown characteristic: " + targetOt + "." + cName);
         }
@@ -6237,6 +6267,7 @@ public final class IrToAlefTranslator {
       case "text" ->
           m.node(key, "TekstLiteral", role, Map.of("TekstLiteral.waarde", cand.raw()), null, null, null);
       case "date" -> dateLiteral(m, key, role, cand.raw());
+      case "dateTime" -> dateTimeLiteral(m, key, role, cand.raw());
       case "enumeration" -> {
         String domName = datatype.path("domain").asText("");
         MpsNode enumVal = idx.lookupEnumValue(domName, cand.raw());
@@ -6303,18 +6334,39 @@ public final class IrToAlefTranslator {
         out.add(new ProbeCandidate("leeg", "leeg", "leeg", ""));
       }
       case "Date" -> {
-        Set<String> dates = new LinkedHashSet<>();
-        if (exp.has("value") && exp.get("value").has("date")) {
-          dates.add(exp.get("value").get("date").asText());
-        }
-        collectCaseDates(caseJson, dates);
-        out.add(new ProbeCandidate("sentinel", "sentinel", "date", SENTINEL_DATE));
-        for (String d : dates) {
-          if (!SENTINEL_DATE.equals(d)) {
-            out.add(new ProbeCandidate("d" + d.replace("-", ""), d, "date", d));
+        if ("millisecond".equals(datatype.path("precision").asText("day"))) {
+          Map<LocalDateTime, String> byInstant = new LinkedHashMap<>();
+          if (exp.has("value") && exp.get("value").has("dateTime")) {
+            addDateTimeCandidate(byInstant, exp.get("value").get("dateTime").asText(), true);
           }
+          Set<String> rawOthers = new LinkedHashSet<>();
+          collectCaseDateTimes(caseJson, rawOthers);
+          rawOthers.addAll(idx.irDateTimeLiterals);
+          for (String dt : rawOthers) {
+            addDateTimeCandidate(byInstant, dt, false);
+          }
+          String sentinel = chooseDateTimeSentinel(byInstant.keySet());
+          out.add(new ProbeCandidate("sentinel", "sentinel", "dateTime", sentinel));
+          for (Map.Entry<LocalDateTime, String> e : byInstant.entrySet()) {
+            out.add(
+                new ProbeCandidate(
+                    dateTimeProbeLabel(e.getKey()), e.getValue(), "dateTime", e.getValue()));
+          }
+          out.add(new ProbeCandidate("leeg", "leeg", "leeg", ""));
+        } else {
+          Set<String> dates = new LinkedHashSet<>();
+          if (exp.has("value") && exp.get("value").has("date")) {
+            dates.add(exp.get("value").get("date").asText());
+          }
+          collectCaseDates(caseJson, dates);
+          out.add(new ProbeCandidate("sentinel", "sentinel", "date", SENTINEL_DATE));
+          for (String d : dates) {
+            if (!SENTINEL_DATE.equals(d)) {
+              out.add(new ProbeCandidate("d" + d.replace("-", ""), d, "date", d));
+            }
+          }
+          out.add(new ProbeCandidate("leeg", "leeg", "leeg", ""));
         }
-        out.add(new ProbeCandidate("leeg", "leeg", "leeg", ""));
       }
       default -> throw new IllegalArgumentException("Unsupported scalar probe datatype: " + dtNode);
     }
@@ -6378,21 +6430,45 @@ public final class IrToAlefTranslator {
         out.add(new ProbeCandidate("leeg", "leeg", "leeg", ""));
       }
       case "Date" -> {
-        Set<String> dates = new LinkedHashSet<>();
-        for (int i = 0; i < timelineExpected.size(); i++) {
-          JsonNode v = timelineExpected.get(i).path("value");
-          if (v.has("date")) {
-            dates.add(v.get("date").asText());
+        if ("millisecond".equals(datatype.path("precision").asText("day"))) {
+          Map<LocalDateTime, String> byInstant = new LinkedHashMap<>();
+          for (int i = 0; i < timelineExpected.size(); i++) {
+            JsonNode v = timelineExpected.get(i).path("value");
+            if (v.has("dateTime")) {
+              addDateTimeCandidate(byInstant, v.get("dateTime").asText(), true);
+            }
           }
-        }
-        collectCaseDates(caseJson, dates);
-        out.add(new ProbeCandidate("sentinel", "sentinel", "date", SENTINEL_DATE));
-        for (String d : dates) {
-          if (!SENTINEL_DATE.equals(d)) {
-            out.add(new ProbeCandidate("d" + d.replace("-", ""), d, "date", d));
+          Set<String> rawOthers = new LinkedHashSet<>();
+          collectCaseDateTimes(caseJson, rawOthers);
+          rawOthers.addAll(idx.irDateTimeLiterals);
+          for (String dt : rawOthers) {
+            addDateTimeCandidate(byInstant, dt, false);
           }
+          String sentinel = chooseDateTimeSentinel(byInstant.keySet());
+          out.add(new ProbeCandidate("sentinel", "sentinel", "dateTime", sentinel));
+          for (Map.Entry<LocalDateTime, String> e : byInstant.entrySet()) {
+            out.add(
+                new ProbeCandidate(
+                    dateTimeProbeLabel(e.getKey()), e.getValue(), "dateTime", e.getValue()));
+          }
+          out.add(new ProbeCandidate("leeg", "leeg", "leeg", ""));
+        } else {
+          Set<String> dates = new LinkedHashSet<>();
+          for (int i = 0; i < timelineExpected.size(); i++) {
+            JsonNode v = timelineExpected.get(i).path("value");
+            if (v.has("date")) {
+              dates.add(v.get("date").asText());
+            }
+          }
+          collectCaseDates(caseJson, dates);
+          out.add(new ProbeCandidate("sentinel", "sentinel", "date", SENTINEL_DATE));
+          for (String d : dates) {
+            if (!SENTINEL_DATE.equals(d)) {
+              out.add(new ProbeCandidate("d" + d.replace("-", ""), d, "date", d));
+            }
+          }
+          out.add(new ProbeCandidate("leeg", "leeg", "leeg", ""));
         }
-        out.add(new ProbeCandidate("leeg", "leeg", "leeg", ""));
       }
       default -> throw new IllegalArgumentException("Unsupported timeline probe datatype: " + dtNode);
     }
@@ -6658,6 +6734,9 @@ public final class IrToAlefTranslator {
     if (val.has("date")) {
       return val.get("date").asText();
     }
+    if (val.has("dateTime")) {
+      return val.get("dateTime").asText();
+    }
     if (val.has("enumeration")) {
       String domName = datatype.path("domain").asText("");
       return idx.canonicalEnumValue(domName, val.get("enumeration").asText());
@@ -6839,7 +6918,7 @@ public final class IrToAlefTranslator {
       for (var e : roles.properties()) {
         String roleKey = e.getKey();
         RoleMeta farRole = idx.findReachableRole(srcOt, roleKey);
-        FactTypeMeta ft = idx.factTypes.get(farRole.factType());
+        FactTypeMeta ft = idx.factTypes.get(normIdent(farRole.factType()));
         JsonNode targets = e.getValue();
         for (int t = 0; t < targets.size(); t++) {
           String tgtLabel = targets.get(t).asText();
@@ -7318,6 +7397,164 @@ public final class IrToAlefTranslator {
         null);
   }
 
+  @AlefWorkaround("ALF-WA-017")
+  private MpsNode buildDateTimeWith(
+      MpsModelBuilder m,
+      String key,
+      String role,
+      JsonNode args,
+      ScopeCtx scope,
+      ModelIndex idx,
+      VarScope varScope) {
+    MpsNode jaar =
+        translateExpr(
+            m, key + "/jaar", "DatumMetJaarMaandEnDag.jaar", args.get(0), scope, idx, false, varScope);
+    MpsNode maand =
+        translateExpr(
+            m, key + "/maand", "DatumMetJaarMaandEnDag.maand", args.get(1), scope, idx, false, varScope);
+    MpsNode dag =
+        translateExpr(
+            m, key + "/dag", "DatumMetJaarMaandEnDag.dag", args.get(2), scope, idx, false, varScope);
+    MpsNode uur =
+        translateExpr(
+            m, key + "/uur", "DatumMetJaarMaandDagEnTijd.uur", args.get(3), scope, idx, false, varScope);
+    MpsNode minuut =
+        translateExpr(
+            m, key + "/minuut", "DatumMetJaarMaandDagEnTijd.minuut", args.get(4), scope, idx, false, varScope);
+    MpsNode seconde =
+        translateExpr(
+            m, key + "/seconde", "DatumMetJaarMaandDagEnTijd.seconde", args.get(5), scope, idx, false, varScope);
+    JsonNode msArg = args.get(6);
+    MpsNode nanoseconde;
+    if ("Literal".equals(msArg.path("node").asText("")) && msArg.path("value").has("number")) {
+      BigDecimal msDec = new BigDecimal(msArg.path("value").get("number").asText("0"));
+      BigInteger nanos = msDec.multiply(BigDecimal.valueOf(1_000_000L)).toBigInteger();
+      nanoseconde =
+          m.node(
+              key + "/nanoseconde",
+              "NumeriekeLiteral",
+              "DatumMetJaarMaandDagEnTijd.nanoseconde",
+              Map.of("AbstractNumeriekeLiteral.waarde", nanos.toString()),
+              null,
+              null,
+              null);
+    } else {
+      MpsNode msExpr =
+          translateExpr(
+              m, key + "/nanoseconde/ms", "ArithmetischeExpressie.links", msArg, scope, idx, true, varScope);
+      MpsNode factor =
+          m.node(
+              key + "/nanoseconde/scale",
+              "NumeriekeLiteral",
+              "ArithmetischeExpressie.rechts",
+              Map.of("AbstractNumeriekeLiteral.waarde", "1000000"),
+              null,
+              null,
+              null);
+      nanoseconde =
+          m.node(
+              key + "/nanoseconde",
+              "VermenigvuldigExpressie",
+              "DatumMetJaarMaandDagEnTijd.nanoseconde",
+              null,
+              null,
+              null,
+              List.of(msExpr, factor));
+    }
+    return m.node(
+        key,
+        "DatumMetJaarMaandDagEnTijd",
+        role,
+        null,
+        null,
+        null,
+        List.of(jaar, maand, dag, uur, minuut, seconde, nanoseconde));
+  }
+
+  private static void collectIrDateTimes(JsonNode node, Set<String> out) {
+    if (node.isObject()) {
+      if ("Literal".equals(node.path("node").asText(""))
+          && node.path("value").has("dateTime")
+          && node.path("value").get("dateTime").isTextual()) {
+        out.add(node.path("value").get("dateTime").asText());
+      } else {
+        node.elements().forEachRemaining(ch -> collectIrDateTimes(ch, out));
+      }
+    } else if (node.isArray()) {
+      for (int i = 0; i < node.size(); i++) {
+        collectIrDateTimes(node.get(i), out);
+      }
+    }
+  }
+
+  private static void collectCaseDateTimes(JsonNode node, Set<String> out) {
+    if (node.isObject()) {
+      if (node.has("dateTime") && node.get("dateTime").isTextual()) {
+        out.add(node.get("dateTime").asText());
+      } else {
+        node.elements().forEachRemaining(ch -> collectCaseDateTimes(ch, out));
+      }
+    } else if (node.isArray()) {
+      for (int i = 0; i < node.size(); i++) {
+        collectCaseDateTimes(node.get(i), out);
+      }
+    }
+  }
+
+  private static void addDateTimeCandidate(
+      Map<LocalDateTime, String> byInstant, String raw, boolean keepExactSpelling) {
+    LocalDateTime ldt = LocalDateTime.parse(raw);
+    String spelling = keepExactSpelling ? raw : formatIsoMillis(ldt);
+    byInstant.putIfAbsent(ldt, spelling);
+  }
+
+  private static String formatIsoMillis(LocalDateTime ldt) {
+    return String.format(
+        "%04d-%02d-%02dT%02d:%02d:%02d.%03d",
+        ldt.getYear(),
+        ldt.getMonthValue(),
+        ldt.getDayOfMonth(),
+        ldt.getHour(),
+        ldt.getMinute(),
+        ldt.getSecond(),
+        ldt.getNano() / 1_000_000);
+  }
+
+  private static String chooseDateTimeSentinel(Set<LocalDateTime> used) {
+    LocalDateTime cand = LocalDateTime.parse(SENTINEL_DATE_TIME);
+    while (used.contains(cand)) {
+      cand = cand.plusDays(1);
+    }
+    return formatIsoMillis(cand);
+  }
+
+  private static String dateTimeProbeLabel(LocalDateTime ldt) {
+    return String.format(
+        "dt%04d%02d%02d_%02d%02d%02d_%03d",
+        ldt.getYear(),
+        ldt.getMonthValue(),
+        ldt.getDayOfMonth(),
+        ldt.getHour(),
+        ldt.getMinute(),
+        ldt.getSecond(),
+        ldt.getNano() / 1_000_000);
+  }
+
+  private static MpsNode dateTimeLiteral(
+      MpsModelBuilder m, String key, String role, String isoDateTime) {
+    LocalDateTime ldt = LocalDateTime.parse(isoDateTime);
+    int millis = ldt.getNano() / 1_000_000;
+    Map<String, String> props = new LinkedHashMap<>();
+    props.put("DatumTijdLiteral.dag", String.valueOf(ldt.getDayOfMonth()));
+    props.put("DatumTijdLiteral.maand", String.valueOf(ldt.getMonthValue()));
+    props.put("DatumTijdLiteral.jaar", String.valueOf(ldt.getYear()));
+    props.put("DatumTijdLiteral.uur", String.valueOf(ldt.getHour()));
+    props.put("DatumTijdLiteral.minuut", String.valueOf(ldt.getMinute()));
+    props.put("DatumTijdLiteral.seconde", String.valueOf(ldt.getSecond()));
+    props.put("DatumTijdLiteral.fractioneleSeconde", String.format("%03d", millis));
+    return m.node(key, "DatumTijdLiteral", role, props, null, null, null);
+  }
+
   private static MpsNode dateLiteral(MpsModelBuilder m, String key, String role, String isoDate) {
     LocalDate d = LocalDate.parse(isoDate);
     return m.node(
@@ -7343,7 +7580,7 @@ public final class IrToAlefTranslator {
   }
 
   private static String memberKey(String otName, String memberName) {
-    return otName + "\0" + memberName;
+    return normIdent(otName) + "\0" + normIdent(memberName);
   }
 
   private static String stripJsonExt(String name) {

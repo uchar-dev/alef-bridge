@@ -620,6 +620,101 @@ final class DeterministicIdsTest {
     }
   }
 
+  @Test
+  void millisecondDateTimeAndDateTimeWithPreserveNodeIdsOnReExport() throws Exception {
+    MpsRegistry reg = localRegistry();
+    IrToAlefTranslator translator = new IrToAlefTranslator(reg);
+
+    String json =
+        """
+        {
+          "format": "uchar-ir-v1",
+          "model": {
+            "objectTypes": [{
+              "node": "ObjectType", "name": "Peiling", "animate": false, "plural": "Peilingen",
+              "attributes": [
+                {"node": "Attribute", "name": "begin", "datatype": {"node": "Date", "precision": "millisecond"}},
+                {"node": "Attribute", "name": "stip", "datatype": {"node": "Date", "precision": "millisecond"}},
+                {"node": "Attribute", "name": "ms", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "nonNegative"}}
+              ],
+              "characteristics": []
+            }],
+            "factTypes": [], "parameters": [], "domains": [], "unitSystems": [], "dimensions": [], "timelines": [], "dayKinds": []
+          },
+          "rules": {
+            "rules": [{
+              "node": "Rule", "name": "maak stip",
+              "versions": [{
+                "validity": {"node": "Validity"},
+                "target": {"node": "AttributeReference", "attribute": "stip", "subjectType": "Peiling"},
+                "value": {
+                  "node": "BuiltinCall", "kind": "dateTimeWith",
+                  "arguments": [
+                    {"node": "Literal", "value": {"number": "2026"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                    {"node": "Literal", "value": {"number": "6"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                    {"node": "Literal", "value": {"number": "15"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                    {"node": "Literal", "value": {"number": "10"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                    {"node": "Literal", "value": {"number": "30"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                    {"node": "Literal", "value": {"number": "0"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                    {"node": "AttributeReference", "attribute": "ms", "subjectType": "Peiling"}
+                  ],
+                  "type": {"node": "Date", "precision": "millisecond"}
+                },
+                "initialisation": false
+              }]
+            }],
+            "dayKindDefinitions": [], "objectCreations": [], "allocations": [],
+            "consistencies": [], "uniquenesses": [], "factCreations": [],
+            "startPointDeterminations": [], "ruleGroups": []
+          },
+          "diagnostics": []
+        }
+        """;
+    JsonNode baseIr = MAPPER.readTree(json);
+    JsonNode caseNode =
+        MAPPER.readTree(
+            """
+            {
+              "format": "uchar-case-v0", "asOfDate": "2026-06-15",
+              "input": {
+                "instances": [{
+                  "label": "P1", "objectType": "Peiling",
+                  "attributes": {"begin": {"dateTime": "2026-06-15T08:00:00.000"}, "ms": {"number": "125"}},
+                  "roles": {}, "characteristics": []
+                }],
+                "parameters": {}
+              },
+              "expected": [
+                {"kind": "attributeValue", "label": "P1", "attribute": "stip", "value": {"dateTime": "2026-06-15T10:30:00.125"}}
+              ]
+            }
+            """);
+    ObjectNode extIr = (ObjectNode) baseIr.deepCopy();
+    ((ArrayNode) extIr.path("model").path("objectTypes").get(0).path("attributes"))
+        .insert(
+            0,
+            MAPPER.readTree(
+                """
+                {"node": "Attribute", "name": "extra_stip", "datatype": {"node": "Date", "precision": "millisecond"}}
+                """));
+
+    for (RouteMode mode : RouteMode.values()) {
+      TranslatedModel m1 =
+          translator.translate("AlefBridge_S6Det", "s6", baseIr, List.of(new NamedCase("c1.json", caseNode)), mode, OutputProfile.MODEL);
+      TranslatedModel m1Again =
+          translator.translate("AlefBridge_S6Det", "s6", baseIr, List.of(new NamedCase("c1.json", caseNode)), mode, OutputProfile.MODEL);
+      assertEquals(m1.xml(), m1Again.xml(), "DateTime XML must be byte-identical across runs (" + mode + ")");
+
+      TranslatedModel m2 =
+          translator.translate("AlefBridge_S6Det", "s6", extIr, List.of(new NamedCase("c1.json", caseNode)), mode, OutputProfile.MODEL);
+      Map<String, String> ids1 = allNodeIdsByConcept(m1.xml());
+      Map<String, String> ids2 = allNodeIdsByConcept(m2.xml());
+      for (Map.Entry<String, String> e : ids1.entrySet()) {
+        assertEquals(e.getValue(), ids2.get(e.getKey()), "Existing DateTime node ID shifted: " + e.getKey());
+      }
+    }
+  }
+
   private static Map<String, String> allNodeIdsByConcept(String xml) throws Exception {
     Document doc = parseXml(xml);
     Map<String, String> out = new LinkedHashMap<>();

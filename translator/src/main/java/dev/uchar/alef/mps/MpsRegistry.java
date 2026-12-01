@@ -63,6 +63,8 @@ public final class MpsRegistry {
           "solutions/Editor_Test/models/Editors.ExpressieEditors@tests.mps",
           "solutions/Onderwerpen_Test/models/Onderwerpen_Test.onderwerpen.mps",
           "solutions/RekenenMetDatumTijd_Test/models/DatumVerschil.mps",
+          "solutions/RekenenMetDatumTijd_Test/models/RekenenMetDatumTijd_Test.DatumMetJaarMaandenDag.mps",
+          "solutions/Literal_Test/models/Literal_Test.literals.mps",
           "solutions/RekenkundigeFuncties_Test/models/RekenkundigeFuncties_Test.ALEF4304.mps",
           "solutions/standaardFuncties/models/standaard.funcs.mps",
           "solutions/Test_Spraken/models/Test_Spraken.ALEF3542.mps",

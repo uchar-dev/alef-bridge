@@ -38,7 +38,18 @@ public final class OracleVerifier {
       if (expected.equals(measured)) {
         return true;
       }
-      return exactNumericEqual(expected, measured);
+      return exactNumericEqual(expected, measured) || exactDateTimeEqual(expected, measured);
+    }
+
+    private static boolean exactDateTimeEqual(String a, String b) {
+      if (a == null || b == null || !a.contains("T") || !b.contains("T")) {
+        return false;
+      }
+      try {
+        return java.time.LocalDateTime.parse(a).equals(java.time.LocalDateTime.parse(b));
+      } catch (java.time.format.DateTimeParseException e) {
+        return false;
+      }
     }
 
     private static boolean exactNumericEqual(String a, String b) {

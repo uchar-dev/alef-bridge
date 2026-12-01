@@ -995,4 +995,152 @@ final class ModelExportTest {
         orderModel.xml().contains("gegevensspraak.structure.LabelFilterVerzameling"),
         "Non-contiguous or reordered label selection must emit LabelFilterVerzameling");
   }
+
+  @Test
+  void millisecondDateTimeDateTimeWithAndSubDayDurationExportCleanly() throws Exception {
+    Path repoRoot = Path.of("").toAbsolutePath().getParent();
+    MpsRegistry reg = MpsRegistry.fromModelDirectory(repoRoot.resolve("alef-models"));
+    IrToAlefTranslator translator = new IrToAlefTranslator(reg);
+
+    JsonNode ir =
+        MAPPER.readTree(
+            """
+            {
+              "format": "uchar-ir-v1",
+              "model": {
+                "objectTypes": [{
+                  "node": "ObjectType", "name": "Peiling", "animate": false, "plural": "Peilingen",
+                  "attributes": [
+                    {"node": "Attribute", "name": "begin", "datatype": {"node": "Date", "precision": "millisecond"}},
+                    {"node": "Attribute", "name": "eind", "datatype": {"node": "Date", "precision": "millisecond"}},
+                    {"node": "Attribute", "name": "ms", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "nonNegative"}},
+                    {"node": "Attribute", "name": "uren", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified",
+                      "unit": [{"node": "Unit", "abbreviation": "u", "system": "Tijd", "canonical": "dg", "factorToCanonical": {"num": 1, "den": 24}}]}},
+                    {"node": "Attribute", "name": "vaststip", "datatype": {"node": "Date", "precision": "millisecond"}},
+                    {"node": "Attribute", "name": "varstip", "datatype": {"node": "Date", "precision": "millisecond"}}
+                  ],
+                  "characteristics": []
+                }],
+                "factTypes": [], "parameters": [], "domains": [],
+                "unitSystems": [{
+                  "node": "UnitSystem", "name": "Tijd",
+                  "units": [
+                    {"node": "Unit", "abbreviation": "u", "system": "Tijd", "canonical": "dg", "factorToCanonical": {"num": 1, "den": 24}},
+                    {"node": "Unit", "abbreviation": "dg", "system": "Tijd", "canonical": "dg", "factorToCanonical": {"num": 1, "den": 1}}
+                  ]
+                }],
+                "dimensions": [], "timelines": [], "dayKinds": []
+              },
+              "rules": {
+                "rules": [
+                  {
+                    "node": "Rule", "name": "uren",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "uren", "subjectType": "Peiling"},
+                      "value": {
+                        "node": "BuiltinCall", "kind": "duration",
+                        "arguments": [
+                          {"node": "AttributeReference", "attribute": "begin", "subjectType": "Peiling"},
+                          {"node": "AttributeReference", "attribute": "eind", "subjectType": "Peiling"}
+                        ],
+                        "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified",
+                          "unit": [{"node": "Unit", "abbreviation": "u", "system": "Tijd", "canonical": "dg", "factorToCanonical": {"num": 1, "den": 24}}]}
+                      },
+                      "initialisation": false
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "vaststip",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "vaststip", "subjectType": "Peiling"},
+                      "value": {
+                        "node": "BuiltinCall", "kind": "dateTimeWith",
+                        "arguments": [
+                          {"node": "Literal", "value": {"number": "2026"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                          {"node": "Literal", "value": {"number": "6"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                          {"node": "Literal", "value": {"number": "15"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                          {"node": "Literal", "value": {"number": "10"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                          {"node": "Literal", "value": {"number": "30"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                          {"node": "Literal", "value": {"number": "0"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                          {"node": "Literal", "value": {"number": "250"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
+                        ],
+                        "type": {"node": "Date", "precision": "millisecond"}
+                      },
+                      "initialisation": false
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "varstip",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "varstip", "subjectType": "Peiling"},
+                      "value": {
+                        "node": "BuiltinCall", "kind": "dateTimeWith",
+                        "arguments": [
+                          {"node": "Literal", "value": {"number": "2026"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                          {"node": "Literal", "value": {"number": "6"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                          {"node": "Literal", "value": {"number": "15"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                          {"node": "Literal", "value": {"number": "10"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                          {"node": "Literal", "value": {"number": "30"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                          {"node": "Literal", "value": {"number": "0"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                          {"node": "AttributeReference", "attribute": "Ms", "subjectType": "peiling"}
+                        ],
+                        "type": {"node": "Date", "precision": "millisecond"}
+                      },
+                      "initialisation": false
+                    }]
+                  }
+                ],
+                "dayKindDefinitions": [], "objectCreations": [], "allocations": [],
+                "consistencies": [], "uniquenesses": [], "factCreations": [],
+                "startPointDeterminations": [], "ruleGroups": []
+              },
+              "diagnostics": []
+            }
+            """);
+    JsonNode caseNode =
+        MAPPER.readTree(
+            """
+            {
+              "format": "uchar-case-v0", "asOfDate": "2026-06-15",
+              "input": {
+                "instances": [{
+                  "label": "P1", "objectType": "Peiling",
+                  "attributes": {
+                    "begin": {"dateTime": "2026-06-15T08:00:00.000"},
+                    "eind": {"dateTime": "2026-06-15T10:30:00.500"},
+                    "ms": {"number": "125"}
+                  },
+                  "roles": {}, "characteristics": []
+                }],
+                "parameters": {}
+              },
+              "expected": [
+                {"kind": "attributeValue", "label": "P1", "attribute": "uren", "value": {"number": "2"}},
+                {"kind": "attributeValue", "label": "P1", "attribute": "vaststip", "value": {"dateTime": "2026-06-15T10:30:00.250"}},
+                {"kind": "attributeValue", "label": "P1", "attribute": "varstip", "value": {"dateTime": "2026-06-15T10:30:00.125"}}
+              ]
+            }
+            """);
+    TranslatedModel oracle =
+        translator.translate(
+            "AlefBridge_S6Export",
+            "s6_dt",
+            ir,
+            List.of(new NamedCase("case1.json", caseNode)),
+            RouteMode.LAZY,
+            OutputProfile.ORACLE);
+    String xml = oracle.xml();
+    assertTrue(xml.contains("2HjUWz6rdAL/TIJDSTIP"), "Millisecond Date must emit DatumTijdType(TIJDSTIP)");
+    assertTrue(xml.contains("regelspraak.structure.DatumMetJaarMaandDagEnTijd"), "dateTimeWith must emit DatumMetJaarMaandDagEnTijd");
+    assertTrue(xml.contains("58tBIcSIKQk/UUR"), "Hour duration must emit DatumTijdVerschil(UUR)");
+    assertTrue(xml.contains("value=\"250000000\""), "ALF-WA-017 constant 250ms must scale to 250000000 nanos");
+    assertTrue(xml.contains("value=\"1000000\""), "ALF-WA-017 non-constant ms must multiply by 1000000");
+    assertTrue(xml.contains("value=\"500\""), "DatumTijdLiteral must preserve 3-digit fractioneleSeconde");
+    long interp = oracle.probes().stream().filter(p -> "interp".equals(p.route())).count();
+    long code = oracle.probes().stream().filter(p -> "code".equals(p.route())).count();
+    assertEquals(interp, code, "Oracle dateTime probes must be balanced across _interp and _code");
+  }
 }
