@@ -130,3 +130,39 @@ java -jar translator/target/alef-translator-shaded.jar verify \
   --expected alef-models/IrSlice2/expected.tsv
 scripts/run.sh measure /bridge/scripts/container/measure.sh IrSlice2Models
 ```
+
+## IrSlice3 en IrSlice3Models
+
+De derde snede van de vertaler (`translator/`, kaart `backlog/done/20261130-ir-to-alef-relations-rules.md`):
+relaties (`FeitType`, `Rol`, `wederkerig`, `single`/`many`), navigatie (`RolSelector`, `RoleMembership`,
+`IdentityCheck`, `anchor: "form"`), collecties en kwantoren (`Aggregatie` incl. `SubSelectie`,
+`emptyFallback: 0`, `filledCount`, `InstanceSetUnion` → `Concatenatie`, en alle 5 `QuantifierFold`-kwantoren),
+scalaire `ObjectCreatie` en `Verdeling` (`Ontvanger`, `SorteerCriterium`, `rato`, `maxAanspraak`,
+`decimalen`), `FeitCreatie`, `ConsistentieRegel` (`ConsistentieVoorspelling`), `Uniciteit` (`AlleOnderwerp`,
+`Combinatie`), `Regelversie` (`EnkelvoudigeRegelVersieConditie`/`IsInconsistent`) en recursieve
+`Regelgroep`en (`recursief="true"`). Beide solutions vallen onder EUPL-1.2.
+
+- `IrSlice3` (`--profile oracle --mode both`): 44 modellen (`lazy` en `eager` via `Flow`) uit 22 echte
+  uchar-goldens (`jutterswet-wachtploeg`, `jutterswet-aanmelderkrediet`, `anchor-depth-two`,
+  `jutterswet-peildatum`, `jutterswet-sluitsom`, `jutterswet-gevuldetelling`, `jutterswet-vondstunie`,
+  `jutterswet-vuurtoren`, `jutterswet-loodsgrens`, `jutterswet-ketenkwantor`,
+  `anchor/jutterswet-rekenkamer`, `anchor/jutterswet-bergingstoezicht`, `jutterswet-voorwaardedeling`,
+  `jutterswet-gelijkdeling`, `jutterswet-rangdeling`, `jutterswet-mastsein`, `jutterswet-rolverwachting`,
+  `jutterswet-keurcriteria`, `jutterswet-uniciteit-drie-bronnen`, `jutterswet-saldotoezicht`,
+  `anchor/jutterswet-erflijn`, `anchor/jutterswet-wachtersketen`). 4428 probes (`probes.tsv`) en 976
+  vastgelegde lezingen (`expected.tsv`, 837/976 gelijk aan uchar; 12 goldens zijn 100% gelijk op alle vier
+  de routes `lazy`/`eager` × `interpreter`/`generated`, 2 extra goldens zijn 100% gelijk op `lazy`, en alle
+  139 verschillen vallen in de gemeten ALEF-divergenties en `Flow`-beperkingen die in `translator/README.md`
+  en het `Result:` van de kaart zijn gedocumenteerd).
+- `IrSlice3Models` (`--profile model --mode lazy`): 21 schone, leesbare ALEF-modellen met directe
+  `TestGeval`len (50 testgevallen, 50/50 geslaagd in zowel MPS `launchtests` als `RunJUnit`, zonder de
+  documenten die op een gemeten ALEF-divergentie of `roleCount > 0`-oracleprobe stuiten).
+
+```
+scripts/run.sh measure /bridge/scripts/container/measure.sh IrSlice3
+java -jar translator/target/alef-translator-shaded.jar verify \
+  alef-models/IrSlice3/probes.tsv work/measure-IrSlice3/reports \
+  work/measure-IrSlice3/generated-tests.txt work/measure-IrSlice3/readings.tsv \
+  --expected alef-models/IrSlice3/expected.tsv
+scripts/run.sh measure /bridge/scripts/container/measure.sh IrSlice3Models
+```
