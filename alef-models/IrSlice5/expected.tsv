@@ -1,0 +1,493 @@
+doc	case	instance	member	month	mode	route	reading	golden
+jutterswet-seizoenvondst	case1-voorjaarscel	J1	voorjaarsgewicht		lazy	interpreter	12.50	12.50
+jutterswet-seizoenvondst	case1-voorjaarscel	J1	voorjaarsgewicht		lazy	generated	12.50	12.50
+jutterswet-seizoenvondst	case1-voorjaarscel	J2	voorjaarsgewicht		lazy	interpreter	leeg	leeg
+jutterswet-seizoenvondst	case1-voorjaarscel	J2	voorjaarsgewicht		lazy	generated	leeg	leeg
+jutterswet-seizoenvondst	case1-voorjaarscel	J1	voorjaarsgewicht		eager	interpreter	12.50	12.50
+jutterswet-seizoenvondst	case1-voorjaarscel	J1	voorjaarsgewicht		eager	generated	12.50	12.50
+jutterswet-seizoenvondst	case1-voorjaarscel	J2	voorjaarsgewicht		eager	interpreter	leeg	leeg
+jutterswet-seizoenvondst	case1-voorjaarscel	J2	voorjaarsgewicht		eager	generated	leeg	leeg
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J1	vondstgewicht[najaar]		lazy	interpreter	2.00	2.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J1	vondstgewicht[najaar]		lazy	generated	2.00	2.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J1	jaargewicht		lazy	interpreter	4.00	4.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J1	jaargewicht		lazy	generated	4.00	4.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J2	vondstgewicht[najaar]		lazy	interpreter	1.00	1.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J2	vondstgewicht[najaar]		lazy	generated	1.00	1.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J2	jaargewicht		lazy	interpreter	1.00	1.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J2	jaargewicht		lazy	generated	1.00	1.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J3	vondstgewicht[najaar]		lazy	interpreter	5.00	5.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J3	vondstgewicht[najaar]		lazy	generated	5.00	5.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J3	jaargewicht		lazy	interpreter	5.00	5.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J3	jaargewicht		lazy	generated	5.00	5.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J4	vondstgewicht[najaar]		lazy	interpreter	3.00	3.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J4	vondstgewicht[najaar]		lazy	generated	3.00	3.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J4	jaargewicht		lazy	interpreter	6.00	6.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J4	jaargewicht		lazy	generated	6.00	6.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J1	vondstgewicht[najaar]		eager	interpreter	2.00	2.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J1	vondstgewicht[najaar]		eager	generated	2.00	2.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J1	jaargewicht		eager	interpreter	4.00	4.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J1	jaargewicht		eager	generated	4.00	4.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J2	vondstgewicht[najaar]		eager	interpreter	1.00	1.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J2	vondstgewicht[najaar]		eager	generated	1.00	1.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J2	jaargewicht		eager	interpreter	1.00	1.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J2	jaargewicht		eager	generated	1.00	1.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J3	vondstgewicht[najaar]		eager	interpreter	5.00	5.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J3	vondstgewicht[najaar]		eager	generated	1	5.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J3	jaargewicht		eager	interpreter	5.00	5.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J3	jaargewicht		eager	generated	1	5.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J4	vondstgewicht[najaar]		eager	interpreter	3.00	3.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J4	vondstgewicht[najaar]		eager	generated	3.00	3.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J4	jaargewicht		eager	interpreter	6.00	6.00
+jutterswet-seizoenaanvang	case1-berekening-en-aanvang	J4	jaargewicht		eager	generated	6.00	6.00
+jutterswet-seizoenkopie	case1-kopie-en-staande-invoer	J1	vondstgewicht[najaar]		lazy	interpreter	12.50	12.50
+jutterswet-seizoenkopie	case1-kopie-en-staande-invoer	J1	vondstgewicht[najaar]		lazy	generated	12.50	12.50
+jutterswet-seizoenkopie	case1-kopie-en-staande-invoer	J1	vondstgewicht[zomer]		lazy	interpreter	12.50	12.50
+jutterswet-seizoenkopie	case1-kopie-en-staande-invoer	J1	vondstgewicht[zomer]		lazy	generated	12.50	12.50
+jutterswet-seizoenkopie	case1-kopie-en-staande-invoer	J2	vondstgewicht[zomer]		lazy	interpreter	7.00	7.00
+jutterswet-seizoenkopie	case1-kopie-en-staande-invoer	J2	vondstgewicht[zomer]		lazy	generated	7.00	7.00
+jutterswet-seizoenkopie	case1-kopie-en-staande-invoer	J2	vondstgewicht[najaar]		lazy	interpreter	leeg	leeg
+jutterswet-seizoenkopie	case1-kopie-en-staande-invoer	J2	vondstgewicht[najaar]		lazy	generated	leeg	leeg
+jutterswet-seizoenkopie	case1-kopie-en-staande-invoer	J1	vondstgewicht[najaar]		eager	interpreter	fout	12.50
+jutterswet-seizoenkopie	case1-kopie-en-staande-invoer	J1	vondstgewicht[najaar]		eager	generated	12.50	12.50
+jutterswet-seizoenkopie	case1-kopie-en-staande-invoer	J1	vondstgewicht[zomer]		eager	interpreter	fout	12.50
+jutterswet-seizoenkopie	case1-kopie-en-staande-invoer	J1	vondstgewicht[zomer]		eager	generated	12.50	12.50
+jutterswet-seizoenkopie	case1-kopie-en-staande-invoer	J2	vondstgewicht[zomer]		eager	interpreter	fout	7.00
+jutterswet-seizoenkopie	case1-kopie-en-staande-invoer	J2	vondstgewicht[zomer]		eager	generated	leeg	7.00
+jutterswet-seizoenkopie	case1-kopie-en-staande-invoer	J2	vondstgewicht[najaar]		eager	interpreter	fout	leeg
+jutterswet-seizoenkopie	case1-kopie-en-staande-invoer	J2	vondstgewicht[najaar]		eager	generated	leeg	leeg
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J1	vondstgewicht[najaar]		lazy	interpreter	3.00	3.00
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J1	vondstgewicht[najaar]		lazy	generated	3.00	3.00
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J1	vondstgewicht[zomer]		lazy	interpreter	0.00	0.00
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J1	vondstgewicht[zomer]		lazy	generated	0.00	0.00
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J1	jaargewicht		lazy	interpreter	4.50	4.50
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J1	jaargewicht		lazy	generated	4.50	4.50
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J1	geboekte gewicht		lazy	interpreter	3.00	3.00
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J1	geboekte gewicht		lazy	generated	3.00	3.00
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J2	vondstgewicht[zomer]		lazy	interpreter	2.00	2.00
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J2	vondstgewicht[zomer]		lazy	generated	2.00	2.00
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J2	vondstgewicht[najaar]		lazy	interpreter	3.00	3.00
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J2	vondstgewicht[najaar]		lazy	generated	3.00	3.00
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J2	jaargewicht		lazy	interpreter	6.50	6.50
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J2	jaargewicht		lazy	generated	6.50	6.50
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J2	geboekte gewicht		lazy	interpreter	3.00	3.00
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J2	geboekte gewicht		lazy	generated	3.00	3.00
+jutterswet-seizoenboeking	case2-zonder-invoer	J3	vondstgewicht[najaar]		lazy	interpreter	0.00	0.00
+jutterswet-seizoenboeking	case2-zonder-invoer	J3	vondstgewicht[najaar]		lazy	generated	0.00	0.00
+jutterswet-seizoenboeking	case2-zonder-invoer	J3	vondstgewicht[zomer]		lazy	interpreter	0.00	0.00
+jutterswet-seizoenboeking	case2-zonder-invoer	J3	vondstgewicht[zomer]		lazy	generated	0.00	0.00
+jutterswet-seizoenboeking	case2-zonder-invoer	J3	vondstgewicht[voorjaar]		lazy	interpreter	leeg	leeg
+jutterswet-seizoenboeking	case2-zonder-invoer	J3	vondstgewicht[voorjaar]		lazy	generated	leeg	leeg
+jutterswet-seizoenboeking	case2-zonder-invoer	J3	jaargewicht		lazy	interpreter	0.00	0.00
+jutterswet-seizoenboeking	case2-zonder-invoer	J3	jaargewicht		lazy	generated	0.00	0.00
+jutterswet-seizoenboeking	case2-zonder-invoer	J3	geboekte gewicht		lazy	interpreter	0.00	0.00
+jutterswet-seizoenboeking	case2-zonder-invoer	J3	geboekte gewicht		lazy	generated	0.00	0.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J4	vondstgewicht[najaar]		lazy	interpreter	0.00	0.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J4	vondstgewicht[najaar]		lazy	generated	0.00	0.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J4	vondstgewicht[zomer]		lazy	interpreter	0.00	0.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J4	vondstgewicht[zomer]		lazy	generated	0.00	0.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J4	jaargewicht		lazy	interpreter	0.00	0.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J4	jaargewicht		lazy	generated	0.00	0.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J4	geboekte gewicht		lazy	interpreter	0.00	0.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J4	geboekte gewicht		lazy	generated	0.00	0.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J5	vondstgewicht[najaar]		lazy	interpreter	2.00	2.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J5	vondstgewicht[najaar]		lazy	generated	2.00	2.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J5	jaargewicht		lazy	interpreter	3.00	3.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J5	jaargewicht		lazy	generated	3.00	3.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J5	geboekte gewicht		lazy	interpreter	2.00	2.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J5	geboekte gewicht		lazy	generated	2.00	2.00
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J1	vondstgewicht[najaar]		eager	interpreter	fout	3.00
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J1	vondstgewicht[najaar]		eager	generated	fout	3.00
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J1	vondstgewicht[zomer]		eager	interpreter	fout	0.00
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J1	vondstgewicht[zomer]		eager	generated	fout	0.00
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J1	jaargewicht		eager	interpreter	fout	4.50
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J1	jaargewicht		eager	generated	fout	4.50
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J1	geboekte gewicht		eager	interpreter	fout	3.00
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J1	geboekte gewicht		eager	generated	fout	3.00
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J2	vondstgewicht[zomer]		eager	interpreter	fout	2.00
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J2	vondstgewicht[zomer]		eager	generated	fout	2.00
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J2	vondstgewicht[najaar]		eager	interpreter	fout	3.00
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J2	vondstgewicht[najaar]		eager	generated	fout	3.00
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J2	jaargewicht		eager	interpreter	fout	6.50
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J2	jaargewicht		eager	generated	fout	6.50
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J2	geboekte gewicht		eager	interpreter	fout	3.00
+jutterswet-seizoenboeking	case1-voorjaar-en-zomer	J2	geboekte gewicht		eager	generated	fout	3.00
+jutterswet-seizoenboeking	case2-zonder-invoer	J3	vondstgewicht[najaar]		eager	interpreter	0.00	0.00
+jutterswet-seizoenboeking	case2-zonder-invoer	J3	vondstgewicht[najaar]		eager	generated	fout	0.00
+jutterswet-seizoenboeking	case2-zonder-invoer	J3	vondstgewicht[zomer]		eager	interpreter	0.00	0.00
+jutterswet-seizoenboeking	case2-zonder-invoer	J3	vondstgewicht[zomer]		eager	generated	fout	0.00
+jutterswet-seizoenboeking	case2-zonder-invoer	J3	vondstgewicht[voorjaar]		eager	interpreter	leeg	leeg
+jutterswet-seizoenboeking	case2-zonder-invoer	J3	vondstgewicht[voorjaar]		eager	generated	fout	leeg
+jutterswet-seizoenboeking	case2-zonder-invoer	J3	jaargewicht		eager	interpreter	0.00	0.00
+jutterswet-seizoenboeking	case2-zonder-invoer	J3	jaargewicht		eager	generated	fout	0.00
+jutterswet-seizoenboeking	case2-zonder-invoer	J3	geboekte gewicht		eager	interpreter	leeg	0.00
+jutterswet-seizoenboeking	case2-zonder-invoer	J3	geboekte gewicht		eager	generated	fout	0.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J4	vondstgewicht[najaar]		eager	interpreter	fout	0.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J4	vondstgewicht[najaar]		eager	generated	fout	0.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J4	vondstgewicht[zomer]		eager	interpreter	fout	0.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J4	vondstgewicht[zomer]		eager	generated	fout	0.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J4	jaargewicht		eager	interpreter	fout	0.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J4	jaargewicht		eager	generated	fout	0.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J4	geboekte gewicht		eager	interpreter	fout	0.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J4	geboekte gewicht		eager	generated	fout	0.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J5	vondstgewicht[najaar]		eager	interpreter	fout	2.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J5	vondstgewicht[najaar]		eager	generated	fout	2.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J5	jaargewicht		eager	interpreter	fout	3.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J5	jaargewicht		eager	generated	fout	3.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J5	geboekte gewicht		eager	interpreter	fout	2.00
+jutterswet-seizoenboeking	case3-invoer-in-een-geschreven-cel	J5	geboekte gewicht		eager	generated	fout	2.00
+jutterswet-ploegseizoen	case1-twee-ploegen	J1	vondstgewicht[najaar]		lazy	interpreter	2.50	2.50
+jutterswet-ploegseizoen	case1-twee-ploegen	J1	vondstgewicht[najaar]		lazy	generated	2.50	2.50
+jutterswet-ploegseizoen	case1-twee-ploegen	J2	vondstgewicht[najaar]		lazy	interpreter	8.00	8.00
+jutterswet-ploegseizoen	case1-twee-ploegen	J2	vondstgewicht[najaar]		lazy	generated	8.00	8.00
+jutterswet-ploegseizoen	case1-twee-ploegen	J3	vondstgewicht[najaar]		lazy	interpreter	0.00	0.00
+jutterswet-ploegseizoen	case1-twee-ploegen	J3	vondstgewicht[najaar]		lazy	generated	0.00	0.00
+jutterswet-ploegseizoen	case1-twee-ploegen	J5	vondstgewicht[najaar]		lazy	interpreter	4.20	4.20
+jutterswet-ploegseizoen	case1-twee-ploegen	J5	vondstgewicht[najaar]		lazy	generated	4.20	4.20
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	leidersvoorjaarsgewicht		lazy	interpreter	2.50	2.50
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	leidersvoorjaarsgewicht		lazy	generated	2.50	2.50
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	leidersnajaarsgewicht		lazy	interpreter	2.50	2.50
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	leidersnajaarsgewicht		lazy	generated	2.50	2.50
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	leidersjaargewicht		lazy	interpreter	6.25	6.25
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	leidersjaargewicht		lazy	generated	6.25	6.25
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	laatste leidersgewicht		lazy	interpreter	2.50	2.50
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	laatste leidersgewicht		lazy	generated	2.50	2.50
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	ploegvoorjaarsgewicht		lazy	interpreter	5.50	5.50
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	ploegvoorjaarsgewicht		lazy	generated	5.50	5.50
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	zwaarste ledennajaarsgewicht		lazy	interpreter	4.20	4.20
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	zwaarste ledennajaarsgewicht		lazy	generated	4.20	4.20
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	aantal voorjaarsleden		lazy	interpreter	2	2
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	aantal voorjaarsleden		lazy	generated	2	2
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	leiderssoort		lazy	interpreter	barnsteen	barnsteen
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	leiderssoort		lazy	generated	barnsteen	barnsteen
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	eerste leiderssoort		lazy	interpreter	barnsteen	barnsteen
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	eerste leiderssoort		lazy	generated	barnsteen	barnsteen
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	leidersvoorjaarsgewicht		lazy	interpreter	leeg	leeg
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	leidersvoorjaarsgewicht		lazy	generated	leeg	leeg
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	leidersnajaarsgewicht		lazy	interpreter	8.00	8.00
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	leidersnajaarsgewicht		lazy	generated	8.00	8.00
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	leidersjaargewicht		lazy	interpreter	12.00	12.00
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	leidersjaargewicht		lazy	generated	12.00	12.00
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	laatste leidersgewicht		lazy	interpreter	8.00	8.00
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	laatste leidersgewicht		lazy	generated	8.00	8.00
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	ploegvoorjaarsgewicht		lazy	interpreter	leeg	leeg
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	ploegvoorjaarsgewicht		lazy	generated	leeg	leeg
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	zwaarste ledennajaarsgewicht		lazy	interpreter	8.00	8.00
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	zwaarste ledennajaarsgewicht		lazy	generated	8.00	8.00
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	aantal voorjaarsleden		lazy	interpreter	0	0
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	aantal voorjaarsleden		lazy	generated	0	0
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	leiderssoort		lazy	interpreter	leeg	leeg
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	leiderssoort		lazy	generated	leeg	leeg
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	eerste leiderssoort		lazy	interpreter	touw	touw
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	eerste leiderssoort		lazy	generated	touw	touw
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	J4	vondstgewicht[najaar]		lazy	interpreter	3.00	3.00
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	J4	vondstgewicht[najaar]		lazy	generated	3.00	3.00
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	leidersvoorjaarsgewicht		lazy	interpreter	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	leidersvoorjaarsgewicht		lazy	generated	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	leidersnajaarsgewicht		lazy	interpreter	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	leidersnajaarsgewicht		lazy	generated	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	leidersjaargewicht		lazy	interpreter	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	leidersjaargewicht		lazy	generated	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	laatste leidersgewicht		lazy	interpreter	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	laatste leidersgewicht		lazy	generated	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	ploegvoorjaarsgewicht		lazy	interpreter	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	ploegvoorjaarsgewicht		lazy	generated	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	zwaarste ledennajaarsgewicht		lazy	interpreter	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	zwaarste ledennajaarsgewicht		lazy	generated	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	aantal voorjaarsleden		lazy	interpreter	0	0
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	aantal voorjaarsleden		lazy	generated	0	0
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	leiderssoort		lazy	interpreter	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	leiderssoort		lazy	generated	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	eerste leiderssoort		lazy	interpreter	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	eerste leiderssoort		lazy	generated	leeg	leeg
+jutterswet-ploegseizoen	case1-twee-ploegen	J1	vondstgewicht[najaar]		eager	interpreter	2.50	2.50
+jutterswet-ploegseizoen	case1-twee-ploegen	J1	vondstgewicht[najaar]		eager	generated	2.50	2.50
+jutterswet-ploegseizoen	case1-twee-ploegen	J2	vondstgewicht[najaar]		eager	interpreter	8.00	8.00
+jutterswet-ploegseizoen	case1-twee-ploegen	J2	vondstgewicht[najaar]		eager	generated	8.00	8.00
+jutterswet-ploegseizoen	case1-twee-ploegen	J3	vondstgewicht[najaar]		eager	interpreter	0.00	0.00
+jutterswet-ploegseizoen	case1-twee-ploegen	J3	vondstgewicht[najaar]		eager	generated	0.00	0.00
+jutterswet-ploegseizoen	case1-twee-ploegen	J5	vondstgewicht[najaar]		eager	interpreter	4.20	4.20
+jutterswet-ploegseizoen	case1-twee-ploegen	J5	vondstgewicht[najaar]		eager	generated	4.20	4.20
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	leidersvoorjaarsgewicht		eager	interpreter	2.50	2.50
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	leidersvoorjaarsgewicht		eager	generated	2.50	2.50
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	leidersnajaarsgewicht		eager	interpreter	2.50	2.50
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	leidersnajaarsgewicht		eager	generated	2.50	2.50
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	leidersjaargewicht		eager	interpreter	6.25	6.25
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	leidersjaargewicht		eager	generated	6.25	6.25
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	laatste leidersgewicht		eager	interpreter	2.50	2.50
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	laatste leidersgewicht		eager	generated	2.50	2.50
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	ploegvoorjaarsgewicht		eager	interpreter	5.50	5.50
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	ploegvoorjaarsgewicht		eager	generated	5.50	5.50
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	zwaarste ledennajaarsgewicht		eager	interpreter	4.20	4.20
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	zwaarste ledennajaarsgewicht		eager	generated	4.20	4.20
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	aantal voorjaarsleden		eager	interpreter	2	2
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	aantal voorjaarsleden		eager	generated	2	2
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	leiderssoort		eager	interpreter	barnsteen	barnsteen
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	leiderssoort		eager	generated	barnsteen	barnsteen
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	eerste leiderssoort		eager	interpreter	barnsteen	barnsteen
+jutterswet-ploegseizoen	case1-twee-ploegen	P1	eerste leiderssoort		eager	generated	barnsteen	barnsteen
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	leidersvoorjaarsgewicht		eager	interpreter	leeg	leeg
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	leidersvoorjaarsgewicht		eager	generated	leeg	leeg
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	leidersnajaarsgewicht		eager	interpreter	8.00	8.00
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	leidersnajaarsgewicht		eager	generated	8.00	8.00
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	leidersjaargewicht		eager	interpreter	12.00	12.00
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	leidersjaargewicht		eager	generated	12.00	12.00
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	laatste leidersgewicht		eager	interpreter	8.00	8.00
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	laatste leidersgewicht		eager	generated	8.00	8.00
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	ploegvoorjaarsgewicht		eager	interpreter	leeg	leeg
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	ploegvoorjaarsgewicht		eager	generated	leeg	leeg
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	zwaarste ledennajaarsgewicht		eager	interpreter	8.00	8.00
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	zwaarste ledennajaarsgewicht		eager	generated	8.00	8.00
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	aantal voorjaarsleden		eager	interpreter	0	0
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	aantal voorjaarsleden		eager	generated	0	0
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	leiderssoort		eager	interpreter	leeg	leeg
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	leiderssoort		eager	generated	leeg	leeg
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	eerste leiderssoort		eager	interpreter	touw	touw
+jutterswet-ploegseizoen	case1-twee-ploegen	P2	eerste leiderssoort		eager	generated	touw	touw
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	J4	vondstgewicht[najaar]		eager	interpreter	3.00	3.00
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	J4	vondstgewicht[najaar]		eager	generated	3.00	3.00
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	leidersvoorjaarsgewicht		eager	interpreter	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	leidersvoorjaarsgewicht		eager	generated	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	leidersnajaarsgewicht		eager	interpreter	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	leidersnajaarsgewicht		eager	generated	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	leidersjaargewicht		eager	interpreter	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	leidersjaargewicht		eager	generated	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	laatste leidersgewicht		eager	interpreter	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	laatste leidersgewicht		eager	generated	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	ploegvoorjaarsgewicht		eager	interpreter	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	ploegvoorjaarsgewicht		eager	generated	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	zwaarste ledennajaarsgewicht		eager	interpreter	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	zwaarste ledennajaarsgewicht		eager	generated	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	aantal voorjaarsleden		eager	interpreter	0	0
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	aantal voorjaarsleden		eager	generated	0	0
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	leiderssoort		eager	interpreter	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	leiderssoort		eager	generated	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	eerste leiderssoort		eager	interpreter	leeg	leeg
+jutterswet-ploegseizoen	case2-zonder-leider-en-leden	P3	eerste leiderssoort		eager	generated	leeg	leeg
+jutterswet-strandseizoen	case1-twee-stranden	J1	zuidvoorjaarsgewicht		lazy	interpreter	5.00	5.00
+jutterswet-strandseizoen	case1-twee-stranden	J1	zuidvoorjaarsgewicht		lazy	generated	5.00	5.00
+jutterswet-strandseizoen	case1-twee-stranden	J1	noordnajaarsgewicht		lazy	interpreter	1.00	1.00
+jutterswet-strandseizoen	case1-twee-stranden	J1	noordnajaarsgewicht		lazy	generated	1.00	1.00
+jutterswet-strandseizoen	case1-twee-stranden	J1	noordgewicht		lazy	interpreter	3.00	3.00
+jutterswet-strandseizoen	case1-twee-stranden	J1	noordgewicht		lazy	generated	3.00	3.00
+jutterswet-strandseizoen	case1-twee-stranden	J1	zuidpiekgewicht		lazy	interpreter	5.00	5.00
+jutterswet-strandseizoen	case1-twee-stranden	J1	zuidpiekgewicht		lazy	generated	5.00	5.00
+jutterswet-strandseizoen	case1-twee-stranden	J1	dalgewicht		lazy	interpreter	0.50	0.50
+jutterswet-strandseizoen	case1-twee-stranden	J1	dalgewicht		lazy	generated	0.50	0.50
+jutterswet-strandseizoen	case1-twee-stranden	J1	jaargewicht		lazy	interpreter	8.50	8.50
+jutterswet-strandseizoen	case1-twee-stranden	J1	jaargewicht		lazy	generated	8.50	8.50
+jutterswet-strandseizoen	case1-twee-stranden	J1	aanvoer[zuid,zee]		lazy	interpreter	5.50	5.50
+jutterswet-strandseizoen	case1-twee-stranden	J1	aanvoer[zuid,zee]		lazy	generated	5.50	5.50
+jutterswet-strandseizoen	case1-twee-stranden	J1	aanvoer[zuid,rivier]		lazy	interpreter	0.00	0.00
+jutterswet-strandseizoen	case1-twee-stranden	J1	aanvoer[zuid,rivier]		lazy	generated	0.00	0.00
+jutterswet-strandseizoen	case1-twee-stranden	J1	noordriviergewicht		lazy	interpreter	0.75	0.75
+jutterswet-strandseizoen	case1-twee-stranden	J1	noordriviergewicht		lazy	generated	0.75	0.75
+jutterswet-strandseizoen	case1-twee-stranden	J1	zeeaanvoergewicht		lazy	interpreter	7.00	7.00
+jutterswet-strandseizoen	case1-twee-stranden	J1	zeeaanvoergewicht		lazy	generated	7.00	7.00
+jutterswet-strandseizoen	case2-lege-cellen	J2	zuidvoorjaarsgewicht		lazy	interpreter	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J2	zuidvoorjaarsgewicht		lazy	generated	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J2	noordnajaarsgewicht		lazy	interpreter	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J2	noordnajaarsgewicht		lazy	generated	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J2	noordgewicht		lazy	interpreter	4.00	4.00
+jutterswet-strandseizoen	case2-lege-cellen	J2	noordgewicht		lazy	generated	4.00	4.00
+jutterswet-strandseizoen	case2-lege-cellen	J2	zuidpiekgewicht		lazy	interpreter	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J2	zuidpiekgewicht		lazy	generated	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J2	dalgewicht		lazy	interpreter	4.00	4.00
+jutterswet-strandseizoen	case2-lege-cellen	J2	dalgewicht		lazy	generated	4.00	4.00
+jutterswet-strandseizoen	case2-lege-cellen	J2	jaargewicht		lazy	interpreter	4.00	4.00
+jutterswet-strandseizoen	case2-lege-cellen	J2	jaargewicht		lazy	generated	4.00	4.00
+jutterswet-strandseizoen	case2-lege-cellen	J3	zuidvoorjaarsgewicht		lazy	interpreter	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	zuidvoorjaarsgewicht		lazy	generated	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	noordnajaarsgewicht		lazy	interpreter	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	noordnajaarsgewicht		lazy	generated	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	noordgewicht		lazy	interpreter	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	noordgewicht		lazy	generated	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	zuidpiekgewicht		lazy	interpreter	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	zuidpiekgewicht		lazy	generated	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	dalgewicht		lazy	interpreter	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	dalgewicht		lazy	generated	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	jaargewicht		lazy	interpreter	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	jaargewicht		lazy	generated	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J2	aanvoer[zuid,zee]		lazy	interpreter	0.00	0.00
+jutterswet-strandseizoen	case2-lege-cellen	J2	aanvoer[zuid,zee]		lazy	generated	0.00	0.00
+jutterswet-strandseizoen	case2-lege-cellen	J2	aanvoer[zuid,rivier]		lazy	interpreter	2.00	2.00
+jutterswet-strandseizoen	case2-lege-cellen	J2	aanvoer[zuid,rivier]		lazy	generated	2.00	2.00
+jutterswet-strandseizoen	case2-lege-cellen	J2	noordriviergewicht		lazy	interpreter	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J2	noordriviergewicht		lazy	generated	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J2	zeeaanvoergewicht		lazy	interpreter	0.00	0.00
+jutterswet-strandseizoen	case2-lege-cellen	J2	zeeaanvoergewicht		lazy	generated	0.00	0.00
+jutterswet-strandseizoen	case2-lege-cellen	J3	aanvoer[zuid,zee]		lazy	interpreter	0.00	0.00
+jutterswet-strandseizoen	case2-lege-cellen	J3	aanvoer[zuid,zee]		lazy	generated	0.00	0.00
+jutterswet-strandseizoen	case2-lege-cellen	J3	aanvoer[zuid,rivier]		lazy	interpreter	0.00	0.00
+jutterswet-strandseizoen	case2-lege-cellen	J3	aanvoer[zuid,rivier]		lazy	generated	0.00	0.00
+jutterswet-strandseizoen	case2-lege-cellen	J3	noordriviergewicht		lazy	interpreter	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	noordriviergewicht		lazy	generated	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	zeeaanvoergewicht		lazy	interpreter	0.00	0.00
+jutterswet-strandseizoen	case2-lege-cellen	J3	zeeaanvoergewicht		lazy	generated	0.00	0.00
+jutterswet-strandseizoen	case1-twee-stranden	J1	zuidvoorjaarsgewicht		eager	interpreter	5.00	5.00
+jutterswet-strandseizoen	case1-twee-stranden	J1	zuidvoorjaarsgewicht		eager	generated	5.00	5.00
+jutterswet-strandseizoen	case1-twee-stranden	J1	noordnajaarsgewicht		eager	interpreter	1.00	1.00
+jutterswet-strandseizoen	case1-twee-stranden	J1	noordnajaarsgewicht		eager	generated	1.00	1.00
+jutterswet-strandseizoen	case1-twee-stranden	J1	noordgewicht		eager	interpreter	3.00	3.00
+jutterswet-strandseizoen	case1-twee-stranden	J1	noordgewicht		eager	generated	3.00	3.00
+jutterswet-strandseizoen	case1-twee-stranden	J1	zuidpiekgewicht		eager	interpreter	5.00	5.00
+jutterswet-strandseizoen	case1-twee-stranden	J1	zuidpiekgewicht		eager	generated	5.00	5.00
+jutterswet-strandseizoen	case1-twee-stranden	J1	dalgewicht		eager	interpreter	0.50	0.50
+jutterswet-strandseizoen	case1-twee-stranden	J1	dalgewicht		eager	generated	0.50	0.50
+jutterswet-strandseizoen	case1-twee-stranden	J1	jaargewicht		eager	interpreter	8.50	8.50
+jutterswet-strandseizoen	case1-twee-stranden	J1	jaargewicht		eager	generated	8.50	8.50
+jutterswet-strandseizoen	case1-twee-stranden	J1	aanvoer[zuid,zee]		eager	interpreter	5.50	5.50
+jutterswet-strandseizoen	case1-twee-stranden	J1	aanvoer[zuid,zee]		eager	generated	5.50	5.50
+jutterswet-strandseizoen	case1-twee-stranden	J1	aanvoer[zuid,rivier]		eager	interpreter	0.00	0.00
+jutterswet-strandseizoen	case1-twee-stranden	J1	aanvoer[zuid,rivier]		eager	generated	0.00	0.00
+jutterswet-strandseizoen	case1-twee-stranden	J1	noordriviergewicht		eager	interpreter	0.75	0.75
+jutterswet-strandseizoen	case1-twee-stranden	J1	noordriviergewicht		eager	generated	0.75	0.75
+jutterswet-strandseizoen	case1-twee-stranden	J1	zeeaanvoergewicht		eager	interpreter	7.00	7.00
+jutterswet-strandseizoen	case1-twee-stranden	J1	zeeaanvoergewicht		eager	generated	7.00	7.00
+jutterswet-strandseizoen	case2-lege-cellen	J2	zuidvoorjaarsgewicht		eager	interpreter	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J2	zuidvoorjaarsgewicht		eager	generated	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J2	noordnajaarsgewicht		eager	interpreter	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J2	noordnajaarsgewicht		eager	generated	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J2	noordgewicht		eager	interpreter	4.00	4.00
+jutterswet-strandseizoen	case2-lege-cellen	J2	noordgewicht		eager	generated	4.00	4.00
+jutterswet-strandseizoen	case2-lege-cellen	J2	zuidpiekgewicht		eager	interpreter	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J2	zuidpiekgewicht		eager	generated	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J2	dalgewicht		eager	interpreter	4.00	4.00
+jutterswet-strandseizoen	case2-lege-cellen	J2	dalgewicht		eager	generated	4.00	4.00
+jutterswet-strandseizoen	case2-lege-cellen	J2	jaargewicht		eager	interpreter	4.00	4.00
+jutterswet-strandseizoen	case2-lege-cellen	J2	jaargewicht		eager	generated	4.00	4.00
+jutterswet-strandseizoen	case2-lege-cellen	J3	zuidvoorjaarsgewicht		eager	interpreter	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	zuidvoorjaarsgewicht		eager	generated	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	noordnajaarsgewicht		eager	interpreter	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	noordnajaarsgewicht		eager	generated	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	noordgewicht		eager	interpreter	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	noordgewicht		eager	generated	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	zuidpiekgewicht		eager	interpreter	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	zuidpiekgewicht		eager	generated	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	dalgewicht		eager	interpreter	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	dalgewicht		eager	generated	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	jaargewicht		eager	interpreter	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	jaargewicht		eager	generated	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J2	aanvoer[zuid,zee]		eager	interpreter	0.00	0.00
+jutterswet-strandseizoen	case2-lege-cellen	J2	aanvoer[zuid,zee]		eager	generated	0.00	0.00
+jutterswet-strandseizoen	case2-lege-cellen	J2	aanvoer[zuid,rivier]		eager	interpreter	2.00	2.00
+jutterswet-strandseizoen	case2-lege-cellen	J2	aanvoer[zuid,rivier]		eager	generated	2.00	2.00
+jutterswet-strandseizoen	case2-lege-cellen	J2	noordriviergewicht		eager	interpreter	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J2	noordriviergewicht		eager	generated	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J2	zeeaanvoergewicht		eager	interpreter	0.00	0.00
+jutterswet-strandseizoen	case2-lege-cellen	J2	zeeaanvoergewicht		eager	generated	0.00	0.00
+jutterswet-strandseizoen	case2-lege-cellen	J3	aanvoer[zuid,zee]		eager	interpreter	0.00	0.00
+jutterswet-strandseizoen	case2-lege-cellen	J3	aanvoer[zuid,zee]		eager	generated	0.00	0.00
+jutterswet-strandseizoen	case2-lege-cellen	J3	aanvoer[zuid,rivier]		eager	interpreter	0.00	0.00
+jutterswet-strandseizoen	case2-lege-cellen	J3	aanvoer[zuid,rivier]		eager	generated	0.00	0.00
+jutterswet-strandseizoen	case2-lege-cellen	J3	noordriviergewicht		eager	interpreter	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	noordriviergewicht		eager	generated	leeg	leeg
+jutterswet-strandseizoen	case2-lege-cellen	J3	zeeaanvoergewicht		eager	interpreter	0.00	0.00
+jutterswet-strandseizoen	case2-lege-cellen	J3	zeeaanvoergewicht		eager	generated	0.00	0.00
+jutterswet-vormenkabinet	case1-cellen	S1	vakcijfer		lazy	interpreter	7	7
+jutterswet-vormenkabinet	case1-cellen	S1	vakcijfer		lazy	generated	7	7
+jutterswet-vormenkabinet	case1-cellen	S1	zeecijfer		lazy	interpreter	4	4
+jutterswet-vormenkabinet	case1-cellen	S1	zeecijfer		lazy	generated	4	4
+jutterswet-vormenkabinet	case1-cellen	S1	peiling		lazy	interpreter	1	1
+jutterswet-vormenkabinet	case1-cellen	S1	peiling		lazy	generated	1	1
+jutterswet-vormenkabinet	case1-cellen	S2	vakcijfer		lazy	interpreter	leeg	leeg
+jutterswet-vormenkabinet	case1-cellen	S2	vakcijfer		lazy	generated	leeg	leeg
+jutterswet-vormenkabinet	case1-cellen	S2	zeecijfer		lazy	interpreter	leeg	leeg
+jutterswet-vormenkabinet	case1-cellen	S2	zeecijfer		lazy	generated	leeg	leeg
+jutterswet-vormenkabinet	case1-cellen	S2	peiling		lazy	interpreter	leeg	leeg
+jutterswet-vormenkabinet	case1-cellen	S2	peiling		lazy	generated	1	leeg
+jutterswet-vormenkabinet	case1-cellen	S1	vakcijfer		eager	interpreter	fout	7
+jutterswet-vormenkabinet	case1-cellen	S1	vakcijfer		eager	generated	7	7
+jutterswet-vormenkabinet	case1-cellen	S1	zeecijfer		eager	interpreter	fout	4
+jutterswet-vormenkabinet	case1-cellen	S1	zeecijfer		eager	generated	4	4
+jutterswet-vormenkabinet	case1-cellen	S1	peiling		eager	interpreter	fout	1
+jutterswet-vormenkabinet	case1-cellen	S1	peiling		eager	generated	1	1
+jutterswet-vormenkabinet	case1-cellen	S2	vakcijfer		eager	interpreter	fout	leeg
+jutterswet-vormenkabinet	case1-cellen	S2	vakcijfer		eager	generated	leeg	leeg
+jutterswet-vormenkabinet	case1-cellen	S2	zeecijfer		eager	interpreter	fout	leeg
+jutterswet-vormenkabinet	case1-cellen	S2	zeecijfer		eager	generated	leeg	leeg
+jutterswet-vormenkabinet	case1-cellen	S2	peiling		eager	interpreter	fout	leeg
+jutterswet-vormenkabinet	case1-cellen	S2	peiling		eager	generated	1	leeg
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	kistwaarde[zuidelijke]		lazy	interpreter	35	35
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	kistwaarde[zuidelijke]		lazy	generated	35	35
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	totale kistwaarde		lazy	interpreter	60	60
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	totale kistwaarde		lazy	generated	60	60
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	jaargewicht		lazy	interpreter	6.50	6.50
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	jaargewicht		lazy	generated	6.50	6.50
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	nulvalgewicht		lazy	interpreter	6.50	6.50
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	nulvalgewicht		lazy	generated	6.50	6.50
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	groeigewicht		lazy	interpreter	2.50	2.50
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	groeigewicht		lazy	generated	2.50	2.50
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	openingsgewicht		lazy	interpreter	2.50	2.50
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	openingsgewicht		lazy	generated	2.50	2.50
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	slotgewicht		lazy	interpreter	4.00	4.00
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	slotgewicht		lazy	generated	4.00	4.00
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	aantal vondstseizoenen		lazy	interpreter	2	2
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	aantal vondstseizoenen		lazy	generated	2	2
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	eerste opmerking		lazy	interpreter	drijfhout	drijfhout
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	eerste opmerking		lazy	generated	drijfhout	drijfhout
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	laatste inspectiedatum		lazy	interpreter	2026-10-03	2026-10-03
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	laatste inspectiedatum		lazy	generated	2026-10-03	2026-10-03
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	goedgekeurd[zuidelijke]		lazy	interpreter	true	true
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	goedgekeurd[zuidelijke]		lazy	generated	true	true
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	kistwaarde[noordelijke]		lazy	interpreter	leeg	leeg
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	kistwaarde[noordelijke]		lazy	generated	leeg	leeg
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	kistwaarde[zuidelijke]		lazy	interpreter	10	10
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	kistwaarde[zuidelijke]		lazy	generated	10	10
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	jaargewicht		lazy	interpreter	leeg	leeg
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	jaargewicht		lazy	generated	leeg	leeg
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	nulvalgewicht		lazy	interpreter	0.00	0.00
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	nulvalgewicht		lazy	generated	0.00	0.00
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	openingsgewicht		lazy	interpreter	leeg	leeg
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	openingsgewicht		lazy	generated	leeg	leeg
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	aantal vondstseizoenen		lazy	interpreter	0	0
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	aantal vondstseizoenen		lazy	generated	0	0
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	eerste opmerking		lazy	interpreter	leeg	leeg
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	eerste opmerking		lazy	generated	leeg	leeg
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	laatste inspectiedatum		lazy	interpreter	leeg	leeg
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	laatste inspectiedatum		lazy	generated	leeg	leeg
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	goedgekeurd[zuidelijke]		lazy	interpreter	leeg	leeg
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	goedgekeurd[zuidelijke]		lazy	generated	leeg	leeg
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	kistwaarde[zuidelijke]		eager	interpreter	35	35
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	kistwaarde[zuidelijke]		eager	generated	35	35
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	totale kistwaarde		eager	interpreter	60	60
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	totale kistwaarde		eager	generated	60	60
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	jaargewicht		eager	interpreter	6.50	6.50
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	jaargewicht		eager	generated	6.50	6.50
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	nulvalgewicht		eager	interpreter	6.50	6.50
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	nulvalgewicht		eager	generated	6.50	6.50
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	groeigewicht		eager	interpreter	2.50	2.50
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	groeigewicht		eager	generated	2.50	2.50
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	openingsgewicht		eager	interpreter	2.50	2.50
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	openingsgewicht		eager	generated	2.50	2.50
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	slotgewicht		eager	interpreter	4.00	4.00
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	slotgewicht		eager	generated	4.00	4.00
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	aantal vondstseizoenen		eager	interpreter	2	2
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	aantal vondstseizoenen		eager	generated	2	2
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	eerste opmerking		eager	interpreter	drijfhout	drijfhout
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	eerste opmerking		eager	generated	drijfhout	drijfhout
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	laatste inspectiedatum		eager	interpreter	2026-10-03	2026-10-03
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	laatste inspectiedatum		eager	generated	2026-10-03	2026-10-03
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	goedgekeurd[zuidelijke]		eager	interpreter	true	true
+jutterswet-snede5-dimensies	case1-attributief-en-vouw	J1	goedgekeurd[zuidelijke]		eager	generated	true	true
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	kistwaarde[noordelijke]		eager	interpreter	leeg	leeg
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	kistwaarde[noordelijke]		eager	generated	leeg	leeg
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	kistwaarde[zuidelijke]		eager	interpreter	10	10
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	kistwaarde[zuidelijke]		eager	generated	10	10
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	jaargewicht		eager	interpreter	leeg	leeg
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	jaargewicht		eager	generated	leeg	leeg
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	nulvalgewicht		eager	interpreter	0.00	0.00
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	nulvalgewicht		eager	generated	0.00	0.00
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	openingsgewicht		eager	interpreter	leeg	leeg
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	openingsgewicht		eager	generated	leeg	leeg
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	aantal vondstseizoenen		eager	interpreter	0	0
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	aantal vondstseizoenen		eager	generated	0	0
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	eerste opmerking		eager	interpreter	leeg	leeg
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	eerste opmerking		eager	generated	leeg	leeg
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	laatste inspectiedatum		eager	interpreter	leeg	leeg
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	laatste inspectiedatum		eager	generated	leeg	leeg
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	goedgekeurd[zuidelijke]		eager	interpreter	leeg	leeg
+jutterswet-snede5-dimensies	case2-alles-leeg	J1	goedgekeurd[zuidelijke]		eager	generated	leeg	leeg
+jutterswet-snede5-volgorde	case1-omgekeerde-set	J1	najaarsvoorrangsgewicht		lazy	interpreter	4.25	4.25
+jutterswet-snede5-volgorde	case1-omgekeerde-set	J1	najaarsvoorrangsgewicht		lazy	generated	1.5	4.25
+jutterswet-snede5-volgorde	case1-omgekeerde-set	J1	najaarsvoorrangsgewicht		eager	interpreter	4.25	4.25
+jutterswet-snede5-volgorde	case1-omgekeerde-set	J1	najaarsvoorrangsgewicht		eager	generated	1.5	4.25

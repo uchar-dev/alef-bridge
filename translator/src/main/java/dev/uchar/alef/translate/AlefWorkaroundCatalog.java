@@ -194,7 +194,17 @@ public final class AlefWorkaroundCatalog {
               "alef.runtime.time.PredictedTimed.equalsForEachExpectedPeriod / TestspraakTijdInterpreter.EQ1",
               "ALEF's ITimed coalesces contiguous equal-valued TimeBoxes and PredictedTimed asserts exact box boundaries, whereas uchar-case-v0 permits split per-period slices carrying equal values (e.g. twelve monthly slices of 12).",
               "Merge contiguous equal-valued timeline segments [a, b)=V and [b, c)=V into [a, c)=V before emitting TijdsafhankelijkeLiteral nodes in inputs and expectations.",
-              "IrToAlefTranslator.coalesceTimelineSegments"));
+              "IrToAlefTranslator.coalesceTimelineSegments"),
+          new Entry(
+              "ALF-WA-016",
+              Category.MPS_INVARIANT,
+              5,
+              "Lower DimensieAggregatie(sum) with emptyFallback=0 to Aggregatie(som, initLeeg=false)",
+              ALEF_COMMIT,
+              "regelspraak.structure.DimensieAggregatie / Aggregatie.initLeeg",
+              "ALEF's DimensieAggregatie has no initLeeg ('of 0 als die er niet zijn') flag and always returns null when all selected cells are empty, whereas Aggregatie(som, initLeeg=false) returns 0.",
+              "When Aggregation(sum) carries both dimensionSelections and emptyFallback=0, expand the selected cell coordinates into DimAttribuutSelector expressions folded via Concatenatie inside Aggregatie(som, initLeeg=false).",
+              "IrToAlefTranslator.buildDimensionAggregation"));
 
   private AlefWorkaroundCatalog() {}
 

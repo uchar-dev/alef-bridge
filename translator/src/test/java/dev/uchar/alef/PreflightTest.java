@@ -283,7 +283,15 @@ final class PreflightTest {
             "jutterswet-uniciteit-drie-bronnen",
             "jutterswet-saldotoezicht",
             "anchor/jutterswet-erflijn",
-            "anchor/jutterswet-wachtersketen");
+            "anchor/jutterswet-wachtersketen",
+            // Snede 5: dimensions (1D, 2D, initialisations, ObjectCreation cells, role aggregations)
+            "jutterswet-seizoenvondst",
+            "jutterswet-seizoenaanvang",
+            "jutterswet-seizoenkopie",
+            "jutterswet-seizoenboeking",
+            "jutterswet-ploegseizoen",
+            "jutterswet-strandseizoen",
+            "jutterswet-vormenkabinet");
     for (String rel : supported) {
       Path dir = goldenRoot.resolve(rel);
       JsonNode ir = MAPPER.readTree(dir.resolve("ir.json").toFile());
@@ -441,7 +449,10 @@ final class PreflightTest {
             new RefusedCase("anchor/jutterswet-aanmeldquotum", "ALF-EXT-TEMPORAL-READ"),
             new RefusedCase("anchor/jutterswet-taxatie", "ALF-UNSUP-DIVIDED-BY-ABS"),
             new RefusedCase("anchor/jutterswet-jutleeftijd", "ALF-UNSUP-DURATION-QUARTER"),
-            new RefusedCase("jutterswet-tekst-van-een-waarde", "ALF-SLICE-EXPR"));
+            new RefusedCase("jutterswet-tekst-van-een-waarde", "ALF-SLICE-EXPR"),
+            // Snede 5: permanent ALEF dimension refusals
+            new RefusedCase("jutterswet-seizoenvouw", "ALF-UNSUP-EMPTY-FALLBACK"),
+            new RefusedCase("jutterswet-seizoenlogboek", "ALF-UNSUP-NONNUM-DIM-COUNT"));
     for (RefusedCase rc : refused) {
       Path dir = goldenRoot.resolve(rc.rel());
       JsonNode ir = MAPPER.readTree(dir.resolve("ir.json").toFile());
@@ -1091,5 +1102,134 @@ final class PreflightTest {
     assertTrue(
         eagerSpRes.warnings().stream().anyMatch(f -> "ALF-DIV-EAGER-STARTPOINT".equals(f.code())),
         "Missing ALF-DIV-EAGER-STARTPOINT warning in EAGER mode");
+  }
+
+  @Test
+  void snede5DimensionsPassAndHardRefusalsAndDivergencesFire() throws Exception {
+    // 1. Both Snede 5 fixtures pass preflight cleanly in LAZY and EAGER modes
+    Path dimDir = Path.of("src/test/resources/fixtures/jutterswet-snede5-dimensies");
+    JsonNode dimIr = MAPPER.readTree(dimDir.resolve("ir.json").toFile());
+    List<NamedCase> dimCases = loadDirCases(dimDir);
+    for (RouteMode mode : RouteMode.values()) {
+      PreflightChecker.Result r = checker.check(dimIr, dimCases, mode);
+      assertTrue(r.ok(), "jutterswet-snede5-dimensies (" + mode + ") failed: " + r.errors());
+    }
+
+    Path orderDir = Path.of("src/test/resources/fixtures/jutterswet-snede5-volgorde");
+    JsonNode orderIr = MAPPER.readTree(orderDir.resolve("ir.json").toFile());
+    List<NamedCase> orderCases = loadDirCases(orderDir);
+    for (RouteMode mode : RouteMode.values()) {
+      PreflightChecker.Result r = checker.check(orderIr, orderCases, mode);
+      assertTrue(r.ok(), "jutterswet-snede5-volgorde (" + mode + ") failed: " + r.errors());
+      assertTrue(
+          r.warnings().stream().anyMatch(f -> "ALF-DIV-DIM-ORDER-FIRST-LAST".equals(f.code())),
+          "Expected ALF-DIV-DIM-ORDER-FIRST-LAST on reordered first aggregation (" + mode + ")");
+    }
+
+    // 2. Hard refusals: ALF-UNSUP-EMPTY-FALLBACK, ALF-UNSUP-NONNUM-DIM-COUNT, WF-125 dimensions+timeline,
+    //    and whole-attribute write to dimensioned attribute
+    JsonNode badSnede5 =
+        MAPPER.readTree(
+            """
+            {
+              "format": "uchar-ir-v1",
+              "model": {
+                "objectTypes": [{
+                  "node": "ObjectType", "name": "Jutter", "animate": true, "plural": "Jutters",
+                  "attributes": [
+                    {"node": "Attribute", "name": "gewicht", "datatype": {"node": "Number", "whole": false, "decimals": 2, "sign": "nonNegative"}, "dimensions": ["seizoen"]},
+                    {"node": "Attribute", "name": "soort", "datatype": {"node": "Text"}, "dimensions": ["seizoen"]},
+                    {"node": "Attribute", "name": "hybride", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"},
+                      "dimensions": ["seizoen"], "timeline": {"node": "TimelineFacet", "granularity": "year", "count": 1}},
+                    {"node": "Attribute", "name": "vouw", "datatype": {"node": "Number", "whole": false, "decimals": 2, "sign": "nonNegative"}},
+                    {"node": "Attribute", "name": "telling", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "nonNegative"}}
+                  ],
+                  "characteristics": []
+                }],
+                "factTypes": [], "parameters": [], "domains": [], "unitSystems": [],
+                "dimensions": [
+                  {"node": "Dimension", "name": "seizoen", "plural": "seizoenen", "preposition": "in", "labels": ["voorjaar", "zomer", "najaar"]}
+                ],
+                "timelines": [], "dayKinds": []
+              },
+              "rules": {
+                "rules": [
+                  {
+                    "node": "Rule", "name": "non-zero emptyFallback",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "vouw", "subjectType": "Jutter"},
+                      "value": {
+                        "node": "Aggregation", "kind": "sum",
+                        "arguments": [{"node": "AttributeReference", "attribute": "gewicht", "subjectType": "Jutter"}],
+                        "emptyFallback": {"node": "Literal", "value": {"number": "0.50"}, "type": {"node": "Number", "whole": false, "decimals": 2, "sign": "nonNegative"}},
+                        "dimensionSelections": [{"node": "DimensionSelection", "dimension": "seizoen", "labels": ["voorjaar", "zomer", "najaar"]}],
+                        "type": {"node": "Number", "whole": false, "decimals": 2, "sign": "nonNegative"}
+                      },
+                      "initialisation": false
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "nonnum filledCount",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "telling", "subjectType": "Jutter"},
+                      "value": {
+                        "node": "Aggregation", "kind": "filledCount",
+                        "arguments": [{"node": "AttributeReference", "attribute": "soort", "subjectType": "Jutter"}],
+                        "dimensionSelections": [{"node": "DimensionSelection", "dimension": "seizoen", "labels": ["voorjaar", "zomer", "najaar"]}],
+                        "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "nonNegative"}
+                      },
+                      "initialisation": false
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "bare write",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "gewicht", "subjectType": "Jutter"},
+                      "value": {"node": "Literal", "value": {"number": "1.00"}, "type": {"node": "Number", "whole": false, "decimals": 2, "sign": "nonNegative"}},
+                      "initialisation": false
+                    }]
+                  }
+                ],
+                "dayKindDefinitions": [], "objectCreations": [], "allocations": [],
+                "consistencies": [], "uniquenesses": [], "factCreations": [],
+                "startPointDeterminations": [], "ruleGroups": []
+              },
+              "diagnostics": []
+            }
+            """);
+
+    PreflightChecker.Result badRes = checker.check(badSnede5, List.of(), RouteMode.LAZY);
+    assertFalse(badRes.ok());
+    assertTrue(
+        badRes.errors().stream()
+            .anyMatch(
+                f ->
+                    "ALF-INVALID-FORMAT".equals(f.code())
+                        && "/model/objectTypes/0/attributes/2/dimensions".equals(f.jsonPointer())),
+        "Expected WF-125 dimensions+timeline error, got: " + badRes.errors());
+    assertTrue(
+        badRes.errors().stream()
+            .anyMatch(
+                f ->
+                    "ALF-UNSUP-EMPTY-FALLBACK".equals(f.code())
+                        && "/rules/rules/0/versions/0/value/emptyFallback".equals(f.jsonPointer())),
+        "Expected ALF-UNSUP-EMPTY-FALLBACK, got: " + badRes.errors());
+    assertTrue(
+        badRes.errors().stream()
+            .anyMatch(
+                f ->
+                    "ALF-UNSUP-NONNUM-DIM-COUNT".equals(f.code())
+                        && "/rules/rules/1/versions/0/value".equals(f.jsonPointer())),
+        "Expected ALF-UNSUP-NONNUM-DIM-COUNT, got: " + badRes.errors());
+    assertTrue(
+        badRes.errors().stream()
+            .anyMatch(
+                f ->
+                    "ALF-INVALID-FORMAT".equals(f.code())
+                        && "/rules/rules/2/versions/0/target".equals(f.jsonPointer())),
+        "Expected WF-125 bare write error, got: " + badRes.errors());
   }
 }

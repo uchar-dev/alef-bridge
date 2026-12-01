@@ -66,6 +66,20 @@ public final class DivergenceDetector {
         temporalParams.add(p.path("name").asText(""));
       }
     }
+    Map<String, List<String>> dimensionLabels = new LinkedHashMap<>();
+    JsonNode dimsModel = model.path("dimensions");
+    for (int i = 0; i < dimsModel.size(); i++) {
+      JsonNode dim = dimsModel.get(i);
+      String dName = dim.path("name").asText("").trim().toLowerCase(java.util.Locale.ROOT);
+      List<String> lbls = new ArrayList<>();
+      JsonNode lArr = dim.path("labels");
+      for (int l = 0; l < lArr.size(); l++) {
+        lbls.add(lArr.get(l).asText(""));
+      }
+      if (!dName.isEmpty()) {
+        dimensionLabels.put(dName, lbls);
+      }
+    }
     Set<String> temporalChars = new LinkedHashSet<>();
     Set<String> varStartAttrs = new LinkedHashSet<>();
 
@@ -174,8 +188,12 @@ public final class DivergenceDetector {
         JsonNode v = versions.get(j);
         String vPtr = "/rules/rules/" + i + "/versions/" + j;
         JsonNode target = v.path("target");
-        String targetSubjectOt = target.path("subjectType").asText("");
-        if ("AttributeReference".equals(target.path("node").asText(""))) {
+        String targetNodeType = target.path("node").asText("");
+        String targetSubjectOt =
+            "DimensionCellRead".equals(targetNodeType)
+                ? target.path("attribute").path("subjectType").asText("")
+                : target.path("subjectType").asText("");
+        if ("AttributeReference".equals(targetNodeType)) {
           String otName = targetSubjectOt;
           String aName = target.path("attribute").asText("");
           String k = key(otName, aName);
@@ -183,6 +201,31 @@ public final class DivergenceDetector {
             boolean init = v.path("initialisation").asBoolean(false);
             writersByTarget
                 .computeIfAbsent(k, unused -> new ArrayList<>())
+                .add(
+                    new WriterInfo(
+                        i,
+                        j,
+                        init,
+                        vPtr,
+                        ruleName,
+                        v.path("value"),
+                        v.hasNonNull("condition")));
+          }
+        } else if ("DimensionCellRead".equals(targetNodeType)) {
+          JsonNode inner = target.path("attribute");
+          String otName = inner.path("subjectType").asText("");
+          String aName = inner.path("attribute").asText("");
+          AttrMeta baseMeta = attrs.get(key(otName, aName));
+          if (baseMeta != null) {
+            String suffix = cellLabelSuffix(target.path("labels"));
+            String ck = key(otName, aName + suffix);
+            attrs.putIfAbsent(
+                ck,
+                new AttrMeta(
+                    otName, aName + suffix, baseMeta.datatype(), false, false, baseMeta.pointer()));
+            boolean init = v.path("initialisation").asBoolean(false);
+            writersByTarget
+                .computeIfAbsent(ck, unused -> new ArrayList<>())
                 .add(
                     new WriterInfo(
                         i,
@@ -231,8 +274,14 @@ public final class DivergenceDetector {
               findings,
               mode);
         }
-        // Check value expression for measured divergences (Let leeg-barrier, fractional date duration, Clamp, InstanceSetUnion, DayKind walk, temporal DayKind)
+        // Check value expression for measured divergences (Let leeg-barrier, fractional date duration, Clamp, InstanceSetUnion, DayKind walk, temporal DayKind, dimension fold order)
         scanExprDivergences(v.path("value"), vPtr + "/value", declaredDayKinds, attrs, findings, mode);
+        if (!dimensionLabels.isEmpty()) {
+          scanDimOrderDivergences(v.path("value"), vPtr + "/value", dimensionLabels, findings, mode);
+          if (v.hasNonNull("condition")) {
+            scanDimOrderDivergences(v.path("condition"), vPtr + "/condition", dimensionLabels, findings, mode);
+          }
+        }
       }
     }
 
@@ -428,13 +477,23 @@ public final class DivergenceDetector {
         String otName = inst.path("objectType").asText("");
         JsonNode instAttrs = inst.path("attributes");
         if (instAttrs.isObject()) {
-          instAttrs
-              .fieldNames()
-              .forEachRemaining(
-                  aName ->
-                      inputCasesByAttr
-                          .computeIfAbsent(key(otName, aName), unused -> new LinkedHashSet<>())
-                          .add(nc.name()));
+          for (var e : instAttrs.properties()) {
+            String aName = e.getKey();
+            JsonNode aVal = e.getValue();
+            if (aVal.has("cells") && aVal.get("cells").isArray()) {
+              JsonNode cells = aVal.get("cells");
+              for (int cIdx = 0; cIdx < cells.size(); cIdx++) {
+                String suffix = cellLabelSuffix(cells.get(cIdx).path("labels"));
+                inputCasesByAttr
+                    .computeIfAbsent(key(otName, aName + suffix), unused -> new LinkedHashSet<>())
+                    .add(nc.name());
+              }
+            } else {
+              inputCasesByAttr
+                  .computeIfAbsent(key(otName, aName), unused -> new LinkedHashSet<>())
+                  .add(nc.name());
+            }
+          }
         }
       }
     }
@@ -622,10 +681,11 @@ public final class DivergenceDetector {
       Set<String> reported,
       List<Finding> findings,
       RouteMode mode) {
-    if (!"AttributeReference".equals(expr.path("node").asText(""))) {
+    JsonNode ref = "DimensionCellRead".equals(expr.path("node").asText("")) ? expr.path("attribute") : expr;
+    if (!"AttributeReference".equals(ref.path("node").asText(""))) {
       return;
     }
-    String k = key(expr.path("subjectType").asText(""), expr.path("attribute").asText(""));
+    String k = key(ref.path("subjectType").asText(""), ref.path("attribute").asText(""));
     AttrMeta meta = attrs.get(k);
     if (meta != null && "Boolean".equals(meta.datatype()) && reported.add(k + ":" + op)) {
       String routeLabel =
@@ -1006,6 +1066,87 @@ public final class DivergenceDetector {
       return bd.scale() > 0;
     } catch (NumberFormatException e) {
       return false;
+    }
+  }
+
+  private static String cellLabelSuffix(JsonNode labelsArr) {
+    if (labelsArr == null || !labelsArr.isArray() || labelsArr.isEmpty()) {
+      return "";
+    }
+    List<String> parts = new ArrayList<>();
+    for (int i = 0; i < labelsArr.size(); i++) {
+      parts.add(labelsArr.get(i).asText(""));
+    }
+    return "[" + String.join(",", parts) + "]";
+  }
+
+  private static void scanDimOrderDivergences(
+      JsonNode node,
+      String ptr,
+      Map<String, List<String>> dimensionLabels,
+      List<Finding> findings,
+      RouteMode mode) {
+    if (node == null || node.isNull() || node.isMissingNode()) {
+      return;
+    }
+    if (node.isArray()) {
+      for (int i = 0; i < node.size(); i++) {
+        scanDimOrderDivergences(node.get(i), ptr + "/" + i, dimensionLabels, findings, mode);
+      }
+      return;
+    }
+    if (!node.isObject()) {
+      return;
+    }
+    if ("Aggregation".equals(node.path("node").asText(""))
+        && node.has("dimensionSelections")
+        && node.get("dimensionSelections").isArray()) {
+      String kind = node.path("kind").asText("");
+      if ("first".equals(kind) || "last".equals(kind)) {
+        JsonNode sels = node.get("dimensionSelections");
+        boolean nonAscending = false;
+        int multiRangedDims = 0;
+        for (int s = 0; s < sels.size(); s++) {
+          JsonNode sel = sels.get(s);
+          String dKey = sel.path("dimension").asText("").trim().toLowerCase(java.util.Locale.ROOT);
+          List<String> declared = dimensionLabels.getOrDefault(dKey, List.of());
+          JsonNode lbls = sel.path("labels");
+          if (lbls.size() > 1) {
+            multiRangedDims++;
+          }
+          int prevIdx = -1;
+          for (int l = 0; l < lbls.size(); l++) {
+            int idx = declared.indexOf(lbls.get(l).asText(""));
+            if (idx >= 0 && idx < prevIdx) {
+              nonAscending = true;
+            }
+            if (idx >= 0) {
+              prevIdx = idx;
+            }
+          }
+        }
+        if (nonAscending || multiRangedDims >= 2) {
+          String routeLabel =
+              mode == null ? "unspecified (lazy/eager)" : (mode == RouteMode.EAGER ? "eager (via Flow)" : "lazy");
+          findings.add(
+              new Finding(
+                  Finding.Severity.WARNING,
+                  "ALF-DIV-DIM-ORDER-FIRST-LAST",
+                  ptr,
+                  node.path("source").path("snippet").asText(null),
+                  null,
+                  "Dimension-fold Aggregation('"
+                      + kind
+                      + "') with "
+                      + (nonAscending ? "non-ascending label order" : "multiple ranged dimensions")
+                      + " (route="
+                      + routeLabel
+                      + "): ALEF's generated Java stores cells in Vectorspace backed by a TreeMap<Integer, Object> (column-major ascending index order), so generated Java ignores LabelFilterVerzameling written order and reverses multi-dimensional product order relative to ALEF's MPS interpreter and uchar."));
+        }
+      }
+    }
+    for (var e : node.properties()) {
+      scanDimOrderDivergences(e.getValue(), ptr + "/" + e.getKey(), dimensionLabels, findings, mode);
     }
   }
 

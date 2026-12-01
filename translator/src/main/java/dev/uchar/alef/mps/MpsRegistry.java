@@ -67,6 +67,9 @@ public final class MpsRegistry {
           "solutions/standaardFuncties/models/standaard.funcs.mps",
           "solutions/Test_Spraken/models/Test_Spraken.ALEF3542.mps",
           "solutions/Test_Spraken/models/Test_Spraken.RegelWarnings@tests.mps",
+          "solutions/Dimensies_Test/models/Dimensies_Test._1_Dimensie_Aggregatie.mps",
+          "solutions/Dimensies_Test/models/Dimensies_Test._3_Dimensies_Aggregatie.mps",
+          "solutions/Dimensies_Test/models/Dimensies_Test.Dimensies_in_Regels.mps",
           "solutions/Besturingspraak_Test/models/Besturing_Naamgeving.mps");
 
   private static final List<String> ALLOWED_LANGUAGE_PREFIXES =

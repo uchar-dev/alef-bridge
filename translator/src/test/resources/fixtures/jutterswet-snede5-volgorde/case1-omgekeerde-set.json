@@ -1,0 +1,26 @@
+{
+  "format": "uchar-case-v0",
+  "asOfDate": null,
+  "input": {
+    "instances": [
+      {
+        "label": "J1",
+        "objectType": "Jutter",
+        "attributes": {
+          "vondstgewicht": {
+            "cells": [
+              { "labels": ["voorjaar"], "value": { "number": "1.50" } },
+              { "labels": ["najaar"], "value": { "number": "4.25" } }
+            ]
+          }
+        },
+        "roles": {},
+        "characteristics": []
+      }
+    ],
+    "parameters": {}
+  },
+  "expected": [
+    { "kind": "attributeValue", "label": "J1", "attribute": "najaarsvoorrangsgewicht", "value": { "number": "4.25" } }
+  ]
+}

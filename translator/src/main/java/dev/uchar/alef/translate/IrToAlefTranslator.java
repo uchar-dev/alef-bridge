@@ -88,6 +88,24 @@ public final class IrToAlefTranslator {
           "first", "m6IgfsA3FG/min",
           "last", "m6IgfsA3FD/max");
 
+  private static final Map<String, String> DIM_AGGREGATION_FUNCS =
+      Map.of(
+          "maximum", "m6IgfsA3FD/max",
+          "minimum", "m6IgfsA3FG/min",
+          "first", "7TvI4BL5F9G/eerste",
+          "last", "7TvI4BL5F9H/laatste",
+          "filledCount", "1EXhqHLyM_U/tel");
+
+  private static final Map<String, String> DIMENSION_PREPOSITIONS =
+      Map.of(
+          "bij", "4S9CwBWYsoq/bij",
+          "in", "VBz_LkVyod/in",
+          "op", "4S9CwBWYsox/op",
+          "over", "s$4TDBfUb6/over",
+          "uit", "4S9CwBWYsoD/uit",
+          "van", "VBz_LkVyoe/van",
+          "voor", "VBz_LkVyoh/voor");
+
   public record TranslatedModel(
       String modelName, String xml, List<ProbeManifest.Entry> probes) {}
 
@@ -262,6 +280,11 @@ public final class IrToAlefTranslator {
     final Map<String, String> dayKindCanonical = new LinkedHashMap<>();
     final Map<String, MpsNode> timelines = new LinkedHashMap<>();
     final Map<String, JsonNode> timelineSpecs = new LinkedHashMap<>();
+    final Map<String, MpsNode> dimensions = new LinkedHashMap<>();
+    final Map<String, String> canonicalDimension = new LinkedHashMap<>();
+    final Map<String, List<String>> dimensionLabelOrder = new LinkedHashMap<>();
+    final Map<String, Map<String, MpsNode>> dimensionLabelNodes = new LinkedHashMap<>();
+    final Map<String, List<String>> attrDimensions = new LinkedHashMap<>();
     final Map<String, MpsNode> domains = new LinkedHashMap<>();
     final Map<String, List<String>> enumDeclaredValues = new LinkedHashMap<>();
     final Map<String, Map<String, MpsNode>> enumValueNodes = new LinkedHashMap<>();
@@ -583,6 +606,9 @@ public final class IrToAlefTranslator {
     // 0b. DayKinds (before Domains/Parameters/ObjectTypes so Number.unit can reference Dagsoort)
     buildDayKinds(m, model.path("dayKinds"), definedDayKinds, idx, elems);
 
+    // 0b2. Dimensions (before ObjectTypes so GedimensioneerdType can reference Dimensie and Label)
+    buildDimensions(m, model.path("dimensions"), idx, elems);
+
     // 0c. Named Timelines (before Parameters/ObjectTypes so TijdlijnRef can bind cleanly)
     JsonNode timelines = model.path("timelines");
     for (int i = 0; i < timelines.size(); i++) {
@@ -695,8 +721,47 @@ public final class IrToAlefTranslator {
         String aName = a.path("name").asText();
         String aKey = otKey + "/attr/" + aName;
         JsonNode tl = a.hasNonNull("timeline") ? a.get("timeline") : null;
-        MpsNode typeNode =
-            buildDatatypeNode(m, aKey + "/type", "Attribuut.type", a.path("datatype"), tl, idx);
+        JsonNode dims = a.path("dimensions");
+        MpsNode typeNode;
+        if (dims.isArray() && !dims.isEmpty()) {
+          List<String> attrDimList = new ArrayList<>();
+          List<MpsNode> gdtChildren = new ArrayList<>();
+          gdtChildren.add(
+              buildDatatypeNode(
+                  m, aKey + "/type/base", "GedimensioneerdType.base", a.path("datatype"), null, idx));
+          for (int dIdx = 0; dIdx < dims.size(); dIdx++) {
+            String rawDim = dims.get(dIdx).asText();
+            String canonDim = idx.canonicalDimension.getOrDefault(normIdent(rawDim), rawDim);
+            MpsNode dimNode = idx.dimensions.get(canonDim);
+            if (dimNode == null) {
+              throw new IllegalArgumentException(
+                  "Unknown dimension '" + rawDim + "' on attribute " + otName + "." + aName);
+            }
+            attrDimList.add(canonDim);
+            gdtChildren.add(
+                m.node(
+                    aKey + "/type/dim/" + dIdx + "/" + canonDim,
+                    "DimensieRef",
+                    "GedimensioneerdType.dimensies",
+                    null,
+                    Map.of("DimensieRef.dimensie", dimNode),
+                    null,
+                    null));
+          }
+          idx.attrDimensions.put(memberKey(otName, aName), attrDimList);
+          typeNode =
+              m.node(
+                  aKey + "/type",
+                  "GedimensioneerdType",
+                  "Attribuut.type",
+                  null,
+                  null,
+                  null,
+                  gdtChildren);
+        } else {
+          typeNode =
+              buildDatatypeNode(m, aKey + "/type", "Attribuut.type", a.path("datatype"), tl, idx);
+        }
         MpsNode aNode =
             m.node(
                 aKey,
@@ -1005,6 +1070,106 @@ public final class IrToAlefTranslator {
       idx.dayKinds.put(name, dkNode);
       elems.add(dkNode);
     }
+  }
+
+  private void buildDimensions(
+      MpsModelBuilder m, JsonNode dims, ModelIndex idx, List<MpsNode> elems) {
+    for (int i = 0; i < dims.size(); i++) {
+      JsonNode dim = dims.get(i);
+      String name = dim.path("name").asText();
+      String dKey = "om/dim/" + name;
+      Map<String, String> props = new LinkedHashMap<>();
+      props.put("INamedConcept.name", name);
+      if (dim.hasNonNull("plural") && !dim.get("plural").asText("").isBlank()) {
+        props.put("Naamwoord.meervoudsvorm", dim.get("plural").asText());
+      }
+      if (dim.hasNonNull("preposition") && !dim.get("preposition").asText("").isBlank()) {
+        String prepKey = dim.get("preposition").asText().trim().toLowerCase(Locale.ROOT);
+        String rawPrep = DIMENSION_PREPOSITIONS.get(prepKey);
+        if (rawPrep != null) {
+          props.put("Dimensie.voorzetsel", rawPrep);
+        }
+      } else {
+        props.put("Dimensie.attributief", "true");
+      }
+      List<String> labelOrder = new ArrayList<>();
+      Map<String, MpsNode> labelNodes = new LinkedHashMap<>();
+      List<MpsNode> labelChildren = new ArrayList<>();
+      JsonNode labels = dim.path("labels");
+      for (int l = 0; l < labels.size(); l++) {
+        String lbl = labels.get(l).asText();
+        MpsNode lblNode =
+            m.node(
+                dKey + "/lbl/" + lbl,
+                "Label",
+                "Dimensie.labels",
+                Map.of("INamedConcept.name", lbl),
+                null,
+                null,
+                null);
+        labelOrder.add(lbl);
+        labelNodes.put(lbl, lblNode);
+        labelChildren.add(lblNode);
+      }
+      MpsNode dimNode =
+          m.node(dKey, "Dimensie", "ObjectModel.elem", props, null, null, labelChildren);
+      idx.dimensions.put(name, dimNode);
+      idx.canonicalDimension.put(normIdent(name), name);
+      idx.dimensionLabelOrder.put(name, labelOrder);
+      idx.dimensionLabelNodes.put(name, labelNodes);
+      elems.add(dimNode);
+    }
+  }
+
+  private List<MpsNode> buildLabelRefs(
+      MpsModelBuilder m,
+      String parentKey,
+      String role,
+      List<String> attrDims,
+      JsonNode labelsArr,
+      ModelIndex idx) {
+    List<MpsNode> refs = new ArrayList<>();
+    for (int i = 0; i < attrDims.size(); i++) {
+      String dimName = attrDims.get(i);
+      String lbl = labelsArr.get(i).asText();
+      MpsNode lblNode = lookupDimLabel(idx, dimName, lbl);
+      refs.add(
+          m.node(
+              parentKey + "/lbl/" + i + "/" + lbl,
+              "LabelRef",
+              role,
+              null,
+              Map.of("LabelRef.label", lblNode),
+              null,
+              null));
+    }
+    return refs;
+  }
+
+  private static MpsNode lookupDimLabel(ModelIndex idx, String dimName, String lbl) {
+    Map<String, MpsNode> map = idx.dimensionLabelNodes.get(dimName);
+    MpsNode node = map != null ? map.get(lbl) : null;
+    if (node == null) {
+      throw new IllegalArgumentException(
+          "Unknown label '" + lbl + "' on dimension '" + dimName + "'");
+    }
+    return node;
+  }
+
+  private static String cellKeySlug(JsonNode labelsArr) {
+    List<String> parts = new ArrayList<>();
+    for (int i = 0; i < labelsArr.size(); i++) {
+      parts.add(labelsArr.get(i).asText());
+    }
+    return String.join("/", parts);
+  }
+
+  private static String cellDisplaySuffix(JsonNode labelsArr) {
+    List<String> parts = new ArrayList<>();
+    for (int i = 0; i < labelsArr.size(); i++) {
+      parts.add(labelsArr.get(i).asText());
+    }
+    return "[" + String.join(",", parts) + "]";
   }
 
   private MpsNode buildEenheidNode(
@@ -1875,8 +2040,10 @@ public final class IrToAlefTranslator {
   private MpsNode buildRuleVersion(
       MpsModelBuilder m, String vKey, JsonNode v, ModelIndex idx) {
     JsonNode target = v.path("target");
-    String otName = target.path("subjectType").asText();
-    String memberName = target.path("attribute").asText();
+    boolean isDimCellTarget = "DimensionCellRead".equals(target.path("node").asText(""));
+    JsonNode targetAttrRef = isDimCellTarget ? target.path("attribute") : target;
+    String otName = targetAttrRef.path("subjectType").asText();
+    String memberName = targetAttrRef.path("attribute").asText();
     MpsNode otNode = idx.objectTypes.get(otName);
     String mk = memberKey(otName, memberName);
 
@@ -1931,6 +2098,37 @@ public final class IrToAlefTranslator {
               Map.of("Onderwerp.base", otNode),
               null,
               null);
+      MpsNode selectorNode;
+      if (isDimCellTarget) {
+        List<String> attrDims = idx.attrDimensions.get(mk);
+        List<MpsNode> labelRefs =
+            buildLabelRefs(
+                m,
+                vKey + "/stmt/act/links/sel",
+                "IDimensieLabelSelectie.labels",
+                attrDims,
+                target.path("labels"),
+                idx);
+        selectorNode =
+            m.node(
+                vKey + "/stmt/act/links/sel",
+                "DimAttribuutSelector",
+                "ISelectie.selector",
+                null,
+                Map.of("Onderwerp.base", attrNode),
+                null,
+                labelRefs);
+      } else {
+        selectorNode =
+            m.node(
+                vKey + "/stmt/act/links/sel",
+                "AttribuutSelector",
+                "ISelectie.selector",
+                null,
+                Map.of("Onderwerp.base", attrNode),
+                null,
+                null);
+      }
       MpsNode sel =
           m.node(
               vKey + "/stmt/act/links",
@@ -1939,16 +2137,7 @@ public final class IrToAlefTranslator {
               null,
               null,
               null,
-              List.of(
-                  m.node(
-                      vKey + "/stmt/act/links/sel",
-                      "AttribuutSelector",
-                      "ISelectie.selector",
-                      null,
-                      Map.of("Onderwerp.base", attrNode),
-                      null,
-                      null),
-                  univ));
+              List.of(selectorNode, univ));
       MpsNode rhs =
           translateExpr(
               m,
@@ -2050,6 +2239,14 @@ public final class IrToAlefTranslator {
       MpsNode valNode =
           translateExpr(
               m, initKey + "/val", "EigenschapInitialisatie.waarde", asn.path("value"), scope, idx, false, varScope);
+      List<MpsNode> initChildren = new ArrayList<>();
+      initChildren.add(valNode);
+      if (!isChar && asn.has("labels") && asn.get("labels").isArray() && !asn.get("labels").isEmpty()) {
+        List<String> attrDims = idx.attrDimensions.get(memberKey(createdOt, member));
+        initChildren.addAll(
+            buildLabelRefs(
+                m, initKey, "IDimensieLabelSelectie.labels", attrDims, asn.get("labels"), idx));
+      }
       ocChildren.add(
           m.node(
               initKey,
@@ -2058,7 +2255,7 @@ public final class IrToAlefTranslator {
               null,
               Map.of("EigenschapInitialisatie.eigenschap", eigNode),
               null,
-              List.of(valNode)));
+              initChildren));
     }
 
     MpsNode act =
@@ -2670,6 +2867,8 @@ public final class IrToAlefTranslator {
     return switch (node) {
       case "Literal" -> translateLiteral(m, key, role, expr.path("value"), expr.path("type"), idx);
       case "BoundDay" -> m.node(key, "DeDag", role);
+      case "DimensionCellRead" ->
+          translateDimensionCellRead(m, key, role, expr.path("attribute"), expr.path("labels"), scope, idx);
       case "AttributeReference" -> {
         String otName = expr.path("subjectType").asText();
         String attrName = expr.path("attribute").asText();
@@ -2969,6 +3168,13 @@ public final class IrToAlefTranslator {
     boolean hasSourcePath =
         expr.has("sourcePath") && expr.get("sourcePath").isArray() && !expr.get("sourcePath").isEmpty();
 
+    // Dimension fold over cells of a dimensioned attribute
+    if (expr.has("dimensionSelections")
+        && expr.get("dimensionSelections").isArray()
+        && !expr.get("dimensionSelections").isEmpty()) {
+      return buildDimensionAggregation(m, key, role, expr, scope, idx);
+    }
+
     // Temporal total (own temporal expression, or set fold over temporal/non-temporal attributes)
     if ("total".equals(kind)) {
       if (!hasSourceRole && !hasSourcePath) {
@@ -3212,26 +3418,299 @@ public final class IrToAlefTranslator {
           m.node(key + "/obj", "SubSelectie", "ISelectie.object", null, null, null, List.of(nav.selectie(), pred));
     }
     JsonNode arg0 = expr.path("arguments").get(0);
-    JsonNode argPath = arg0.path("path");
+    boolean isDimCellArg = "DimensionCellRead".equals(arg0.path("node").asText(""));
+    JsonNode attrRef = isDimCellArg ? arg0.path("attribute") : arg0;
+    JsonNode argPath = attrRef.path("path");
     if (argPath.isArray() && !argPath.isEmpty()) {
       elemList = extendNavChain(m, key + "/argobj", "ISelectie.object", elemList, argPath, idx);
     }
-    String attrOt = arg0.path("subjectType").asText();
-    String attrName = arg0.path("attribute").asText();
-    MpsNode attrNode = idx.attributes.get(memberKey(attrOt, attrName));
+    String attrOt = attrRef.path("subjectType").asText();
+    String attrName = attrRef.path("attribute").asText();
+    String mk = memberKey(attrOt, attrName);
+    MpsNode attrNode = idx.attributes.get(mk);
     if (attrNode == null) {
       throw new IllegalArgumentException("Unknown aggregation attribute: " + attrOt + "." + attrName);
     }
-    MpsNode attrSel =
+    MpsNode attrSel;
+    if (isDimCellArg) {
+      List<String> attrDims = idx.attrDimensions.get(mk);
+      List<MpsNode> lblRefs =
+          buildLabelRefs(
+              m, key + "/sel", "IDimensieLabelSelectie.labels", attrDims, arg0.path("labels"), idx);
+      attrSel =
+          m.node(
+              key + "/sel",
+              "DimAttribuutSelector",
+              "ISelectie.selector",
+              null,
+              Map.of("Onderwerp.base", attrNode),
+              null,
+              lblRefs);
+    } else {
+      attrSel =
+          m.node(
+              key + "/sel",
+              "AttribuutSelector",
+              "ISelectie.selector",
+              null,
+              Map.of("Onderwerp.base", attrNode),
+              null,
+              null);
+    }
+    return m.node(key, "Selectie", "Aggregatie.lijst", null, null, null, List.of(attrSel, elemList));
+  }
+
+  private MpsNode translateDimensionCellRead(
+      MpsModelBuilder m,
+      String key,
+      String role,
+      JsonNode attrRef,
+      JsonNode labelsArr,
+      ScopeCtx scope,
+      ModelIndex idx) {
+    String otName = attrRef.path("subjectType").asText();
+    String attrName = attrRef.path("attribute").asText();
+    String mk = memberKey(otName, attrName);
+    MpsNode attrNode = idx.attributes.get(mk);
+    if (attrNode == null) {
+      throw new IllegalArgumentException("Unknown DimensionCellRead attribute: " + otName + "." + attrName);
+    }
+    List<String> attrDims = idx.attrDimensions.get(mk);
+    List<MpsNode> labelRefs =
+        buildLabelRefs(m, key + "/sel", "IDimensieLabelSelectie.labels", attrDims, labelsArr, idx);
+    MpsNode baseRef =
+        "form".equals(attrRef.path("anchor").asText("")) ? scope.formAnchor() : scope.current();
+    JsonNode path = attrRef.path("path");
+    MpsNode objNode;
+    if (path.isArray() && !path.isEmpty()) {
+      objNode = buildNavChain(m, key + "/obj", "ISelectie.object", baseRef, path, idx).selectie();
+    } else {
+      objNode =
+          m.node(
+              key + "/obj",
+              "OnderwerpRef",
+              "ISelectie.object",
+              null,
+              Map.of("OnderwerpRef.ref", baseRef),
+              null,
+              null);
+    }
+    MpsNode dimSel =
         m.node(
             key + "/sel",
-            "AttribuutSelector",
+            "DimAttribuutSelector",
             "ISelectie.selector",
             null,
             Map.of("Onderwerp.base", attrNode),
             null,
-            null);
-    return m.node(key, "Selectie", "Aggregatie.lijst", null, null, null, List.of(attrSel, elemList));
+            labelRefs);
+    return m.node(key, "Selectie", role, null, null, null, List.of(dimSel, objNode));
+  }
+
+  @AlefWorkaround("ALF-WA-016")
+  private MpsNode buildDimensionAggregation(
+      MpsModelBuilder m, String key, String role, JsonNode expr, ScopeCtx scope, ModelIndex idx) {
+    String kind = expr.path("kind").asText("");
+    JsonNode attrRef = expr.path("arguments").get(0);
+    JsonNode sels = expr.path("dimensionSelections");
+
+    // ALF-WA-016: DimensieAggregatie has no initLeeg ('of 0 als die er niet zijn') flag;
+    // lower sum + emptyFallback=0 to Aggregatie(som, initLeeg=false) over Concatenatie of cell reads.
+    if ("sum".equals(kind) && expr.hasNonNull("emptyFallback")) {
+      List<List<String>> tuples = new ArrayList<>();
+      tuples.add(List.of());
+      for (int s = 0; s < sels.size(); s++) {
+        JsonNode lbls = sels.get(s).path("labels");
+        List<List<String>> next = new ArrayList<>();
+        for (List<String> prefix : tuples) {
+          for (int l = 0; l < lbls.size(); l++) {
+            List<String> ext = new ArrayList<>(prefix);
+            ext.add(lbls.get(l).asText());
+            next.add(ext);
+          }
+        }
+        tuples = next;
+      }
+      MpsNode lijst =
+          buildConcatDimCells(m, key + "/lijst", "Aggregatie.lijst", attrRef, tuples, tuples.size() - 1, scope, idx);
+      return m.node(
+          key,
+          "Aggregatie",
+          role,
+          Map.of("Aggregatie.initLeeg", "false"),
+          null,
+          null,
+          List.of(lijst));
+    }
+
+    MpsNode selectie =
+        translateExpr(m, key + "/sel", "DimensieAggregatie.selectie", attrRef, scope, idx, false, null);
+    List<MpsNode> children = new ArrayList<>();
+    for (int s = 0; s < sels.size(); s++) {
+      JsonNode sel = sels.get(s);
+      String rawDim = sel.path("dimension").asText();
+      String dimName = idx.canonicalDimension.getOrDefault(normIdent(rawDim), rawDim);
+      MpsNode dimNode = idx.dimensions.get(dimName);
+      List<String> declaredOrder = idx.dimensionLabelOrder.getOrDefault(dimName, List.of());
+      JsonNode lbls = sel.path("labels");
+      List<String> selected = new ArrayList<>();
+      for (int l = 0; l < lbls.size(); l++) {
+        selected.add(lbls.get(l).asText());
+      }
+      String fKey = key + "/flt/" + s + "/" + dimName;
+      MpsNode labelFilter = buildLabelFilterNode(m, fKey + "/lf", dimName, declaredOrder, selected, idx);
+      children.add(
+          m.node(
+              fKey,
+              "DimensieFilter",
+              "IDimensieRangeSelectie.filters",
+              null,
+              Map.of("DimensieFilter.dimensie", dimNode),
+              null,
+              List.of(labelFilter)));
+    }
+    children.add(selectie);
+
+    Map<String, String> props = null;
+    if (!"sum".equals(kind)) {
+      String rawFn = DIM_AGGREGATION_FUNCS.get(kind);
+      if (rawFn == null) {
+        throw new IllegalArgumentException("Unsupported dimension Aggregation kind: " + kind);
+      }
+      props = Map.of("DimensieAggregatie.functie", rawFn);
+    }
+    return m.node(key, "DimensieAggregatie", role, props, null, null, children);
+  }
+
+  private MpsNode buildLabelFilterNode(
+      MpsModelBuilder m,
+      String key,
+      String dimName,
+      List<String> declaredOrder,
+      List<String> selected,
+      ModelIndex idx) {
+    // 1. All declared labels in exact declared order -> LabelFilterAlles
+    if (selected.equals(declaredOrder)) {
+      return m.node(key, "LabelFilterAlles", "DimensieFilter.filter");
+    }
+    // 2. Contiguous ascending slice of >= 2 labels -> LabelFilterInterval(van, totmet)
+    if (selected.size() >= 2) {
+      int firstIdx = declaredOrder.indexOf(selected.get(0));
+      boolean contiguous = firstIdx >= 0 && firstIdx + selected.size() <= declaredOrder.size();
+      for (int i = 0; contiguous && i < selected.size(); i++) {
+        if (!declaredOrder.get(firstIdx + i).equals(selected.get(i))) {
+          contiguous = false;
+        }
+      }
+      if (contiguous) {
+        MpsNode vanRef =
+            m.node(
+                key + "/van",
+                "LabelRef",
+                "LabelFilterInterval.van",
+                null,
+                Map.of("LabelRef.label", lookupDimLabel(idx, dimName, selected.get(0))),
+                null,
+                null);
+        MpsNode totRef =
+            m.node(
+                key + "/totmet",
+                "LabelRef",
+                "LabelFilterInterval.totmet",
+                null,
+                Map.of("LabelRef.label", lookupDimLabel(idx, dimName, selected.get(selected.size() - 1))),
+                null,
+                null);
+        return m.node(key, "LabelFilterInterval", "DimensieFilter.filter", null, null, null, List.of(vanRef, totRef));
+      }
+    }
+    // 3. Explicit label list (singleton, non-contiguous, or reordered) -> LabelFilterVerzameling
+    List<MpsNode> refs = new ArrayList<>();
+    for (int i = 0; i < selected.size(); i++) {
+      String lbl = selected.get(i);
+      refs.add(
+          m.node(
+              key + "/l/" + i + "/" + lbl,
+              "LabelRef",
+              "LabelFilterVerzameling.labels",
+              null,
+              Map.of("LabelRef.label", lookupDimLabel(idx, dimName, lbl)),
+              null,
+              null));
+    }
+    return m.node(key, "LabelFilterVerzameling", "DimensieFilter.filter", null, null, null, refs);
+  }
+
+  private MpsNode buildConcatDimCells(
+      MpsModelBuilder m,
+      String key,
+      String role,
+      JsonNode attrRef,
+      List<List<String>> tuples,
+      int idxEnd,
+      ScopeCtx scope,
+      ModelIndex idx) {
+    if (idxEnd == 0) {
+      return buildTupleCellSelectie(m, key, role, attrRef, tuples.get(0), scope, idx);
+    }
+    MpsNode left =
+        buildConcatDimCells(m, key + "/l", "Concatenatie.links", attrRef, tuples, idxEnd - 1, scope, idx);
+    MpsNode right =
+        buildTupleCellSelectie(m, key + "/r", "Concatenatie.rechts", attrRef, tuples.get(idxEnd), scope, idx);
+    return m.node(key, "Concatenatie", role, null, null, null, List.of(left, right));
+  }
+
+  private MpsNode buildTupleCellSelectie(
+      MpsModelBuilder m,
+      String key,
+      String role,
+      JsonNode attrRef,
+      List<String> labels,
+      ScopeCtx scope,
+      ModelIndex idx) {
+    String otName = attrRef.path("subjectType").asText();
+    String attrName = attrRef.path("attribute").asText();
+    String mk = memberKey(otName, attrName);
+    MpsNode attrNode = idx.attributes.get(mk);
+    List<String> attrDims = idx.attrDimensions.get(mk);
+    List<MpsNode> labelRefs = new ArrayList<>();
+    for (int i = 0; i < attrDims.size(); i++) {
+      String dimName = attrDims.get(i);
+      String lbl = labels.get(i);
+      labelRefs.add(
+          m.node(
+              key + "/sel/lbl/" + i + "/" + lbl,
+              "LabelRef",
+              "IDimensieLabelSelectie.labels",
+              null,
+              Map.of("LabelRef.label", lookupDimLabel(idx, dimName, lbl)),
+              null,
+              null));
+    }
+    MpsNode baseRef =
+        "form".equals(attrRef.path("anchor").asText("")) ? scope.formAnchor() : scope.current();
+    JsonNode path = attrRef.path("path");
+    MpsNode objNode =
+        path.isArray() && !path.isEmpty()
+            ? buildNavChain(m, key + "/obj", "ISelectie.object", baseRef, path, idx).selectie()
+            : m.node(
+                key + "/obj",
+                "OnderwerpRef",
+                "ISelectie.object",
+                null,
+                Map.of("OnderwerpRef.ref", baseRef),
+                null,
+                null);
+    MpsNode dimSel =
+        m.node(
+            key + "/sel",
+            "DimAttribuutSelector",
+            "ISelectie.selector",
+            null,
+            Map.of("Onderwerp.base", attrNode),
+            null,
+            labelRefs);
+    return m.node(key, "Selectie", role, null, null, null, List.of(dimSel, objNode));
   }
 
   @AlefWorkaround("ALF-WA-014")
@@ -4704,7 +5183,11 @@ public final class IrToAlefTranslator {
         boolean isCharExp = !exp.has("attribute");
         String rawMember = isCharExp ? exp.get("characteristic").asText() : exp.get("attribute").asText();
         String memberName = idx.resolveMemberName(otName, rawMember, isCharExp);
-        String pKey = tgKey + "/res/" + label + "/" + memberName;
+        String cellSuffix =
+            ("cellValue".equals(kind) || "cellEmpty".equals(kind))
+                ? "/cell/" + cellKeySlug(exp.path("labels"))
+                : "";
+        String pKey = tgKey + "/res/" + label + "/" + memberName + cellSuffix;
         preds.add(buildCleanExpectation(m, pKey, otName, memberName, kind, exp, idx));
       }
 
@@ -4847,11 +5330,12 @@ public final class IrToAlefTranslator {
         idx.attributes.containsKey(mk) ? idx.attributes.get(mk) : idx.characteristics.get(mk);
     MpsNode waarde;
     switch (kind) {
-      case "attributeValue" -> {
+      case "attributeValue", "cellValue" -> {
         JsonNode dt = idx.attributeSpecs.get(mk).path("datatype");
         waarde = translateLiteral(m, pKey + "/val", "UitvoerVoorspelling.waarde", exp.path("value"), dt, idx);
       }
-      case "attributeEmpty" -> waarde = m.node(pKey + "/val", "Leeg", "UitvoerVoorspelling.waarde");
+      case "attributeEmpty", "cellEmpty" ->
+          waarde = m.node(pKey + "/val", "Leeg", "UitvoerVoorspelling.waarde");
       case "characteristicPresent" ->
           waarde = booleanLiteral(m, pKey + "/val", "UitvoerVoorspelling.waarde", true);
       case "characteristicAbsent" ->
@@ -4891,6 +5375,13 @@ public final class IrToAlefTranslator {
       }
       default -> throw new IllegalArgumentException("Unsupported expectation kind: " + kind);
     }
+    List<MpsNode> uvChildren = new ArrayList<>();
+    if ("cellValue".equals(kind) || "cellEmpty".equals(kind)) {
+      List<String> attrDims = idx.attrDimensions.get(mk);
+      uvChildren.addAll(
+          buildLabelRefs(m, pKey, "IDimensieLabelSelectie.labels", attrDims, exp.path("labels"), idx));
+    }
+    uvChildren.add(waarde);
     return m.node(
         pKey,
         "UitvoerVoorspelling",
@@ -4898,7 +5389,7 @@ public final class IrToAlefTranslator {
         Map.of("UitvoerVoorspelling.decimalen", "-1"),
         Map.of("UitvoerVoorspelling.eigenschap", memberNode),
         null,
-        List.of(waarde));
+        uvChildren);
   }
 
   // ==================== ORACLE PROFILE (PROBES FOR MEASURE.SH) ====================
@@ -5111,6 +5602,8 @@ public final class IrToAlefTranslator {
                         null,
                         cand,
                         null,
+                        null,
+                        null,
                         route,
                         idx));
                 probes.add(
@@ -5257,6 +5750,8 @@ public final class IrToAlefTranslator {
                           dt,
                           cand,
                           win,
+                          null,
+                          null,
                           route,
                           idx));
                   probes.add(
@@ -5281,6 +5776,10 @@ public final class IrToAlefTranslator {
                 idx.attributeSpecs.containsKey(mk)
                     ? idx.attributeSpecs.get(mk).path("datatype")
                     : null;
+            boolean isCellExp = "cellValue".equals(kind) || "cellEmpty".equals(kind);
+            List<String> cellDims = isCellExp ? idx.attrDimensions.get(mk) : null;
+            JsonNode cellLabels = isCellExp ? exp.path("labels") : null;
+            String probeMember = isCellExp ? memberName + cellDisplaySuffix(cellLabels) : memberName;
             String expectedVal = expectedScalarValue(kind, exp, dt, idx);
             List<ProbeCandidate> candidates =
                 buildScalarCandidates(kind, dt, caseJson, exp, idx);
@@ -5312,6 +5811,8 @@ public final class IrToAlefTranslator {
                         dt,
                         cand,
                         null,
+                        cellDims,
+                        cellLabels,
                         route,
                         idx));
                 probes.add(
@@ -5320,7 +5821,7 @@ public final class IrToAlefTranslator {
                         mode.cliName(),
                         caseStem,
                         instLabel,
-                        memberName,
+                        probeMember,
                         kind,
                         "",
                         expectedVal,
@@ -5619,6 +6120,8 @@ public final class IrToAlefTranslator {
       JsonNode datatype,
       ProbeCandidate cand,
       ProbeWindow win,
+      List<String> cellDims,
+      JsonNode cellLabels,
       String route,
       ModelIndex idx) {
     Map<String, MpsNode> instNodes = new LinkedHashMap<>();
@@ -5678,6 +6181,12 @@ public final class IrToAlefTranslator {
               List.of(lmp));
     }
 
+    List<MpsNode> predChildren = new ArrayList<>();
+    if (cellDims != null && cellLabels != null) {
+      predChildren.addAll(
+          buildLabelRefs(m, tgKey + "/res/u", "IDimensieLabelSelectie.labels", cellDims, cellLabels, idx));
+    }
+    predChildren.add(waarde);
     MpsNode pred =
         m.node(
             tgKey + "/res/u",
@@ -5686,7 +6195,7 @@ public final class IrToAlefTranslator {
             Map.of("UitvoerVoorspelling.decimalen", "-1"),
             Map.of("UitvoerVoorspelling.eigenschap", targetMemberNode),
             null,
-            List.of(waarde));
+            predChildren);
     MpsNode result =
         m.node(
             tgKey + "/res",
@@ -6128,10 +6637,10 @@ public final class IrToAlefTranslator {
   private String expectedScalarValue(
       String kind, JsonNode exp, JsonNode datatype, ModelIndex idx) {
     return switch (kind) {
-      case "attributeEmpty" -> "leeg";
+      case "attributeEmpty", "cellEmpty" -> "leeg";
       case "characteristicPresent" -> "true";
       case "characteristicAbsent" -> "false";
-      case "attributeValue" -> canonicalCaseValue(exp.path("value"), datatype, idx);
+      case "attributeValue", "cellValue" -> canonicalCaseValue(exp.path("value"), datatype, idx);
       default -> throw new IllegalArgumentException("Unexpected scalar expectation kind: " + kind);
     };
   }
@@ -6185,26 +6694,52 @@ public final class IrToAlefTranslator {
           MpsNode aNode = idx.attributes.get(mk);
           JsonNode attrSpec = idx.attributeSpecs.get(mk);
           JsonNode dt = attrSpec.path("datatype");
-          String eKey = iKey + "/attr/" + aName;
-          MpsNode valNode =
-              buildAssignedValueNode(
-                  m,
-                  eKey,
-                  "Toekenning.waarde",
-                  aVal,
-                  dt,
-                  attrSpec.hasNonNull("timeline") ? attrSpec.get("timeline") : null,
-                  asOf,
-                  idx);
-          props.add(
-              m.node(
-                  eKey,
-                  "EigenschapToekenning",
-                  "Instantie.eigenschappen",
-                  null,
-                  Map.of("EigenschapToekenning.eigenschap", aNode),
-                  null,
-                  List.of(valNode)));
+          if (aVal.has("cells") && aVal.get("cells").isArray()) {
+            List<String> attrDims = idx.attrDimensions.get(mk);
+            JsonNode cells = aVal.get("cells");
+            for (int cIdx = 0; cIdx < cells.size(); cIdx++) {
+              JsonNode cell = cells.get(cIdx);
+              JsonNode cellLabels = cell.path("labels");
+              String eKey = iKey + "/attr/" + aName + "/cell/" + cellKeySlug(cellLabels);
+              MpsNode valNode =
+                  buildAssignedValueNode(
+                      m, eKey, "Toekenning.waarde", cell.path("value"), dt, null, asOf, idx);
+              List<MpsNode> etChildren = new ArrayList<>();
+              etChildren.add(valNode);
+              etChildren.addAll(
+                  buildLabelRefs(m, eKey, "IDimensieLabelSelectie.labels", attrDims, cellLabels, idx));
+              props.add(
+                  m.node(
+                      eKey,
+                      "EigenschapToekenning",
+                      "Instantie.eigenschappen",
+                      null,
+                      Map.of("EigenschapToekenning.eigenschap", aNode),
+                      null,
+                      etChildren));
+            }
+          } else {
+            String eKey = iKey + "/attr/" + aName;
+            MpsNode valNode =
+                buildAssignedValueNode(
+                    m,
+                    eKey,
+                    "Toekenning.waarde",
+                    aVal,
+                    dt,
+                    attrSpec.hasNonNull("timeline") ? attrSpec.get("timeline") : null,
+                    asOf,
+                    idx);
+            props.add(
+                m.node(
+                    eKey,
+                    "EigenschapToekenning",
+                    "Instantie.eigenschappen",
+                    null,
+                    Map.of("EigenschapToekenning.eigenschap", aNode),
+                    null,
+                    List.of(valNode)));
+          }
         }
       }
 

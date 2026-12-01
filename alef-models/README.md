@@ -216,3 +216,41 @@ java -jar translator/target/alef-translator-shaded.jar verify \
   --expected alef-models/IrSlice4Starts/expected.tsv
 scripts/run.sh measure /bridge/scripts/container/measure.sh IrSlice4Models
 ```
+
+## IrSlice5 en IrSlice5Models
+
+De vijfde snede van de vertaler (`translator/`, kaart `backlog/done/20261130-ir-to-alef-dimensions.md`):
+dimensies (`Dimensie` met `attributief`, `voorzetsel` en `Label`), 1D- en nD-gedimensioneerde attributen
+(`GedimensioneerdType`, `DimensieRef`), celselecties als expressie, regeldoel, `ObjectCreation`-initialisatie
+en rol-aggregatieargument (`DimAttribuutSelector`, `LabelRef`), dimensie-aggregaties (`DimensieAggregatie`,
+`DimensieFilter`, `LabelFilterAlles`, `LabelFilterInterval`, `LabelFilterVerzameling`, plus `emptyFallback: 0`
+op `sum` via `ALF-WA-016` → `Aggregatie(som, initLeeg=false, Concatenatie(...))`), en case-invoer/-verwachtingen
+voor cellen (`cellsValue`, `cellValue`, `cellEmpty`). Beide solutions vallen onder EUPL-1.2.
+
+- `IrSlice5` (`--profile oracle --mode both`): 18 modellen (`lazy` en `eager` via `Flow`) uit 7 echte
+  uchar-goldens (`jutterswet-seizoenvondst`, `jutterswet-seizoenaanvang`, `jutterswet-seizoenkopie`,
+  `jutterswet-seizoenboeking`, `jutterswet-ploegseizoen`, `jutterswet-strandseizoen`,
+  `jutterswet-vormenkabinet`) plus de twee Jutterswet-fixtures `jutterswet-snede5-dimensies` (attributieve
+  en voorzetseldimensie, `Text`/`Date`/`Boolean`-cellen, `emptyFallback: 0` via `ALF-WA-016`,
+  `LabelFilterAlles`/`LabelFilterInterval`, `first`/`last`/`filledCount`, `cellValue`/`cellEmpty`) en
+  `jutterswet-snede5-volgorde` (`first` over omgekeerde `LabelFilterVerzameling`). 3892 probes (`probes.tsv`)
+  en 492 vastgelegde lezingen (`expected.tsv`, **439/492** gelijk aan uchar; 4 documenten zijn 100% gelijk op
+  alle vier de routes — `jutterswet-seizoenvondst`, `jutterswet-ploegseizoen`, `jutterswet-strandseizoen` en
+  `jutterswet-snede5-dimensies` — 3 extra documenten zijn 100% gelijk op `lazy`, en alle 53 verschillen
+  vallen exact in de preflight-voorspelde ALEF-divergenties: `ALF-DIV-EAGER-OBJECT-CREATION`/
+  `ALF-DIV-TO-ONE-CREATION` (40), `ALF-DIV-EAGER-STARTPOINT` (6), `ALF-DIV-WRITERS-INPUT`/
+  `ALF-DIV-EMPTY-KINDS` (3), `ALF-DIV-TEMPORAL-COND-ON-SCALAR` (2) en `ALF-DIV-DIM-ORDER-FIRST-LAST` (2)).
+- `IrSlice5Models` (`--profile model --mode lazy`): 7 schone, leesbare ALEF-modellen met directe
+  `TestGeval`len (`jutterswet-seizoenvondst`, `jutterswet-seizoenaanvang`, `jutterswet-seizoenkopie`,
+  `jutterswet-seizoenboeking`, `jutterswet-ploegseizoen`, `jutterswet-strandseizoen`,
+  `jutterswet-snede5-dimensies`; 12 testgevallen, **12/12 geslaagd** in zowel MPS `launchtests` als
+  `RunJUnit`).
+
+```
+scripts/run.sh measure /bridge/scripts/container/measure.sh IrSlice5
+java -jar translator/target/alef-translator-shaded.jar verify \
+  alef-models/IrSlice5/probes.tsv work/measure-IrSlice5/reports \
+  work/measure-IrSlice5/generated-tests.txt work/measure-IrSlice5/readings.tsv \
+  --expected alef-models/IrSlice5/expected.tsv
+scripts/run.sh measure /bridge/scripts/container/measure.sh IrSlice5Models
+```

@@ -21,17 +21,22 @@ De repository heeft twee rollen:
    `EmptyKinds`, `TimelineWriters`, de snede-2-klassen `Let`-leeg-barrière / fractionele kalenderduur /
    leeg `Clamp`-argument, de snede-3-klassen `InstanceSetUnion`-multiset / cross-ObjectType `Regelversie` /
    recursieve `FeitCreatie` / to-one `ObjectCreatie` / `Verdeling`-randgevallen / multi-hop kwantor /
-   `Flow`-beperkingen op `ObjectCreatie` en `Uniciteit`, en de snede-4-klassen temporele conditie op
+   `Flow`-beperkingen op `ObjectCreatie` en `Uniciteit`, de snede-4-klassen temporele conditie op
    tijdsonafhankelijk doel / niet-`schrikkeldag` `Dagsoort` in `TijdsduurDat` / onbegrensde dagsoort-stap /
    `variableStart`-invoer-NPE / `Totaal` met niet-maandfilter op vast startpunt / `StartpuntBepaling` in
-   `Flow`). Sneden 1 t/m 4 dekken objecttypen, attributen/kenmerken, domeinen, parameters (incl.
-   tijdsafhankelijk), rekenen/afronden/begrenzen, eenheidssystemen/percentages, tekstsamenstelling,
-   datumfuncties, contextwaarden (`Rekendatum`/`Rekenjaar`), `IsNumeriekMetLengte`, lokale regelvariabelen,
-   relaties (`FeitType`/`Rol`, incl. `wederkerig` en `anchor: "form"`), aggregaties en collectiekwantoren,
-   scalaire `ObjectCreatie` en `Verdeling`, `FeitCreatie`, `ConsistentieRegel`, `Uniciteit`, `Regelversie`,
-   recursieve `Regelgroep`en, en volledige tijdspraak (meerdere en benoemde tijdlijnen, `count > 1`,
-   `fixedStart`, `variableStart`/`StartpuntBepaling`, dagsoorten/`DagsoortDefinitie`/`DeDag`/`IsDagsoort`,
-   `HeleTijdvak`, `Periode`, `Totaal`, `Tijdsevenredig`, `TijdsduurDat` en `ConditioneleExpressie`).
+   `Flow`, en de snede-5-klasse `DimensieAggregatie` `eerste`/`laatste`-labelvolgorde in `Vectorspace`).
+   Sneden 1 t/m 5 dekken de volledige RegelSpraak v2.3.0-kern van ALEF: objecttypen, attributen/kenmerken,
+   domeinen, parameters (incl. tijdsafhankelijk), rekenen/afronden/begrenzen, eenheidssystemen/percentages,
+   tekstsamenstelling, datumfuncties, contextwaarden (`Rekendatum`/`Rekenjaar`), `IsNumeriekMetLengte`,
+   lokale regelvariabelen, relaties (`FeitType`/`Rol`, incl. `wederkerig` en `anchor: "form"`), aggregaties
+   en collectiekwantoren, scalaire `ObjectCreatie` en `Verdeling`, `FeitCreatie`, `ConsistentieRegel`,
+   `Uniciteit`, `Regelversie`, recursieve `Regelgroep`en, volledige tijdspraak (meerdere en benoemde
+   tijdlijnen, `count > 1`, `fixedStart`, `variableStart`/`StartpuntBepaling`,
+   dagsoorten/`DagsoortDefinitie`/`DeDag`/`IsDagsoort`, `HeleTijdvak`, `Periode`, `Totaal`, `Tijdsevenredig`,
+   `TijdsduurDat` en `ConditioneleExpressie`) en dimensies (`Dimensie` met `attributief`/`voorzetsel`/`Label`,
+   `GedimensioneerdType`/`DimensieRef`, `DimAttribuutSelector`/`LabelRef`, `DimensieAggregatie` met
+   `LabelFilterAlles`/`LabelFilterInterval`/`LabelFilterVerzameling`, cel-schrijfdoelen,
+   `MemberAssignment.labels`, `emptyFallback: 0` via `ALF-WA-016`, `cellsValue` en `cellValue`/`cellEmpty`).
 
 alef-bridge heeft geen semantiek van zichzelf: een vraag over wat een regel betekent, is een kaart in uchar.
 
@@ -81,9 +86,10 @@ ALEF is geen tekstparser, maar een **JetBrains MPS-projectional workbench**:
      werkelijke waarde af"), genereert `--profile oracle` probe-paren (`_interp`/`_code`) en zo nodig een
      synthetisch telattribuut (`__alef_probe_rc_*`). In `--profile model` komt niets daarvan terecht.
    - **Niet-ondersteunde uitbreidingen (`ALF-K3-*`, `ALF-EXT-*`, `ALF-UNSUP-*`):** Kleene K3
-     (`inferFromEmpty: false`, `complete`), `prioritizedDefaults`, `supertype`, Catala/functionele constructies
-     en niet-gedragen combinaties (`Verdeling`/`ObjectCreatie` op tijdlijnen, `dividedByAbs`, kwartaalduur)
-     worden al lokaal in `--check` hard geweigerd zonder stilzwijgende lowering.
+     (`inferFromEmpty: false`, `complete`), `prioritizedDefaults`, `supertype`, `TemporalRead`,
+     Catala/functionele constructies en niet-gedragen combinaties (`Verdeling`/`ObjectCreatie` op tijdlijnen,
+     `dividedByAbs`, kwartaal-/dagsoortduur, niet-nul `emptyFallback`, `filledCount` over niet-numerieke
+     dimensies) worden al lokaal in `--check` hard geweigerd zonder stilzwijgende lowering.
 
 ## Versies
 
@@ -195,5 +201,6 @@ testmodellen (`alef-models/README.md`). ALEF zelf staat niet in deze repository.
 
 Zie het `Result:` van `backlog/done/20261104-alef-in-a-container.md`,
 `backlog/done/20261104-ir-to-alef-model.md`, `backlog/done/20261130-ir-to-alef-expressions-units.md`,
-`backlog/done/20261130-ir-to-alef-relations-rules.md` en `backlog/done/20261130-ir-to-alef-full-timelines.md`.
-Vervolgsnede van de vertaler staat in `backlog/new/` (dimensies).
+`backlog/done/20261130-ir-to-alef-relations-rules.md`, `backlog/done/20261130-ir-to-alef-full-timelines.md`
+en `backlog/done/20261130-ir-to-alef-dimensions.md` (alle vijf vertalersneden zijn afgerond). Overige open
+metings- en onderhoudskaarten staan in `backlog/new/`.

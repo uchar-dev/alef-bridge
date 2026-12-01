@@ -1,0 +1,27 @@
+{
+  "format": "uchar-case-v0",
+  "asOfDate": null,
+  "input": {
+    "instances": [
+      {
+        "label": "J1",
+        "objectType": "Jutter",
+        "attributes": {},
+        "roles": {},
+        "characteristics": []
+      }
+    ],
+    "parameters": {}
+  },
+  "expected": [
+    { "kind": "cellEmpty", "label": "J1", "attribute": "kistwaarde", "labels": ["noordelijke"] },
+    { "kind": "cellValue", "label": "J1", "attribute": "kistwaarde", "labels": ["zuidelijke"], "value": { "number": "10" } },
+    { "kind": "attributeEmpty", "label": "J1", "attribute": "jaargewicht" },
+    { "kind": "attributeValue", "label": "J1", "attribute": "nulvalgewicht", "value": { "number": "0.00" } },
+    { "kind": "attributeEmpty", "label": "J1", "attribute": "openingsgewicht" },
+    { "kind": "attributeValue", "label": "J1", "attribute": "aantal vondstseizoenen", "value": { "number": "0" } },
+    { "kind": "attributeEmpty", "label": "J1", "attribute": "eerste opmerking" },
+    { "kind": "attributeEmpty", "label": "J1", "attribute": "laatste inspectiedatum" },
+    { "kind": "cellEmpty", "label": "J1", "attribute": "goedgekeurd", "labels": ["zuidelijke"] }
+  ]
+}

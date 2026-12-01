@@ -1,0 +1,58 @@
+{
+  "format": "uchar-case-v0",
+  "asOfDate": null,
+  "input": {
+    "instances": [
+      {
+        "label": "J1",
+        "objectType": "Jutter",
+        "attributes": {
+          "vondstgewicht": {
+            "cells": [
+              { "labels": ["zomer"], "value": { "number": "2.50" } },
+              { "labels": ["najaar"], "value": { "number": "4.00" } }
+            ]
+          },
+          "kistwaarde": {
+            "cells": [
+              { "labels": ["noordelijke"], "value": { "number": "25" } }
+            ]
+          },
+          "opmerking": {
+            "cells": [
+              { "labels": ["zomer"], "value": { "text": "drijfhout" } },
+              { "labels": ["najaar"], "value": { "text": "barnsteen" } }
+            ]
+          },
+          "inspectiedatum": {
+            "cells": [
+              { "labels": ["voorjaar"], "value": { "date": "2026-04-12" } },
+              { "labels": ["najaar"], "value": { "date": "2026-10-03" } }
+            ]
+          },
+          "goedgekeurd": {
+            "cells": [
+              { "labels": ["noordelijke"], "value": { "boolean": true } }
+            ]
+          }
+        },
+        "roles": {},
+        "characteristics": []
+      }
+    ],
+    "parameters": {}
+  },
+  "expected": [
+    { "kind": "cellValue", "label": "J1", "attribute": "kistwaarde", "labels": ["zuidelijke"], "value": { "number": "35" } },
+    { "kind": "attributeValue", "label": "J1", "attribute": "totale kistwaarde", "value": { "number": "60" } },
+    { "kind": "attributeValue", "label": "J1", "attribute": "jaargewicht", "value": { "number": "6.50" } },
+    { "kind": "attributeValue", "label": "J1", "attribute": "nulvalgewicht", "value": { "number": "6.50" } },
+    { "kind": "attributeValue", "label": "J1", "attribute": "groeigewicht", "value": { "number": "2.50" } },
+    { "kind": "attributeValue", "label": "J1", "attribute": "openingsgewicht", "value": { "number": "2.50" } },
+    { "kind": "attributeValue", "label": "J1", "attribute": "slotgewicht", "value": { "number": "4.00" } },
+    { "kind": "attributeValue", "label": "J1", "attribute": "aantal vondstseizoenen", "value": { "number": "2" } },
+    { "kind": "attributeValue", "label": "J1", "attribute": "eerste opmerking", "value": { "text": "drijfhout" } },
+    { "kind": "attributeValue", "label": "J1", "attribute": "laatste inspectiedatum", "value": { "date": "2026-10-03" } },
+    { "kind": "cellValue", "label": "J1", "attribute": "goedgekeurd", "labels": ["zuidelijke"], "value": { "boolean": true } }
+  ]
+}

@@ -97,6 +97,9 @@ public final class PreflightChecker {
   private static final Set<String> SUPPORTED_AGGREGATION_KINDS =
       Set.of("sum", "count", "minimum", "maximum", "first", "last", "filledCount", "total");
 
+  private static final Set<String> SUPPORTED_DIM_AGGREGATION_KINDS =
+      Set.of("sum", "minimum", "maximum", "first", "last", "filledCount");
+
   private static final Set<String> SUPPORTED_QUANTIFIER_FOLDS =
       Set.of("all", "none", "atLeast", "atMost", "exactly");
 
@@ -108,6 +111,8 @@ public final class PreflightChecker {
           "attributeValue",
           "attributeEmpty",
           "attributeTimeline",
+          "cellValue",
+          "cellEmpty",
           "characteristicPresent",
           "characteristicAbsent",
           "consistent",
@@ -151,6 +156,9 @@ public final class PreflightChecker {
     final Set<String> timelineCharKeys = new LinkedHashSet<>();
     final Set<String> timelineParams = new LinkedHashSet<>();
     final Map<String, String> attrDatatypeNode = new LinkedHashMap<>();
+    final Map<String, List<String>> dimensionLabels = new LinkedHashMap<>();
+    final Map<String, String> canonicalDimension = new LinkedHashMap<>();
+    final Map<String, List<String>> attrDimensions = new LinkedHashMap<>();
     final Set<String> objectTypes = new LinkedHashSet<>();
     final Map<String, String> canonicalObjectType = new LinkedHashMap<>();
     final Map<String, Set<String>> declaredUnits = new LinkedHashMap<>();
@@ -454,6 +462,66 @@ public final class PreflightChecker {
       }
     }
 
+    // Dimensions (Snede 5 — validated before ObjectTypes so Attribute.dimensions resolves cleanly)
+    JsonNode dimensions = model.path("dimensions");
+    for (int i = 0; i < dimensions.size(); i++) {
+      JsonNode dim = dimensions.get(i);
+      String dPtr = "/model/dimensions/" + i;
+      String dName = dim.path("name").asText("");
+      if (dName.isBlank()) {
+        findings.add(
+            new Finding(
+                Severity.ERROR,
+                "ALF-INVALID-FORMAT",
+                dPtr + "/name",
+                null,
+                null,
+                "Dimension must declare a non-empty name."));
+        continue;
+      }
+      JsonNode labels = dim.path("labels");
+      if (!labels.isArray() || labels.isEmpty()) {
+        findings.add(
+            new Finding(
+                Severity.ERROR,
+                "ALF-INVALID-FORMAT",
+                dPtr + "/labels",
+                null,
+                null,
+                "Dimension '" + dName + "' must declare at least one label."));
+        continue;
+      }
+      List<String> labelList = new ArrayList<>();
+      Set<String> seenLabels = new LinkedHashSet<>();
+      for (int l = 0; l < labels.size(); l++) {
+        String lbl = labels.get(l).asText("");
+        if (lbl.isBlank()) {
+          findings.add(
+              new Finding(
+                  Severity.ERROR,
+                  "ALF-INVALID-FORMAT",
+                  dPtr + "/labels/" + l,
+                  null,
+                  null,
+                  "Dimension '" + dName + "' contains a blank label."));
+        } else if (!seenLabels.add(lbl)) {
+          findings.add(
+              new Finding(
+                  Severity.ERROR,
+                  "ALF-INVALID-FORMAT",
+                  dPtr + "/labels/" + l,
+                  null,
+                  null,
+                  "Dimension '" + dName + "' declares duplicate label '" + lbl + "'."));
+        } else {
+          labelList.add(lbl);
+        }
+      }
+      meta.dimensionLabels.put(dName, labelList);
+      meta.canonicalDimension.put(normIdent(dName), dName);
+      notePresentationSkip(dim, dPtr, findings);
+    }
+
     // ObjectTypes
     JsonNode objectTypes = model.path("objectTypes");
     for (int i = 0; i < objectTypes.size(); i++) {
@@ -498,18 +566,63 @@ public final class PreflightChecker {
                       + "' carries completeInput (complete: true), which requires Kleene K3 semantics not present in ALEF."));
         }
         if (a.has("dimensions") && a.get("dimensions").isArray() && !a.get("dimensions").isEmpty()) {
-          findings.add(
-              new Finding(
-                  Severity.ERROR,
-                  "ALF-SLICE-DIMENSION",
-                  aPtr + "/dimensions",
-                  null,
-                  null,
-                  "Dimensioned attribute '"
-                      + otName
-                      + "."
-                      + aName
-                      + "' is outside this translator slice."));
+          if (a.hasNonNull("timeline")) {
+            findings.add(
+                new Finding(
+                    Severity.ERROR,
+                    "ALF-INVALID-FORMAT",
+                    aPtr + "/dimensions",
+                    null,
+                    null,
+                    "Attribute '"
+                        + otName
+                        + "."
+                        + aName
+                        + "' cannot combine dimensions and timeline (forbidden by both RegelSpraak WF-125 and ALEF)."));
+          }
+          JsonNode dims = a.get("dimensions");
+          List<String> dimList = new ArrayList<>();
+          Set<String> seenDims = new LinkedHashSet<>();
+          for (int d = 0; d < dims.size(); d++) {
+            String rawDim = dims.get(d).asText("");
+            String canonDim = meta.canonicalDimension.get(normIdent(rawDim));
+            if (canonDim == null) {
+              findings.add(
+                  new Finding(
+                      Severity.ERROR,
+                      "ALF-INVALID-FORMAT",
+                      aPtr + "/dimensions/" + d,
+                      null,
+                      null,
+                      "Attribute '"
+                          + otName
+                          + "."
+                          + aName
+                          + "' references unknown dimension '"
+                          + rawDim
+                          + "'."));
+            } else if (!seenDims.add(canonDim)) {
+              findings.add(
+                  new Finding(
+                      Severity.ERROR,
+                      "ALF-INVALID-FORMAT",
+                      aPtr + "/dimensions/" + d,
+                      null,
+                      null,
+                      "Attribute '"
+                          + otName
+                          + "."
+                          + aName
+                          + "' repeats dimension '"
+                          + canonDim
+                          + "'."));
+            } else {
+              dimList.add(canonDim);
+            }
+          }
+          if (!dimList.isEmpty()) {
+            meta.attrDimensions.put(otName + "\0" + aName, dimList);
+          }
         }
         if (a.hasNonNull("datatype")) {
           meta.attrDatatypeNode.put(otName + "\0" + aName, a.get("datatype").path("node").asText(""));
@@ -661,21 +774,6 @@ public final class PreflightChecker {
                       + "' is skipped without semantic loss."));
         }
       }
-    }
-
-    // Dimensions (Snede 5)
-    JsonNode dimensions = model.path("dimensions");
-    for (int i = 0; i < dimensions.size(); i++) {
-      findings.add(
-          new Finding(
-              Severity.ERROR,
-              "ALF-SLICE-DIMENSION",
-              "/model/dimensions/" + i,
-              null,
-              null,
-              "Dimension '"
-                  + dimensions.get(i).path("name").asText("")
-                  + "' is outside this translator slice."));
     }
   }
 
@@ -1128,14 +1226,50 @@ public final class PreflightChecker {
         JsonNode v = versions.get(j);
         String vPtr = rPtr + "/versions/" + j;
         JsonNode target = v.path("target");
-        if (!"AttributeReference".equals(target.path("node").asText(""))) {
+        String targetNode = target.path("node").asText("");
+        if ("DimensionCellRead".equals(targetNode)) {
+          JsonNode innerAttr = target.path("attribute");
+          if (!"AttributeReference".equals(innerAttr.path("node").asText(""))) {
+            findings.add(
+                errorWithSource(
+                    "ALF-INVALID-FORMAT",
+                    vPtr + "/target/attribute",
+                    target,
+                    "DimensionCellRead target must reference an AttributeReference."));
+          } else {
+            if (innerAttr.has("path") && !innerAttr.get("path").isEmpty()) {
+              findings.add(
+                  errorWithSource(
+                      "ALF-SLICE-NAVIGATION",
+                      vPtr + "/target/attribute/path",
+                      target,
+                      "Role navigation on rule target is outside this translator slice."));
+            }
+            if (innerAttr.hasNonNull("anchor")) {
+              findings.add(
+                  errorWithSource(
+                      "ALF-SLICE-NAVIGATION",
+                      vPtr + "/target/attribute/anchor",
+                      target,
+                      "Form anchor on rule target is outside this translator slice."));
+            }
+            checkDimensionCellLabels(
+                innerAttr.path("subjectType").asText(""),
+                innerAttr.path("attribute").asText(""),
+                target.path("labels"),
+                vPtr + "/target/labels",
+                target,
+                meta,
+                findings);
+          }
+        } else if (!"AttributeReference".equals(targetNode)) {
           findings.add(
               errorWithSource(
                   "ALF-SLICE-TARGET",
                   vPtr + "/target",
                   target,
                   "Rule target node '"
-                      + target.path("node").asText("")
+                      + targetNode
                       + "' is outside this translator slice."));
         } else {
           if (target.has("path") && !target.get("path").isEmpty()) {
@@ -1153,6 +1287,19 @@ public final class PreflightChecker {
                     vPtr + "/target/anchor",
                     target,
                     "Form anchor on rule target is outside this translator slice."));
+          }
+          String tKey = target.path("subjectType").asText("") + "\0" + target.path("attribute").asText("");
+          if (meta.attrDimensions.containsKey(tKey)) {
+            findings.add(
+                errorWithSource(
+                    "ALF-INVALID-FORMAT",
+                    vPtr + "/target",
+                    target,
+                    "Whole-attribute write to dimensioned attribute '"
+                        + target.path("subjectType").asText("")
+                        + "."
+                        + target.path("attribute").asText("")
+                        + "' is invalid without cell labels (WF-125)."));
           }
         }
         Set<String> ruleBinders = new LinkedHashSet<>();
@@ -1198,15 +1345,31 @@ public final class PreflightChecker {
           String aPtr = vPtr + "/assignments/" + k;
           String member = asn.path("member").asText("");
           boolean isChar = asn.path("characteristic").asBoolean(false);
+          String key = createdType + "\0" + member;
           if (asn.has("labels") && asn.get("labels").isArray() && !asn.get("labels").isEmpty()) {
+            if (isChar) {
+              findings.add(
+                  errorWithSource(
+                      "ALF-INVALID-FORMAT",
+                      aPtr + "/labels",
+                      asn,
+                      "Characteristics cannot carry dimension labels."));
+            } else {
+              checkDimensionCellLabels(
+                  createdType, member, asn.get("labels"), aPtr + "/labels", asn, meta, findings);
+            }
+          } else if (!isChar && meta.attrDimensions.containsKey(key)) {
             findings.add(
                 errorWithSource(
-                    "ALF-SLICE-DIMENSION",
-                    aPtr + "/labels",
+                    "ALF-INVALID-FORMAT",
+                    aPtr,
                     asn,
-                    "Dimension labels on ObjectCreation MemberAssignment are outside this translator slice."));
+                    "ObjectCreation assignment to dimensioned attribute '"
+                        + createdType
+                        + "."
+                        + member
+                        + "' requires cell labels (WF-125)."));
           }
-          String key = createdType + "\0" + member;
           if ((isChar && meta.timelineCharKeys.contains(key))
               || (!isChar && meta.timelineAttrKeys.contains(key))) {
             findings.add(
@@ -1529,16 +1692,45 @@ public final class PreflightChecker {
                   "BoundDay ('de dag') is only valid inside a DayKindDefinition condition or BuiltinCall(dayCount) filter."));
         }
       }
+      case "DimensionCellRead" -> {
+        JsonNode innerAttr = expr.path("attribute");
+        if (!"AttributeReference".equals(innerAttr.path("node").asText(""))) {
+          findings.add(
+              errorWithSource(
+                  "ALF-INVALID-FORMAT",
+                  ptr + "/attribute",
+                  expr,
+                  "DimensionCellRead must wrap an AttributeReference."));
+        } else {
+          checkExpr(
+              innerAttr,
+              ptr + "/attribute",
+              meta,
+              false,
+              activeBinders,
+              ruleBinders,
+              allowBoundDay,
+              findings);
+          checkDimensionCellLabels(
+              innerAttr.path("subjectType").asText(""),
+              innerAttr.path("attribute").asText(""),
+              expr.path("labels"),
+              ptr + "/labels",
+              expr,
+              meta,
+              findings);
+        }
+      }
       case "AttributeReference" -> {
         if (expr.has("dimensionSelections")
             && expr.get("dimensionSelections").isArray()
             && !expr.get("dimensionSelections").isEmpty()) {
           findings.add(
               errorWithSource(
-                  "ALF-SLICE-DIMENSION",
+                  "ALF-INVALID-FORMAT",
                   ptr + "/dimensionSelections",
                   expr,
-                  "Dimension selections on AttributeReference are outside this translator slice."));
+                  "dimensionSelections belongs on Aggregation, not AttributeReference (use DimensionCellRead for cell access)."));
         }
         if (expr.has("path") && expr.get("path").isArray()) {
           JsonNode path = expr.get("path");
@@ -1928,16 +2120,10 @@ public final class PreflightChecker {
               "Aggregation kind '" + kind + "' is outside this translator slice."));
       return;
     }
-    if (expr.has("dimensionSelections")
-        && expr.get("dimensionSelections").isArray()
-        && !expr.get("dimensionSelections").isEmpty()) {
-      findings.add(
-          errorWithSource(
-              "ALF-SLICE-DIMENSION",
-              ptr + "/dimensionSelections",
-              expr,
-              "Dimension selections on Aggregation are outside this translator slice."));
-    }
+    boolean hasDimSelections =
+        expr.has("dimensionSelections")
+            && expr.get("dimensionSelections").isArray()
+            && !expr.get("dimensionSelections").isEmpty();
     if (expr.hasNonNull("anchor") && !"form".equals(expr.get("anchor").asText(""))) {
       findings.add(
           errorWithSource(
@@ -1955,10 +2141,10 @@ public final class PreflightChecker {
       if (!"sum".equals(kind) || !isZeroLiteral) {
         findings.add(
             errorWithSource(
-                "ALF-SLICE-EXPR",
+                "ALF-UNSUP-EMPTY-FALLBACK",
                 ptr + "/emptyFallback",
                 expr,
-                "ALEF Aggregatie only supports emptyFallback of 0 on 'sum' (via initLeeg=false)."));
+                "ALEF only supports emptyFallback of 0 on 'sum' (via Aggregatie.initLeeg=false); arbitrary non-zero fallback expressions have no equivalent in ALEF's RegelSpraak v2.3.0 core."));
       }
     }
 
@@ -1967,6 +2153,137 @@ public final class PreflightChecker {
     boolean hasSourceRole = expr.hasNonNull("sourceRole");
     boolean hasSourcePath =
         expr.has("sourcePath") && expr.get("sourcePath").isArray() && !expr.get("sourcePath").isEmpty();
+
+    // Mode 0b: Dimension fold over cells of a dimensioned attribute
+    if (hasDimSelections) {
+      if (!SUPPORTED_DIM_AGGREGATION_KINDS.contains(kind)) {
+        findings.add(
+            errorWithSource(
+                "ALF-INVALID-FORMAT",
+                ptr + "/kind",
+                expr,
+                "Aggregation kind '" + kind + "' is not valid for a dimension fold (WF-037)."));
+        return;
+      }
+      if (hasSourceRole || hasSourcePath) {
+        findings.add(
+            errorWithSource(
+                "ALF-INVALID-FORMAT",
+                ptr,
+                expr,
+                "Dimension-fold Aggregation must not also specify sourceRole/sourcePath."));
+      }
+      if (expr.hasNonNull("filter")) {
+        findings.add(
+            errorWithSource(
+                "ALF-SLICE-EXPR",
+                ptr + "/filter",
+                expr,
+                "Filter on dimension-fold Aggregation is not supported in ALEF."));
+      }
+      if (nArgs != 1 || !"AttributeReference".equals(args.get(0).path("node").asText(""))) {
+        findings.add(
+            errorWithSource(
+                "ALF-INVALID-FORMAT",
+                ptr + "/arguments",
+                expr,
+                "Dimension-fold Aggregation must have exactly one AttributeReference argument."));
+        return;
+      }
+      JsonNode arg0 = args.get(0);
+      checkExpr(arg0, ptr + "/arguments/0", meta, false, Set.of(), Set.of(), findings);
+      String ot = arg0.path("subjectType").asText("");
+      String attr = arg0.path("attribute").asText("");
+      List<String> attrDims = meta.attrDimensions.get(ot + "\0" + attr);
+      String baseDt = meta.attrDatatypeNode.getOrDefault(ot + "\0" + attr, "");
+      if ("filledCount".equals(kind) && !"Number".equals(baseDt)) {
+        findings.add(
+            errorWithSource(
+                "ALF-UNSUP-NONNUM-DIM-COUNT",
+                ptr,
+                expr,
+                "Dimension-fold 'filledCount' on non-Number attribute '"
+                    + ot
+                    + "."
+                    + attr
+                    + "' (datatype="
+                    + baseDt
+                    + ") cannot compile in ALEF: merlinRegels hardcodes Vectorspace<MProperty<BigRational>> in the DimensieAggregatie(tel) Java template."));
+      }
+      JsonNode sels = expr.get("dimensionSelections");
+      if (attrDims == null) {
+        findings.add(
+            errorWithSource(
+                "ALF-INVALID-FORMAT",
+                ptr + "/arguments/0",
+                arg0,
+                "Dimension-fold target '" + ot + "." + attr + "' is not a dimensioned attribute."));
+        return;
+      }
+      if (sels.size() != attrDims.size()) {
+        findings.add(
+            errorWithSource(
+                "ALF-INVALID-FORMAT",
+                ptr + "/dimensionSelections",
+                expr,
+                "Dimension-fold on '"
+                    + ot
+                    + "."
+                    + attr
+                    + "' expects "
+                    + attrDims.size()
+                    + " selection(s), found "
+                    + sels.size()
+                    + "."));
+        return;
+      }
+      for (int s = 0; s < sels.size(); s++) {
+        JsonNode sel = sels.get(s);
+        String sPtr = ptr + "/dimensionSelections/" + s;
+        String selDim = meta.canonicalDimension.getOrDefault(normIdent(sel.path("dimension").asText("")), sel.path("dimension").asText(""));
+        String expectedDim = attrDims.get(s);
+        if (!expectedDim.equals(selDim)) {
+          findings.add(
+              errorWithSource(
+                  "ALF-INVALID-FORMAT",
+                  sPtr + "/dimension",
+                  sel,
+                  "DimensionSelection[" + s + "] expects dimension '" + expectedDim + "', got '" + selDim + "'."));
+          continue;
+        }
+        List<String> allowed = meta.dimensionLabels.getOrDefault(expectedDim, List.of());
+        JsonNode lbls = sel.path("labels");
+        if (!lbls.isArray() || lbls.isEmpty()) {
+          findings.add(
+              errorWithSource(
+                  "ALF-INVALID-FORMAT",
+                  sPtr + "/labels",
+                  sel,
+                  "DimensionSelection on '" + expectedDim + "' must select at least one label."));
+          continue;
+        }
+        Set<String> seen = new LinkedHashSet<>();
+        for (int l = 0; l < lbls.size(); l++) {
+          String lbl = lbls.get(l).asText("");
+          if (!allowed.contains(lbl)) {
+            findings.add(
+                errorWithSource(
+                    "ALF-INVALID-FORMAT",
+                    sPtr + "/labels/" + l,
+                    sel,
+                    "Unknown label '" + lbl + "' for dimension '" + expectedDim + "'."));
+          } else if (!seen.add(lbl)) {
+            findings.add(
+                errorWithSource(
+                    "ALF-INVALID-FORMAT",
+                    sPtr + "/labels/" + l,
+                    sel,
+                    "Duplicate label '" + lbl + "' in DimensionSelection for '" + expectedDim + "'."));
+          }
+        }
+      }
+      return;
+    }
 
     // Mode 0: Temporal total over own temporal expression (no sourceRole/sourcePath)
     if ("total".equals(kind) && nArgs == 1 && !hasSourceRole && !hasSourcePath) {
@@ -2054,14 +2371,15 @@ public final class PreflightChecker {
       }
       JsonNode arg0 = args.get(0);
       if (!"count".equals(kind)) {
-        if (!"AttributeReference".equals(arg0.path("node").asText(""))) {
+        String arg0Node = arg0.path("node").asText("");
+        if (!"AttributeReference".equals(arg0Node) && !"DimensionCellRead".equals(arg0Node)) {
           findings.add(
               errorWithSource(
                   "ALF-SLICE-EXPR",
                   ptr + "/arguments/0",
                   arg0,
-                  "Instance-fold Aggregation argument must be an AttributeReference in ALEF (got '"
-                      + arg0.path("node").asText("")
+                  "Instance-fold Aggregation argument must be an AttributeReference or DimensionCellRead in ALEF (got '"
+                      + arg0Node
                       + "')."));
         } else {
           checkExpr(arg0, ptr + "/arguments/0", meta, false, Set.of(), Set.of(), findings);
@@ -2511,8 +2829,32 @@ public final class PreflightChecker {
       JsonNode attrs = inst.path("attributes");
       if (attrs.isObject()) {
         for (var e : attrs.properties()) {
-          checkCaseValue(
-              e.getValue(), iPtr + "/attributes/" + escapePointer(e.getKey()), findings);
+          String attrName = e.getKey();
+          JsonNode attrVal = e.getValue();
+          String aPtr = iPtr + "/attributes/" + escapePointer(attrName);
+          if (attrVal.has("cells")) {
+            JsonNode cells = attrVal.get("cells");
+            if (!cells.isArray() || cells.isEmpty()) {
+              findings.add(
+                  new Finding(
+                      Severity.ERROR,
+                      "ALF-INVALID-FORMAT",
+                      aPtr + "/cells",
+                      null,
+                      null,
+                      "cells input on '" + otName + "." + attrName + "' must be a non-empty array."));
+            } else {
+              for (int cIdx = 0; cIdx < cells.size(); cIdx++) {
+                JsonNode cell = cells.get(cIdx);
+                String cPtr = aPtr + "/cells/" + cIdx;
+                checkDimensionCellLabels(
+                    otName, attrName, cell.path("labels"), cPtr + "/labels", null, meta, findings);
+                checkCaseValue(cell.path("value"), cPtr + "/value", findings);
+              }
+            }
+          } else {
+            checkCaseValue(attrVal, aPtr, findings);
+          }
         }
       }
     }
@@ -2550,6 +2892,26 @@ public final class PreflightChecker {
                 "Case expectation kind '" + kind + "' is outside this translator slice."));
       } else if ("attributeValue".equals(kind) && exp.hasNonNull("value")) {
         checkCaseValue(exp.get("value"), ePtr + "/value", findings);
+      } else if ("cellValue".equals(kind) || "cellEmpty".equals(kind)) {
+        String label = exp.path("label").asText("");
+        String otName = instTypes.get(label);
+        String attrName = exp.path("attribute").asText("");
+        if (otName == null) {
+          findings.add(
+              new Finding(
+                  Severity.ERROR,
+                  "ALF-INVALID-FORMAT",
+                  ePtr + "/label",
+                  null,
+                  null,
+                  "Case expectation '" + kind + "' references unknown instance label '" + label + "'."));
+        } else {
+          checkDimensionCellLabels(
+              otName, attrName, exp.path("labels"), ePtr + "/labels", null, meta, findings);
+        }
+        if ("cellValue".equals(kind) && exp.hasNonNull("value")) {
+          checkCaseValue(exp.get("value"), ePtr + "/value", findings);
+        }
       } else if ("attributeTimeline".equals(kind) && exp.has("timeline")) {
         JsonNode segs = exp.get("timeline");
         for (int s = 0; s < segs.size(); s++) {
@@ -2629,16 +2991,80 @@ public final class PreflightChecker {
     }
   }
 
+  private void checkDimensionCellLabels(
+      String otName,
+      String attrName,
+      JsonNode labelsArr,
+      String ptr,
+      JsonNode sourceOwner,
+      ModelMeta meta,
+      List<Finding> findings) {
+    List<String> attrDims = meta.attrDimensions.get(otName + "\0" + attrName);
+    if (attrDims == null) {
+      findings.add(
+          errorWithSource(
+              "ALF-INVALID-FORMAT",
+              ptr,
+              sourceOwner,
+              "Dimension labels supplied for non-dimensioned attribute '"
+                  + otName
+                  + "."
+                  + attrName
+                  + "'."));
+      return;
+    }
+    if (!labelsArr.isArray() || labelsArr.size() != attrDims.size()) {
+      findings.add(
+          errorWithSource(
+              "ALF-INVALID-FORMAT",
+              ptr,
+              sourceOwner,
+              "Dimension cell on '"
+                  + otName
+                  + "."
+                  + attrName
+                  + "' expects "
+                  + attrDims.size()
+                  + " label(s), found "
+                  + (labelsArr.isArray() ? labelsArr.size() : 0)
+                  + "."));
+      return;
+    }
+    for (int i = 0; i < attrDims.size(); i++) {
+      String dimName = attrDims.get(i);
+      String lbl = labelsArr.get(i).asText("");
+      List<String> allowed = meta.dimensionLabels.getOrDefault(dimName, List.of());
+      if (!allowed.contains(lbl)) {
+        findings.add(
+            errorWithSource(
+                "ALF-INVALID-FORMAT",
+                ptr + "/" + i,
+                sourceOwner,
+                "Label '"
+                    + lbl
+                    + "' at position "
+                    + i
+                    + " is not declared on dimension '"
+                    + dimName
+                    + "' for '"
+                    + otName
+                    + "."
+                    + attrName
+                    + "'."));
+      }
+    }
+  }
+
   private void checkCaseValue(JsonNode val, String ptr, List<Finding> findings) {
     if (val.has("cells")) {
       findings.add(
           new Finding(
               Severity.ERROR,
-              "ALF-SLICE-CASE-INPUT",
+              "ALF-INVALID-FORMAT",
               ptr + "/cells",
               null,
               null,
-              "Dimensioned cells input is outside the first translator slice."));
+              "Nested or parameter-level cells value is not valid in uchar-case-v0."));
     } else if (val.has("constructor") || val.has("list") || val.has("struct")) {
       findings.add(
           new Finding(

@@ -901,4 +901,98 @@ final class ModelExportTest {
     assertFalse(xml.contains("2024-02-01"), "Contiguous equal timeline slices must be coalesced (ALF-WA-015)");
     assertFalse(xml.contains("2024-07-01"), "Contiguous characteristic periods must be coalesced (ALF-WA-015)");
   }
+
+  @Test
+  void snede5ExportsDimensionsCellReadsAggregationsWorkaroundsAndProbes() throws Exception {
+    Path repoRoot = Path.of("").toAbsolutePath().getParent();
+    MpsRegistry reg = MpsRegistry.fromModelDirectory(repoRoot.resolve("alef-models"));
+    IrToAlefTranslator translator = new IrToAlefTranslator(reg);
+
+    // 1. Primary Snede 5 fixture (attributive + prepositional dimensions, non-numeric cells,
+    //    LabelFilterAlles, LabelFilterInterval, ALF-WA-016 emptyFallback: 0, cellValue & cellEmpty)
+    JsonNode dimIr =
+        MAPPER.readTree(
+            ModelExportTest.class.getResourceAsStream("/fixtures/jutterswet-snede5-dimensies/ir.json"));
+    JsonNode dimCase1 =
+        MAPPER.readTree(
+            ModelExportTest.class.getResourceAsStream(
+                "/fixtures/jutterswet-snede5-dimensies/case1-attributief-en-vouw.json"));
+    JsonNode dimCase2 =
+        MAPPER.readTree(
+            ModelExportTest.class.getResourceAsStream(
+                "/fixtures/jutterswet-snede5-dimensies/case2-alles-leeg.json"));
+
+    TranslatedModel cleanModel =
+        translator.translate(
+            "AlefBridge_S5Export",
+            "s5_dim",
+            dimIr,
+            List.of(
+                new NamedCase("case1-attributief-en-vouw.json", dimCase1),
+                new NamedCase("case2-alles-leeg.json", dimCase2)),
+            RouteMode.LAZY,
+            OutputProfile.MODEL);
+    String xml = cleanModel.xml();
+    for (String concept :
+        List.of(
+            "gegevensspraak.structure.Dimensie",
+            "gegevensspraak.structure.Label",
+            "gegevensspraak.structure.GedimensioneerdType",
+            "gegevensspraak.structure.DimensieRef",
+            "regelspraak.structure.DimAttribuutSelector",
+            "gegevensspraak.structure.LabelRef",
+            "regelspraak.structure.DimensieAggregatie",
+            "gegevensspraak.structure.DimensieFilter",
+            "gegevensspraak.structure.LabelFilterAlles",
+            "gegevensspraak.structure.LabelFilterInterval",
+            "regelspraak.structure.Aggregatie",
+            "gegevensspraak.structure.Concatenatie")) {
+      assertTrue(xml.contains(concept), "Expected Snede 5 concept in XML: " + concept);
+    }
+    assertTrue(xml.contains("attributief"), "Attributive dimension must emit Dimensie.attributief property");
+    assertTrue(xml.contains("voorzetsel"), "Prepositional dimension must emit Dimensie.voorzetsel property");
+    assertTrue(xml.contains("initLeeg"), "ALF-WA-016 emptyFallback:0 must lower to Aggregatie(initLeeg=false)");
+    assertTrue(cleanModel.probes().isEmpty());
+
+    // Oracle profile emits matched _interp/_code probes for both cellValue and cellEmpty expectations
+    TranslatedModel oracleModel =
+        translator.translate(
+            "AlefBridge_S5Export",
+            "s5_dim",
+            dimIr,
+            List.of(
+                new NamedCase("case1-attributief-en-vouw.json", dimCase1),
+                new NamedCase("case2-alles-leeg.json", dimCase2)),
+            RouteMode.LAZY,
+            OutputProfile.ORACLE);
+    assertTrue(
+        oracleModel.probes().stream().anyMatch(p -> "kistwaarde[zuidelijke]".equals(p.member())),
+        "Oracle profile must emit cell probes with bracketed label coordinates");
+    assertTrue(
+        oracleModel.probes().stream().anyMatch(p -> "goedgekeurd[zuidelijke]".equals(p.member())),
+        "Oracle profile must emit Boolean cell probes");
+    long interpCount = oracleModel.probes().stream().filter(p -> "interp".equals(p.route())).count();
+    long codeCount = oracleModel.probes().stream().filter(p -> "code".equals(p.route())).count();
+    assertEquals(interpCount, codeCount, "Oracle cell probes must be balanced across _interp and _code");
+
+    // 2. Non-contiguous / reordered selection emits LabelFilterVerzameling
+    JsonNode orderIr =
+        MAPPER.readTree(
+            ModelExportTest.class.getResourceAsStream("/fixtures/jutterswet-snede5-volgorde/ir.json"));
+    JsonNode orderCase =
+        MAPPER.readTree(
+            ModelExportTest.class.getResourceAsStream(
+                "/fixtures/jutterswet-snede5-volgorde/case1-omgekeerde-set.json"));
+    TranslatedModel orderModel =
+        translator.translate(
+            "AlefBridge_S5Order",
+            "s5_order",
+            orderIr,
+            List.of(new NamedCase("case1-omgekeerde-set.json", orderCase)),
+            RouteMode.LAZY,
+            OutputProfile.MODEL);
+    assertTrue(
+        orderModel.xml().contains("gegevensspraak.structure.LabelFilterVerzameling"),
+        "Non-contiguous or reordered label selection must emit LabelFilterVerzameling");
+  }
 }

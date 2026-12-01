@@ -544,6 +544,82 @@ final class DeterministicIdsTest {
     }
   }
 
+  @Test
+  void snede5DimensionsPreserveExistingNodeIdsOnReExport() throws Exception {
+    MpsRegistry reg = localRegistry();
+    IrToAlefTranslator translator = new IrToAlefTranslator(reg);
+
+    JsonNode baseIr =
+        MAPPER.readTree(
+            DeterministicIdsTest.class.getResourceAsStream(
+                "/fixtures/jutterswet-snede5-dimensies/ir.json"));
+    JsonNode caseNode =
+        MAPPER.readTree(
+            DeterministicIdsTest.class.getResourceAsStream(
+                "/fixtures/jutterswet-snede5-dimensies/case1-attributief-en-vouw.json"));
+
+    ObjectNode irWithExtra = (ObjectNode) baseIr.deepCopy();
+    ((ArrayNode) irWithExtra.path("model").path("dimensions"))
+        .insert(
+            0,
+            MAPPER.readTree(
+                """
+                {"node": "Dimension", "name": "extra_dim", "plural": "extra_dims", "preposition": "op", "labels": ["laag", "hoog"]}
+                """));
+    ((ArrayNode) irWithExtra.path("model").path("objectTypes").get(0).path("attributes"))
+        .insert(
+            0,
+            MAPPER.readTree(
+                """
+                {"node": "Attribute", "name": "extra_dimveld", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"},
+                  "dimensions": ["extra_dim"]}
+                """));
+
+    for (RouteMode mode : RouteMode.values()) {
+      TranslatedModel m1 =
+          translator.translate(
+              "AlefBridge_S5Det",
+              "s5",
+              baseIr,
+              List.of(new NamedCase("c1.json", caseNode)),
+              mode,
+              OutputProfile.MODEL);
+      TranslatedModel m1Again =
+          translator.translate(
+              "AlefBridge_S5Det",
+              "s5",
+              baseIr,
+              List.of(new NamedCase("c1.json", caseNode)),
+              mode,
+              OutputProfile.MODEL);
+      assertEquals(m1.xml(), m1Again.xml(), "Snede 5 XML must be byte-identical across runs (" + mode + ")");
+
+      TranslatedModel m2 =
+          translator.translate(
+              "AlefBridge_S5Det",
+              "s5",
+              irWithExtra,
+              List.of(new NamedCase("c1.json", caseNode)),
+              mode,
+              OutputProfile.MODEL);
+      Map<String, String> ids1 = allNodeIdsByConcept(m1.xml());
+      Map<String, String> ids2 = allNodeIdsByConcept(m2.xml());
+      assertFalse(ids1.isEmpty());
+      for (Map.Entry<String, String> e : ids1.entrySet()) {
+        assertEquals(
+            e.getValue(),
+            ids2.get(e.getKey()),
+            "Pre-existing Snede 5 node ID changed or disappeared after inserting extra dimension/attr ("
+                + mode
+                + "): "
+                + e.getKey()
+                + " ("
+                + e.getValue()
+                + ")");
+      }
+    }
+  }
+
   private static Map<String, String> allNodeIdsByConcept(String xml) throws Exception {
     Document doc = parseXml(xml);
     Map<String, String> out = new LinkedHashMap<>();
