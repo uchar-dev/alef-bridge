@@ -5,7 +5,6 @@
       {
         "node": "ObjectType",
         "name": "Strandpeiling",
-        "animate": false,
         "plural": "Strandpeilingen",
         "attributes": [
           {
@@ -320,7 +319,7 @@
               "decimals": 0,
               "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]
@@ -345,7 +344,7 @@
               "decimals": 0,
               "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]
@@ -370,7 +369,7 @@
               "decimals": 0,
               "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]
@@ -395,7 +394,7 @@
               "decimals": 0,
               "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]
@@ -420,7 +419,7 @@
               "decimals": 0,
               "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]
@@ -445,7 +444,7 @@
               "decimals": 1,
               "type": {"node": "Number", "whole": false, "decimals": 1, "sign": "unspecified"}
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]
@@ -499,7 +498,7 @@
                 ]
               }
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]
@@ -519,7 +518,7 @@
               ],
               "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "nonNegative"}
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]
@@ -538,7 +537,7 @@
               "right": {"node": "AttributeReference", "attribute": "korting", "subjectType": "Strandpeiling"},
               "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]
@@ -627,7 +626,7 @@
                 ]
               }
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]
@@ -654,7 +653,7 @@
                 "unit": [{"node": "Unit", "abbreviation": "jr"}]
               }
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]
@@ -681,7 +680,7 @@
                 "unit": [{"node": "Unit", "abbreviation": "mnd"}]
               }
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]
@@ -708,7 +707,7 @@
                 "unit": [{"node": "Unit", "abbreviation": "wk"}]
               }
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]
@@ -735,7 +734,7 @@
                 "unit": [{"node": "Unit", "abbreviation": "dg"}]
               }
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]
@@ -762,7 +761,7 @@
                 "unit": [{"node": "Unit", "abbreviation": "dg"}]
               }
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]
@@ -789,7 +788,7 @@
               ],
               "type": {"node": "Date", "precision": "day"}
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]
@@ -818,7 +817,7 @@
               },
               "type": {"node": "Date", "precision": "day"}
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]
@@ -840,7 +839,7 @@
               ],
               "type": {"node": "Text"}
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]
@@ -862,7 +861,7 @@
               ],
               "type": {"node": "Text"}
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]
@@ -879,7 +878,7 @@
               "name": "evaluationYear",
               "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]
@@ -896,7 +895,7 @@
               "name": "evaluationDate",
               "type": {"node": "Date", "precision": "day"}
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]
@@ -923,7 +922,7 @@
               },
               "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]

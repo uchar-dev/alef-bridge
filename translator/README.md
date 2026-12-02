@@ -85,7 +85,7 @@ java -jar translator/target/alef-translator-shaded.jar workarounds --json
 
 | Code | Vorm | Reden |
 |---|---|---|
-| `ALF-INVALID-FORMAT` | Ontbrekend/verkeerd `format`, `model` of `rules` | Alleen `uchar-ir-v1` (en `uchar-case-v0`) worden gelezen |
+| `ALF-INVALID-FORMAT` | Ontbrekend/verkeerd `format`, `model` of `rules`, of ongeldige `uchar-ir-v1`-wire-vorm (o.a. `ObjectType.animate` ongelijk aan `true`, ongeldige `Characteristic.kind`, ontbrekende/ongeldige `RuleVersion.kind`, verouderde `RuleVersion.initialisation`, of `RuleVersion.presentation` buiten `kind: "attribute"`) | Alleen geldige `uchar-ir-v1` (en `uchar-case-v0`) worden gelezen |
 | `ALF-K3-INFER-FROM-EMPTY` | `inferFromEmpty: false` | ALEF werkt met gesloten wereld; negeren zou besluiten wijzigen |
 | `ALF-K3-COMPLETE-INPUT` | `complete: true` op attribuut, kenmerk of rol, of K3-casevelden (`rolesEmpty`, `rolesClosed`, `attributesEmpty`, `characteristicsAbsent`, `attributeOpen`, `characteristicOpen`, `roleOpen`) | Vereist Kleene K3-semantiek buiten ALEF |
 | `ALF-EXT-PRIORITIZED-DEFAULTS` | `rules.prioritizedDefaults` | `Uitzondering op` / `Uitzonderingen ongeordend` niet in ALEF v2.3.0 |

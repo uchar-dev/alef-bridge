@@ -189,7 +189,7 @@
               },
               "toInclusive": false
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]
@@ -224,7 +224,7 @@
                 "sign": "nonNegative"
               }
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]
@@ -260,7 +260,7 @@
                 "sign": "unspecified"
               }
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]
@@ -296,7 +296,7 @@
                 "sign": "unspecified"
               }
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]

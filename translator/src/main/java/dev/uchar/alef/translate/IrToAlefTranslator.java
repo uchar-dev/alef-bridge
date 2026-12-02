@@ -2084,8 +2084,16 @@ public final class IrToAlefTranslator {
     VarScope varScope = new VarScope(vKey, targetTlFacet, targetHasUnit);
     MpsNode univ;
 
-    if (idx.characteristics.containsKey(mk)) {
+    String vKind = v.path("kind").asText("");
+    if ("characteristic".equals(vKind)) {
       MpsNode charNode = idx.characteristics.get(mk);
+      if (charNode == null) {
+        throw new IllegalArgumentException(
+            "RuleVersion kind='characteristic' references unknown characteristic: "
+                + otName
+                + "."
+                + memberName);
+      }
       univ =
           m.node(
               vKey + "/stmt/act/subj",
@@ -2105,13 +2113,18 @@ public final class IrToAlefTranslator {
               null,
               List.of(univ));
       stmtChildren.add(kt);
-    } else {
+    } else if ("attribute".equals(vKind) || "initialisation".equals(vKind)) {
       MpsNode attrNode = idx.attributes.get(mk);
       if (attrNode == null) {
-        throw new IllegalArgumentException("Unknown rule target: " + otName + "." + memberName);
+        throw new IllegalArgumentException(
+            "RuleVersion kind='"
+                + vKind
+                + "' references unknown attribute: "
+                + otName
+                + "."
+                + memberName);
       }
-      boolean init = v.path("initialisation").asBoolean(false);
-      String actionConcept = init ? "Initialisatie" : "Gelijkstelling";
+      String actionConcept = "initialisation".equals(vKind) ? "Initialisatie" : "Gelijkstelling";
       univ =
           m.node(
               vKey + "/stmt/act/links/subj",
@@ -2180,6 +2193,11 @@ public final class IrToAlefTranslator {
               null,
               null,
               List.of(sel, rhs)));
+    } else {
+      throw new IllegalArgumentException(
+          "Invalid or missing RuleVersion.kind '"
+              + vKind
+              + "' (expected 'attribute', 'characteristic', or 'initialisation')");
     }
 
     if (v.hasNonNull("condition")) {

@@ -187,6 +187,7 @@ public final class DivergenceDetector {
       for (int j = 0; j < versions.size(); j++) {
         JsonNode v = versions.get(j);
         String vPtr = "/rules/rules/" + i + "/versions/" + j;
+        String vKind = v.path("kind").asText("");
         JsonNode target = v.path("target");
         String targetNodeType = target.path("node").asText("");
         String targetSubjectOt =
@@ -198,7 +199,7 @@ public final class DivergenceDetector {
           String aName = target.path("attribute").asText("");
           String k = key(otName, aName);
           if (attrs.containsKey(k)) {
-            boolean init = v.path("initialisation").asBoolean(false);
+            boolean init = "initialisation".equals(vKind);
             writersByTarget
                 .computeIfAbsent(k, unused -> new ArrayList<>())
                 .add(
@@ -223,7 +224,7 @@ public final class DivergenceDetector {
                 ck,
                 new AttrMeta(
                     otName, aName + suffix, baseMeta.datatype(), false, false, baseMeta.pointer()));
-            boolean init = v.path("initialisation").asBoolean(false);
+            boolean init = "initialisation".equals(vKind);
             writersByTarget
                 .computeIfAbsent(ck, unused -> new ArrayList<>())
                 .add(

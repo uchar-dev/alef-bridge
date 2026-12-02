@@ -43,7 +43,7 @@ final class PreflightTest {
     return Optional.empty();
   }
 
-  private static List<NamedCase> loadDirCases(Path dir) throws IOException {
+  static List<NamedCase> loadDirCases(Path dir) throws IOException {
     try (Stream<Path> s = Files.list(dir)) {
       List<Path> files =
           s.filter(
@@ -100,7 +100,6 @@ final class PreflightTest {
                   "node": "ObjectType",
                   "name": "Sub",
                   "supertype": "Base",
-                  "animate": false,
                   "plural": "Subs",
                   "attributes": [{
                     "node": "Attribute",
@@ -163,7 +162,6 @@ final class PreflightTest {
                 "objectTypes": [{
                   "node": "ObjectType",
                   "name": "Vondst",
-                  "animate": false,
                   "plural": "Vondsten",
                   "attributes": [{
                     "node": "Attribute",
@@ -304,7 +302,11 @@ final class PreflightTest {
             "jutterswet-vergunningketen",
             "jutterswet-vergunningketen-eigenaarsrol",
             "jutterswet-vergunningtermijnen",
-            "jutterswet-keurhouder");
+            "jutterswet-keurhouder",
+            // Optional presentation wire: shared RegelSpraak / Catala / F-logic meldplicht goldens
+            "jutterswet-meldplicht",
+            "jutterswet-meldplicht-catala",
+            "jutterswet-meldplicht-flogic");
     for (String rel : supported) {
       Path dir = goldenRoot.resolve(rel);
       JsonNode ir = MAPPER.readTree(dir.resolve("ir.json").toFile());
@@ -506,6 +508,22 @@ final class PreflightTest {
               wf + " expected ALF-UNSUP-TIMELINE-ALLOCATION but got " + res.errors());
         }
       }
+      for (String wf :
+          List.of(
+              "wf022-attribute-target-with-characteristic-kind",
+              "wf022-characteristic-target-with-attribute-kind",
+              "wf022-presentation-on-characteristic",
+              "wf022-presentation-on-initialisation")) {
+        Path wfIr = negativeRoot.resolve(wf).resolve("ir.json");
+        if (Files.isRegularFile(wfIr)) {
+          PreflightChecker.Result res =
+              checker.check(MAPPER.readTree(wfIr.toFile()), List.of(), RouteMode.LAZY);
+          assertFalse(res.ok(), wf + " must be refused");
+          assertTrue(
+              res.errors().stream().anyMatch(f -> "ALF-INVALID-FORMAT".equals(f.code())),
+              wf + " expected ALF-INVALID-FORMAT but got " + res.errors());
+        }
+      }
     }
 
     // 5. Runtime-fault 'inconsistent' on non-consistency rule in case file must be refused
@@ -544,7 +562,6 @@ final class PreflightTest {
                 "objectTypes": [{
                   "node": "ObjectType",
                   "name": "Vondst",
-                  "animate": false,
                   "plural": "Vondsten",
                   "attributes": [
                     {"node": "Attribute", "name": "a", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
@@ -583,7 +600,7 @@ final class PreflightTest {
                         "right": {"node": "Literal", "value": {"number": "2"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
                         "type": {"node": "Number", "whole": false, "decimals": 5, "sign": "unspecified"}
                       },
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   },
                   {
@@ -599,7 +616,7 @@ final class PreflightTest {
                         ],
                         "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified", "unit": [{"node": "Unit", "abbreviation": "kw"}]}
                       },
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   },
                   {
@@ -614,7 +631,7 @@ final class PreflightTest {
                         ],
                         "type": {"node": "Text"}
                       },
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   },
                   {
@@ -631,7 +648,7 @@ final class PreflightTest {
                           "body": {"node": "BinderRef", "name": "x"}
                         }
                       },
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   },
                   {
@@ -644,7 +661,7 @@ final class PreflightTest {
                         "value": {"node": "AttributeReference", "attribute": "a", "subjectType": "Vondst"},
                         "body": {"node": "Literal", "value": {"number": "1"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
                       },
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   },
                   {
@@ -653,7 +670,7 @@ final class PreflightTest {
                       "validity": {"node": "Validity"},
                       "target": {"node": "AttributeReference", "attribute": "a", "subjectType": "Vondst"},
                       "value": {"node": "BinderRef", "name": "onbekend"},
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   }
                 ],
@@ -726,7 +743,7 @@ final class PreflightTest {
               "model": {
                 "objectTypes": [
                   {
-                    "node": "ObjectType", "name": "Kustpost", "animate": false, "plural": "Kustposten",
+                    "node": "ObjectType", "name": "Kustpost", "plural": "Kustposten",
                     "attributes": [
                       {"node": "Attribute", "name": "pot", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}, "timeline": "per maand"}
                     ],
@@ -826,7 +843,7 @@ final class PreflightTest {
               "model": {
                 "objectTypes": [
                   {"node": "ObjectType", "name": "Jutter", "animate": true, "plural": "Jutters", "attributes": [], "characteristics": []},
-                  {"node": "ObjectType", "name": "Boot", "animate": false, "plural": "Boten", "attributes": [], "characteristics": []}
+                  {"node": "ObjectType", "name": "Boot", "plural": "Boten", "attributes": [], "characteristics": []}
                 ],
                 "factTypes": [
                   {
@@ -937,7 +954,7 @@ final class PreflightTest {
                         "date": {"node": "AttributeReference", "attribute": "aanmelddatum", "subjectType": "Jutter"},
                         "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}
                       },
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   },
                   {
@@ -953,7 +970,7 @@ final class PreflightTest {
                         ],
                         "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified", "unit": [{"abbreviation": "schouwdag", "exponent": 1}]}
                       },
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   }
                 ],
@@ -1019,7 +1036,7 @@ final class PreflightTest {
                       "target": {"node": "AttributeReference", "attribute": "premie", "subjectType": "Jutter"},
                       "value": {"node": "Literal", "value": {"number": "100"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
                       "condition": {"node": "CharacteristicCheck", "characteristic": "wachtplichtig", "negated": false, "wholePeriod": {"granularity": "year"}},
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   },
                   {
@@ -1032,7 +1049,7 @@ final class PreflightTest {
                         "filter": {"node": "Predicate", "kind": "dayKind", "dayKind": "schouwdag", "negated": false, "operand": {"node": "BoundDay"}},
                         "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}
                       },
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   },
                   {
@@ -1046,7 +1063,7 @@ final class PreflightTest {
                         "right": {"node": "Literal", "value": {"number": "2"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified", "unit": [{"abbreviation": "schouwdag", "exponent": 1}]}},
                         "type": {"node": "Date", "precision": "day"}
                       },
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   },
                   {
@@ -1060,7 +1077,7 @@ final class PreflightTest {
                         "filter": {"node": "CharacteristicCheck", "characteristic": "wachtplichtig", "negated": false},
                         "type": {"node": "Number", "whole": false, "decimals": 2, "sign": "unspecified"}
                       },
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   }
                 ],
@@ -1181,7 +1198,7 @@ final class PreflightTest {
                         "dimensionSelections": [{"node": "DimensionSelection", "dimension": "seizoen", "labels": ["voorjaar", "zomer", "najaar"]}],
                         "type": {"node": "Number", "whole": false, "decimals": 2, "sign": "nonNegative"}
                       },
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   },
                   {
@@ -1195,7 +1212,7 @@ final class PreflightTest {
                         "dimensionSelections": [{"node": "DimensionSelection", "dimension": "seizoen", "labels": ["voorjaar", "zomer", "najaar"]}],
                         "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "nonNegative"}
                       },
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   },
                   {
@@ -1204,7 +1221,7 @@ final class PreflightTest {
                       "validity": {"node": "Validity"},
                       "target": {"node": "AttributeReference", "attribute": "gewicht", "subjectType": "Jutter"},
                       "value": {"node": "Literal", "value": {"number": "1.00"}, "type": {"node": "Number", "whole": false, "decimals": 2, "sign": "nonNegative"}},
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   }
                 ],
@@ -1257,7 +1274,7 @@ final class PreflightTest {
               "format": "uchar-ir-v1",
               "model": {
                 "objectTypes": [{
-                  "node": "ObjectType", "name": "Peiling", "animate": false, "plural": "Peilingen",
+                  "node": "ObjectType", "name": "Peiling", "plural": "Peilingen",
                   "attributes": [
                     {"node": "Attribute", "name": "begin", "datatype": {"node": "Date", "precision": "millisecond"}},
                     {"node": "Attribute", "name": "eind", "datatype": {"node": "Date", "precision": "millisecond"}},
@@ -1294,7 +1311,7 @@ final class PreflightTest {
                           "unit": [{"node": "Unit", "abbreviation": "u", "system": "Tijd", "canonical": "dg", "factorToCanonical": {"num": 1, "den": 24}}]}
                       },
                       "condition": {"node": "CharacteristicCheck", "characteristic": "geldig", "negated": false, "host": "Peiling"},
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   },
                   {
@@ -1315,7 +1332,7 @@ final class PreflightTest {
                         ],
                         "type": {"node": "Date", "precision": "millisecond"}
                       },
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   }
                 ],
@@ -1361,7 +1378,7 @@ final class PreflightTest {
               "model": {
                 "objectTypes": [
                   {
-                    "node": "ObjectType", "name": "Vondst", "animate": false, "plural": "Vondsten",
+                    "node": "ObjectType", "name": "Vondst", "plural": "Vondsten",
                     "attributes": [
                       {"node": "Attribute", "name": "nr", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"},
                         "timeline": {"node": "TimelineFacet", "granularity": "year", "count": 1}},
@@ -1382,7 +1399,7 @@ final class PreflightTest {
                     "target": {"node": "AttributeReference", "attribute": "x", "subjectType": "Vondst"},
                     "value": {"node": "Literal", "value": {"number": "1"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
                     "condition": {"node": "CharacteristicCheck", "characteristic": "actief", "negated": false, "host": "Jutter"},
-                    "initialisation": false
+                    "kind": "attribute"
                   }]
                 }],
                 "dayKindDefinitions": [], "objectCreations": [], "allocations": [], "consistencies": [],
@@ -1409,5 +1426,237 @@ final class PreflightTest {
                 f ->
                     "ALF-SLICE-COND".equals(f.code())
                         && "/rules/rules/0/versions/0/condition/host".equals(f.jsonPointer())));
+  }
+
+  @Test
+  void optionalPresentationWireAcceptsMinimalIrAndRefusesLegacyOrInvalidShapes() throws Exception {
+    // 1. Valid minimal Catala-/F-logic-style IR without ObjectType.animate, ObjectType.plural,
+    //    Characteristic.kind, or RuleVersion.presentation, covering all three RuleVersion.kind values
+    //    and verifying that kind == "initialisation" triggers ALF-DIV-TIMELINE-WRITERS / ALF-DIV-EMPTY-KINDS.
+    JsonNode minimalIr =
+        MAPPER.readTree(
+            """
+            {
+              "format": "uchar-ir-v1",
+              "model": {
+                "objectTypes": [{
+                  "node": "ObjectType",
+                  "name": "Strandvondst",
+                  "attributes": [
+                    {"node": "Attribute", "name": "vondstwaarde", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "nonNegative"}},
+                    {"node": "Attribute", "name": "dagloon", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"},
+                      "timeline": {"node": "TimelineFacet", "granularity": "month", "count": 1}}
+                  ],
+                  "characteristics": [
+                    {"node": "Characteristic", "name": "meldplichtig"}
+                  ]
+                }],
+                "factTypes": [], "parameters": [], "domains": [], "unitSystems": [], "dimensions": [], "timelines": [], "dayKinds": []
+              },
+              "rules": {
+                "rules": [
+                  {
+                    "node": "Rule",
+                    "name": "meldplicht",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "meldplichtig", "subjectType": "Strandvondst"},
+                      "value": {"node": "Literal", "value": {"boolean": true}, "type": {"node": "Boolean"}},
+                      "condition": {
+                        "node": "Comparison", "op": "greater",
+                        "left": {"node": "AttributeReference", "attribute": "vondstwaarde", "subjectType": "Strandvondst"},
+                        "right": {"node": "Literal", "value": {"number": "100"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
+                      },
+                      "kind": "characteristic"
+                    }]
+                  },
+                  {
+                    "node": "Rule",
+                    "name": "standaard dagloon",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "dagloon", "subjectType": "Strandvondst"},
+                      "value": {"node": "Literal", "value": {"number": "5"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                      "kind": "initialisation"
+                    }]
+                  },
+                  {
+                    "node": "Rule",
+                    "name": "dagloon uit vondstwaarde",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "dagloon", "subjectType": "Strandvondst"},
+                      "value": {"node": "AttributeReference", "attribute": "vondstwaarde", "subjectType": "Strandvondst"},
+                      "kind": "attribute"
+                    }]
+                  }
+                ],
+                "dayKindDefinitions": [], "objectCreations": [], "allocations": [],
+                "consistencies": [], "uniquenesses": [], "factCreations": [],
+                "startPointDeterminations": [], "ruleGroups": []
+              },
+              "diagnostics": []
+            }
+            """);
+    PreflightChecker.Result lazyRes = checker.check(minimalIr, List.of(), RouteMode.LAZY);
+    assertTrue(lazyRes.ok(), "Minimal Catala/F-logic IR must pass preflight: " + lazyRes.errors());
+    assertTrue(
+        lazyRes.warnings().stream()
+            .anyMatch(
+                f ->
+                    "ALF-DIV-TIMELINE-WRITERS".equals(f.code())
+                        && "/rules/rules/1/versions/0".equals(f.jsonPointer())),
+        "RuleVersion.kind='initialisation' on temporal attribute must trigger ALF-DIV-TIMELINE-WRITERS");
+
+    PreflightChecker.Result eagerRes = checker.check(minimalIr, List.of(), RouteMode.EAGER);
+    assertTrue(eagerRes.ok(), "Minimal Catala/F-logic IR must pass eager preflight: " + eagerRes.errors());
+    assertTrue(
+        eagerRes.warnings().stream().anyMatch(f -> "ALF-DIV-TIMELINE-WRITERS".equals(f.code())),
+        "Expected ALF-DIV-TIMELINE-WRITERS in eager mode");
+    assertTrue(
+        eagerRes.warnings().stream().anyMatch(f -> "ALF-DIV-EMPTY-KINDS".equals(f.code())),
+        "Non-literal attribute writer beside kind='initialisation' must trigger ALF-DIV-EMPTY-KINDS in eager mode");
+
+    // 2. Invalid and legacy wire shapes must be refused with ALF-INVALID-FORMAT and exact JSON pointers
+    JsonNode invalidWire =
+        MAPPER.readTree(
+            """
+            {
+              "format": "uchar-ir-v1",
+              "model": {
+                "objectTypes": [
+                  {
+                    "node": "ObjectType",
+                    "name": "Vondst",
+                    "animate": false,
+                    "attributes": [
+                      {"node": "Attribute", "name": "x", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
+                    ],
+                    "characteristics": [
+                      {"node": "Characteristic", "name": "k1", "kind": null},
+                      {"node": "Characteristic", "name": "k2", "kind": "unknown"},
+                      {"node": "Characteristic", "name": "k3"}
+                    ]
+                  },
+                  {
+                    "node": "ObjectType",
+                    "name": "Jutter",
+                    "animate": null,
+                    "attributes": [],
+                    "characteristics": []
+                  }
+                ],
+                "factTypes": [], "parameters": [], "domains": [], "unitSystems": [], "dimensions": [], "timelines": [], "dayKinds": []
+              },
+              "rules": {
+                "rules": [
+                  {
+                    "node": "Rule", "name": "missing kind",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "x", "subjectType": "Vondst"},
+                      "value": {"node": "Literal", "value": {"number": "1"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "invalid kind",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "x", "subjectType": "Vondst"},
+                      "value": {"node": "Literal", "value": {"number": "1"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                      "kind": "bogus"
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "legacy initialisation field",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "x", "subjectType": "Vondst"},
+                      "value": {"node": "Literal", "value": {"number": "1"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                      "initialisation": true,
+                      "kind": "initialisation"
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "presentation on characteristic",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "k3", "subjectType": "Vondst"},
+                      "value": {"node": "Literal", "value": {"boolean": true}, "type": {"node": "Boolean"}},
+                      "kind": "characteristic",
+                      "presentation": "equation"
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "presentation on initialisation",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "x", "subjectType": "Vondst"},
+                      "value": {"node": "Literal", "value": {"number": "0"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                      "kind": "initialisation",
+                      "presentation": "calculation"
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "invalid presentation value",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "x", "subjectType": "Vondst"},
+                      "value": {"node": "Literal", "value": {"number": "2"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                      "kind": "attribute",
+                      "presentation": "bogus"
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "characteristic kind on attribute",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "x", "subjectType": "Vondst"},
+                      "value": {"node": "Literal", "value": {"boolean": true}, "type": {"node": "Boolean"}},
+                      "kind": "characteristic"
+                    }]
+                  },
+                  {
+                    "node": "Rule", "name": "attribute kind on characteristic",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "k3", "subjectType": "Vondst"},
+                      "value": {"node": "Literal", "value": {"boolean": true}, "type": {"node": "Boolean"}},
+                      "kind": "attribute"
+                    }]
+                  }
+                ],
+                "dayKindDefinitions": [], "objectCreations": [], "allocations": [],
+                "consistencies": [], "uniquenesses": [], "factCreations": [],
+                "startPointDeterminations": [], "ruleGroups": []
+              },
+              "diagnostics": []
+            }
+            """);
+
+    PreflightChecker.Result badRes = checker.check(invalidWire, List.of(), RouteMode.LAZY);
+    assertFalse(badRes.ok());
+    for (String expectedPtr :
+        List.of(
+            "/model/objectTypes/0/animate",
+            "/model/objectTypes/1/animate",
+            "/model/objectTypes/0/characteristics/0/kind",
+            "/model/objectTypes/0/characteristics/1/kind",
+            "/rules/rules/0/versions/0/kind",
+            "/rules/rules/1/versions/0/kind",
+            "/rules/rules/2/versions/0/initialisation",
+            "/rules/rules/3/versions/0/presentation",
+            "/rules/rules/4/versions/0/presentation",
+            "/rules/rules/5/versions/0/presentation",
+            "/rules/rules/6/versions/0/kind",
+            "/rules/rules/7/versions/0/kind")) {
+      assertTrue(
+          badRes.errors().stream()
+              .anyMatch(
+                  f ->
+                      "ALF-INVALID-FORMAT".equals(f.code())
+                          && expectedPtr.equals(f.jsonPointer())),
+          "Expected ALF-INVALID-FORMAT at " + expectedPtr + ", got: " + badRes.errors());
+    }
   }
 }

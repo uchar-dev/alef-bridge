@@ -154,7 +154,7 @@
                 ]
               }
             },
-            "initialisation": false,
+            "kind": "attribute",
             "presentation": "calculation"
           }
         ]

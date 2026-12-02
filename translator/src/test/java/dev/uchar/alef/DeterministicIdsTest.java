@@ -53,7 +53,6 @@ final class DeterministicIdsTest {
             "objectTypes": [{
               "node": "ObjectType",
               "name": "Vondst",
-              "animate": false,
               "plural": "Vondsten",
               "attributes": [
                 {"node": "Attribute", "name": "opgave", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
@@ -74,7 +73,7 @@ final class DeterministicIdsTest {
                 "target": {"node": "AttributeReference", "attribute": "taxatie", "subjectType": "Vondst"},
                 "value": {"node": "AttributeReference", "attribute": "opgave", "subjectType": "Vondst"},
                 "condition": {"node": "CharacteristicCheck", "characteristic": "gemeld", "negated": false},
-                "initialisation": false
+                "kind": "attribute"
               }]
             }],
             "dayKindDefinitions": [], "objectCreations": [], "allocations": [], "consistencies": [], "uniquenesses": [], "factCreations": [], "startPointDeterminations": [], "ruleGroups": []
@@ -219,7 +218,7 @@ final class DeterministicIdsTest {
                       "value": {"node": "AttributeReference", "attribute": "opbrengst", "subjectType": "Strandpeiling"},
                       "body": {"node": "BinderRef", "name": "tussen"}
                     },
-                    "initialisation": false
+                    "kind": "attribute"
                   }]
                 }
                 """));
@@ -251,7 +250,7 @@ final class DeterministicIdsTest {
           "model": {
             "objectTypes": [
               {
-                "node": "ObjectType", "name": "Kustpost", "animate": false, "plural": "Kustposten",
+                "node": "ObjectType", "name": "Kustpost", "plural": "Kustposten",
                 "attributes": [
                   {"node": "Attribute", "name": "pot", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
                   {"node": "Attribute", "name": "rest", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
@@ -271,7 +270,7 @@ final class DeterministicIdsTest {
                 ]
               },
               {
-                "node": "ObjectType", "name": "Besluit", "animate": false, "plural": "Besluiten",
+                "node": "ObjectType", "name": "Besluit", "plural": "Besluiten",
                 "attributes": [
                   {"node": "Attribute", "name": "bedrag", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
                 ],
@@ -315,7 +314,7 @@ final class DeterministicIdsTest {
                     "arguments": [],
                     "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}
                   },
-                  "initialisation": false
+                  "kind": "attribute"
                 }]
               },
               {
@@ -323,8 +322,9 @@ final class DeterministicIdsTest {
                 "versions": [{
                   "validity": {"node": "Validity"},
                   "target": {"node": "AttributeReference", "attribute": "alarm", "subjectType": "Jutter"},
+                  "value": {"node": "Literal", "value": {"boolean": true}, "type": {"node": "Boolean"}},
                   "condition": {"node": "Regelversie", "regel": "code controle", "inconsistent": true},
-                  "initialisation": false
+                  "kind": "characteristic"
                 }]
               }
             ],
@@ -631,7 +631,7 @@ final class DeterministicIdsTest {
           "format": "uchar-ir-v1",
           "model": {
             "objectTypes": [{
-              "node": "ObjectType", "name": "Peiling", "animate": false, "plural": "Peilingen",
+              "node": "ObjectType", "name": "Peiling", "plural": "Peilingen",
               "attributes": [
                 {"node": "Attribute", "name": "begin", "datatype": {"node": "Date", "precision": "millisecond"}},
                 {"node": "Attribute", "name": "stip", "datatype": {"node": "Date", "precision": "millisecond"}},
@@ -660,7 +660,7 @@ final class DeterministicIdsTest {
                   ],
                   "type": {"node": "Date", "precision": "millisecond"}
                 },
-                "initialisation": false
+                "kind": "attribute"
               }]
             }],
             "dayKindDefinitions": [], "objectCreations": [], "allocations": [],

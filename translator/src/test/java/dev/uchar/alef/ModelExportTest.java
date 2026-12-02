@@ -8,13 +8,26 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.uchar.alef.mps.MpsRegistry;
 import dev.uchar.alef.preflight.DivergenceDetector.NamedCase;
+import dev.uchar.alef.preflight.PreflightChecker;
 import dev.uchar.alef.translate.AlefProfiles.OutputProfile;
 import dev.uchar.alef.translate.AlefProfiles.RouteMode;
 import dev.uchar.alef.translate.IrToAlefTranslator;
 import dev.uchar.alef.translate.IrToAlefTranslator.TranslatedModel;
+import java.io.StringReader;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import javax.xml.parsers.DocumentBuilderFactory;
 import org.junit.jupiter.api.Test;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
+import org.xml.sax.InputSource;
 
 /**
  * Verifies the structural difference between MODEL (clean, readable TestSet without probes) and
@@ -40,7 +53,6 @@ final class ModelExportTest {
                 "objectTypes": [{
                   "node": "ObjectType",
                   "name": "Vondst",
-                  "animate": false,
                   "plural": "Vondsten",
                   "attributes": [
                     {"node": "Attribute", "name": "opgave", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
@@ -58,7 +70,7 @@ final class ModelExportTest {
                     "validity": {"node": "Validity"},
                     "target": {"node": "AttributeReference", "attribute": "taxatie", "subjectType": "Vondst"},
                     "value": {"node": "AttributeReference", "attribute": "opgave", "subjectType": "Vondst"},
-                    "initialisation": false
+                    "kind": "attribute"
                   }]
                 }],
                 "dayKindDefinitions": [], "objectCreations": [], "allocations": [], "consistencies": [], "uniquenesses": [], "factCreations": [], "startPointDeterminations": [], "ruleGroups": []
@@ -210,7 +222,6 @@ final class ModelExportTest {
                 "objectTypes": [{
                   "node": "ObjectType",
                   "name": "Kavel",
-                  "animate": false,
                   "plural": "Kavels",
                   "attributes": [
                     {"node": "Attribute", "name": "basis", "datatype": {"node": "Number", "whole": false, "decimals": 2, "sign": "unspecified"}},
@@ -256,7 +267,7 @@ final class ModelExportTest {
                         "operand": {"node": "AttributeReference", "attribute": "code", "subjectType": "Kavel"},
                         "negated": false, "digits": 4
                       },
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   },
                   {
@@ -270,7 +281,7 @@ final class ModelExportTest {
                         "right": {"node": "Literal", "value": {"number": "2"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
                         "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}
                       },
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   },
                   {
@@ -287,7 +298,7 @@ final class ModelExportTest {
                         ],
                         "type": {"node": "Date", "precision": "day"}
                       },
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   }
                 ],
@@ -374,7 +385,7 @@ final class ModelExportTest {
               "model": {
                 "objectTypes": [
                   {
-                    "node": "ObjectType", "name": "Kustpost", "animate": false, "plural": "Kustposten",
+                    "node": "ObjectType", "name": "Kustpost", "plural": "Kustposten",
                     "attributes": [
                       {"node": "Attribute", "name": "pot", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
                       {"node": "Attribute", "name": "totaal", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
@@ -396,7 +407,7 @@ final class ModelExportTest {
                     ]
                   },
                   {
-                    "node": "ObjectType", "name": "Besluit", "animate": false, "plural": "Besluiten",
+                    "node": "ObjectType", "name": "Besluit", "plural": "Besluiten",
                     "attributes": [
                       {"node": "Attribute", "name": "bedrag", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
                     ],
@@ -447,7 +458,7 @@ final class ModelExportTest {
                         ],
                         "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}
                       },
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   },
                   {
@@ -455,12 +466,13 @@ final class ModelExportTest {
                     "versions": [{
                       "validity": {"node": "Validity"},
                       "target": {"node": "AttributeReference", "attribute": "vol", "subjectType": "Kustpost"},
+                      "value": {"node": "Literal", "value": {"boolean": true}, "type": {"node": "Boolean"}},
                       "condition": {
                         "node": "QuantifierFold", "quantifier": "atLeast", "threshold": 1,
                         "sourceRole": {"factType": "indeling", "role": "jutter"},
                         "test": {"node": "CharacteristicCheck", "characteristic": "bevoegd", "negated": false}
                       },
-                      "initialisation": false
+                      "kind": "characteristic"
                     }]
                   },
                   {
@@ -468,8 +480,9 @@ final class ModelExportTest {
                     "versions": [{
                       "validity": {"node": "Validity"},
                       "target": {"node": "AttributeReference", "attribute": "alarm", "subjectType": "Jutter"},
+                      "value": {"node": "Literal", "value": {"boolean": true}, "type": {"node": "Boolean"}},
                       "condition": {"node": "Regelversie", "regel": "code controle", "inconsistent": true},
-                      "initialisation": false
+                      "kind": "characteristic"
                     }]
                   }
                 ],
@@ -763,7 +776,7 @@ final class ModelExportTest {
                         "arguments": [{"node": "AttributeReference", "attribute": "maandtarief", "subjectType": "Jutter"}],
                         "type": {"node": "Number", "whole": false, "decimals": 2, "sign": "unspecified"}
                       },
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   },
                   {
@@ -776,7 +789,7 @@ final class ModelExportTest {
                         "filter": {"node": "Predicate", "kind": "dayKind", "dayKind": "schrikkeldag", "negated": false, "operand": {"node": "BoundDay"}},
                         "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}
                       },
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   },
                   {
@@ -786,7 +799,7 @@ final class ModelExportTest {
                       "target": {"node": "AttributeReference", "attribute": "heeljaren", "subjectType": "Jutter"},
                       "value": {"node": "ParameterReference", "parameter": "jaarbonus"},
                       "condition": {"node": "CharacteristicCheck", "characteristic": "wachtplichtig", "negated": false, "wholePeriod": {"granularity": "year"}},
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   },
                   {
@@ -800,7 +813,7 @@ final class ModelExportTest {
                         "right": {"node": "Literal", "value": {"number": "1"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified", "unit": [{"abbreviation": "schouwdag", "exponent": 1}]}},
                         "type": {"node": "Date", "precision": "day"}
                       },
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   }
                 ],
@@ -1009,7 +1022,7 @@ final class ModelExportTest {
               "format": "uchar-ir-v1",
               "model": {
                 "objectTypes": [{
-                  "node": "ObjectType", "name": "Peiling", "animate": false, "plural": "Peilingen",
+                  "node": "ObjectType", "name": "Peiling", "plural": "Peilingen",
                   "attributes": [
                     {"node": "Attribute", "name": "begin", "datatype": {"node": "Date", "precision": "millisecond"}},
                     {"node": "Attribute", "name": "eind", "datatype": {"node": "Date", "precision": "millisecond"}},
@@ -1047,7 +1060,7 @@ final class ModelExportTest {
                         "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified",
                           "unit": [{"node": "Unit", "abbreviation": "u", "system": "Tijd", "canonical": "dg", "factorToCanonical": {"num": 1, "den": 24}}]}
                       },
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   },
                   {
@@ -1068,7 +1081,7 @@ final class ModelExportTest {
                         ],
                         "type": {"node": "Date", "precision": "millisecond"}
                       },
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   },
                   {
@@ -1089,7 +1102,7 @@ final class ModelExportTest {
                         ],
                         "type": {"node": "Date", "precision": "millisecond"}
                       },
-                      "initialisation": false
+                      "kind": "attribute"
                     }]
                   }
                 ],
@@ -1142,5 +1155,184 @@ final class ModelExportTest {
     long interp = oracle.probes().stream().filter(p -> "interp".equals(p.route())).count();
     long code = oracle.probes().stream().filter(p -> "code".equals(p.route())).count();
     assertEquals(interp, code, "Oracle dateTime probes must be balanced across _interp and _code");
+  }
+
+  @Test
+  void initialisationKindAndOptionalPresentationWireExportCleanly() throws Exception {
+    Path repoRoot = Path.of("").toAbsolutePath().getParent();
+    MpsRegistry reg = MpsRegistry.fromModelDirectory(repoRoot.resolve("alef-models"));
+    IrToAlefTranslator translator = new IrToAlefTranslator(reg);
+    PreflightChecker checker = new PreflightChecker();
+
+    // 1. Offline minimal Catala/F-logic IR (no animate, no plural, no Characteristic.kind, no presentation)
+    //    with kind == "initialisation" and kind == "characteristic".
+    JsonNode minimalIr =
+        MAPPER.readTree(
+            """
+            {
+              "format": "uchar-ir-v1",
+              "model": {
+                "objectTypes": [{
+                  "node": "ObjectType",
+                  "name": "Strandvondst",
+                  "attributes": [
+                    {"node": "Attribute", "name": "vondstwaarde", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "nonNegative"}},
+                    {"node": "Attribute", "name": "basisbedrag", "datatype": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
+                  ],
+                  "characteristics": [
+                    {"node": "Characteristic", "name": "meldplichtig"}
+                  ]
+                }],
+                "factTypes": [], "parameters": [], "domains": [], "unitSystems": [], "dimensions": [], "timelines": [], "dayKinds": []
+              },
+              "rules": {
+                "rules": [
+                  {
+                    "node": "Rule",
+                    "name": "standaard basisbedrag",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "basisbedrag", "subjectType": "Strandvondst"},
+                      "value": {"node": "Literal", "value": {"number": "5"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}},
+                      "kind": "initialisation"
+                    }]
+                  },
+                  {
+                    "node": "Rule",
+                    "name": "meldplicht",
+                    "versions": [{
+                      "validity": {"node": "Validity"},
+                      "target": {"node": "AttributeReference", "attribute": "meldplichtig", "subjectType": "Strandvondst"},
+                      "value": {"node": "Literal", "value": {"boolean": true}, "type": {"node": "Boolean"}},
+                      "condition": {
+                        "node": "Comparison", "op": "greater",
+                        "left": {"node": "AttributeReference", "attribute": "vondstwaarde", "subjectType": "Strandvondst"},
+                        "right": {"node": "Literal", "value": {"number": "100"}, "type": {"node": "Number", "whole": true, "decimals": 0, "sign": "unspecified"}}
+                      },
+                      "kind": "characteristic"
+                    }]
+                  }
+                ],
+                "dayKindDefinitions": [], "objectCreations": [], "allocations": [],
+                "consistencies": [], "uniquenesses": [], "factCreations": [],
+                "startPointDeterminations": [], "ruleGroups": []
+              },
+              "diagnostics": []
+            }
+            """);
+    assertTrue(
+        checker.check(minimalIr, List.of(), RouteMode.LAZY).ok(),
+        "Minimal optional-presentation IR must pass preflight");
+
+    TranslatedModel minimalModel =
+        translator.translate(
+            "AlefBridge_OptWire",
+            "opt_wire",
+            minimalIr,
+            List.of(),
+            RouteMode.LAZY,
+            OutputProfile.MODEL);
+    String minXml = minimalModel.xml();
+    Set<String> minConcepts = instantiatedConcepts(minXml);
+    assertTrue(
+        minConcepts.contains("regelspraak.structure.Initialisatie"),
+        "RuleVersion.kind='initialisation' must instantiate MPS Initialisatie");
+    assertFalse(
+        minConcepts.contains("regelspraak.structure.Gelijkstelling"),
+        "RuleVersion.kind='initialisation' must not instantiate MPS Gelijkstelling (only inherit its child roles)");
+    assertTrue(
+        minConcepts.contains("regelspraak.structure.KenmerkToekenning"),
+        "RuleVersion.kind='characteristic' must instantiate MPS KenmerkToekenning");
+    assertTrue(
+        minConcepts.contains("gegevensspraak.structure.Kenmerk"),
+        "Characteristic without kind must still emit MPS Kenmerk");
+    assertTrue(
+        minXml.contains("bijvoeglijk"),
+        "Characteristic without kind must default cleanly to adjectival (bijvoeglijk)");
+    assertFalse(
+        minXml.contains("bezield"),
+        "ObjectType without animate must not emit ObjectType.bezield");
+
+    // 2. Real uchar corpus goldens (when sibling uchar checkout is present)
+    Optional<Path> optRoot = PreflightTest.findUcharGoldenRoot();
+    if (optRoot.isEmpty()) {
+      return;
+    }
+    Path goldenRoot = optRoot.get();
+
+    for (String rel :
+        List.of(
+            "jutterswet-meldplicht",
+            "jutterswet-meldplicht-catala",
+            "jutterswet-meldplicht-flogic")) {
+      Path dir = goldenRoot.resolve(rel);
+      JsonNode ir = MAPPER.readTree(dir.resolve("ir.json").toFile());
+      List<NamedCase> cases = PreflightTest.loadDirCases(dir);
+      PreflightChecker.Result pre = checker.check(ir, cases, RouteMode.LAZY);
+      assertTrue(pre.ok(), rel + " must pass preflight: " + pre.errors());
+      TranslatedModel m =
+          translator.translate(
+              "AlefBridge_Meldplicht",
+              rel.replace('-', '_'),
+              ir,
+              cases,
+              RouteMode.LAZY,
+              OutputProfile.MODEL);
+      assertTrue(
+          instantiatedConcepts(m.xml()).contains("regelspraak.structure.KenmerkToekenning"),
+          rel + " must instantiate KenmerkToekenning");
+      assertFalse(m.xml().contains("bezield"), rel + " is inanimate and must not emit bezield");
+    }
+
+    // Re-export jutterswet-initialisatie-per-dag and confirm Initialisatie + stable node IDs
+    Path initDir = goldenRoot.resolve("jutterswet-initialisatie-per-dag");
+    JsonNode initIr = MAPPER.readTree(initDir.resolve("ir.json").toFile());
+    List<NamedCase> initCases = PreflightTest.loadDirCases(initDir);
+    TranslatedModel initModel =
+        translator.translate(
+            "AlefBridge_IrSlice4",
+            "jutterswet_initialisatie_per_dag",
+            initIr,
+            initCases,
+            RouteMode.LAZY,
+            OutputProfile.ORACLE);
+    Set<String> initConcepts = instantiatedConcepts(initModel.xml());
+    assertTrue(
+        initConcepts.contains("regelspraak.structure.Initialisatie"),
+        "jutterswet-initialisatie-per-dag must instantiate MPS Initialisatie");
+    assertTrue(
+        initConcepts.contains("regelspraak.structure.Gelijkstelling"),
+        "jutterswet-initialisatie-per-dag must also instantiate MPS Gelijkstelling");
+    Path existingInitMps =
+        repoRoot.resolve(
+            "alef-models/IrSlice4/models/AlefBridge_IrSlice4.jutterswet_initialisatie_per_dag.lazy.mps");
+    if (Files.isRegularFile(existingInitMps)) {
+      String existingBody = Files.readString(existingInitMps).split("</registry>", 2)[1];
+      String newBody = initModel.xml().split("</registry>", 2)[1];
+      assertEquals(
+          existingBody,
+          newBody,
+          "Re-export of jutterswet-initialisatie-per-dag must preserve every node ID and MPS structure");
+    }
+  }
+
+  private static Set<String> instantiatedConcepts(String xml) throws Exception {
+    DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
+    dbf.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+    Document doc = dbf.newDocumentBuilder().parse(new InputSource(new StringReader(xml)));
+    Map<String, String> byIndex = new LinkedHashMap<>();
+    NodeList concepts = doc.getElementsByTagName("concept");
+    for (int i = 0; i < concepts.getLength(); i++) {
+      Element c = (Element) concepts.item(i);
+      byIndex.put(c.getAttribute("index"), c.getAttribute("name"));
+    }
+    Set<String> out = new LinkedHashSet<>();
+    NodeList nodes = doc.getElementsByTagName("node");
+    for (int i = 0; i < nodes.getLength(); i++) {
+      Element n = (Element) nodes.item(i);
+      String idx = n.getAttribute("concept");
+      out.add(byIndex.getOrDefault(idx, idx));
+    }
+    return out;
   }
 }

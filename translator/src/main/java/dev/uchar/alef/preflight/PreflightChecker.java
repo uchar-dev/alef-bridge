@@ -107,6 +107,15 @@ public final class PreflightChecker {
   private static final Set<String> SUPPORTED_ALLOCATION_METHODS =
       Set.of("equalShares", "proportional", "ordered");
 
+  private static final Set<String> VALID_CHARACTERISTIC_KINDS =
+      Set.of("adjectival", "possessive", "nominal");
+
+  private static final Set<String> VALID_RULE_VERSION_KINDS =
+      Set.of("attribute", "characteristic", "initialisation");
+
+  private static final Set<String> VALID_RULE_VERSION_PRESENTATIONS =
+      Set.of("equation", "calculation");
+
   private static final Set<String> SUPPORTED_EXPECTATION_KINDS =
       Set.of(
           "attributeValue",
@@ -159,6 +168,8 @@ public final class PreflightChecker {
     final Map<String, String> dayKindBySpelling = new LinkedHashMap<>();
     final Set<String> timelineAttrKeys = new LinkedHashSet<>();
     final Set<String> timelineCharKeys = new LinkedHashSet<>();
+    final Set<String> attributeKeys = new LinkedHashSet<>();
+    final Set<String> characteristicKeys = new LinkedHashSet<>();
     final Set<String> timelineParams = new LinkedHashSet<>();
     final Map<String, String> attrDatatypeNode = new LinkedHashMap<>();
     final Map<String, List<String>> dimensionLabels = new LinkedHashMap<>();
@@ -547,6 +558,21 @@ public final class PreflightChecker {
       String otName = ot.path("name").asText("");
       meta.objectTypes.add(otName);
       meta.canonicalObjectType.put(normIdent(otName), otName);
+      if (ot.has("animate")) {
+        JsonNode animateNode = ot.get("animate");
+        if (!animateNode.isBoolean() || !animateNode.booleanValue()) {
+          findings.add(
+              new Finding(
+                  Severity.ERROR,
+                  "ALF-INVALID-FORMAT",
+                  otPtr + "/animate",
+                  null,
+                  null,
+                  "ObjectType '"
+                      + otName
+                      + "' field 'animate' must be boolean true when present (omit when inanimate; explicit false or null is invalid in uchar-ir-v1)."));
+        }
+      }
       if (ot.hasNonNull("supertype")) {
         findings.add(
             new Finding(
@@ -568,6 +594,7 @@ public final class PreflightChecker {
         JsonNode a = attrs.get(j);
         String aPtr = otPtr + "/attributes/" + j;
         String aName = a.path("name").asText("");
+        meta.attributeKeys.add(memberKey(otName, aName));
         if (a.path("complete").asBoolean(false)) {
           findings.add(
               new Finding(
@@ -657,6 +684,24 @@ public final class PreflightChecker {
         JsonNode c = chars.get(j);
         String cPtr = otPtr + "/characteristics/" + j;
         String cName = c.path("name").asText("");
+        meta.characteristicKeys.add(memberKey(otName, cName));
+        if (c.has("kind")) {
+          JsonNode kindNode = c.get("kind");
+          if (!kindNode.isTextual() || !VALID_CHARACTERISTIC_KINDS.contains(kindNode.asText())) {
+            findings.add(
+                new Finding(
+                    Severity.ERROR,
+                    "ALF-INVALID-FORMAT",
+                    cPtr + "/kind",
+                    null,
+                    null,
+                    "Characteristic '"
+                        + otName
+                        + "."
+                        + cName
+                        + "' field 'kind' must be one of 'adjectival', 'possessive', or 'nominal' when present (omit when not distinguished)."));
+          }
+        }
         if (c.path("complete").asBoolean(false)) {
           findings.add(
               new Finding(
@@ -1245,9 +1290,61 @@ public final class PreflightChecker {
       for (int j = 0; j < versions.size(); j++) {
         JsonNode v = versions.get(j);
         String vPtr = rPtr + "/versions/" + j;
+        if (v.has("initialisation")) {
+          findings.add(
+              errorWithSource(
+                  "ALF-INVALID-FORMAT",
+                  vPtr + "/initialisation",
+                  v,
+                  "Legacy field 'initialisation' on RuleVersion is removed in uchar-ir-v1; use required 'kind' ('attribute' | 'characteristic' | 'initialisation')."));
+        }
+        JsonNode kindNode = v.get("kind");
+        String vKind = (kindNode != null && kindNode.isTextual()) ? kindNode.asText() : null;
+        if (vKind == null || !VALID_RULE_VERSION_KINDS.contains(vKind)) {
+          findings.add(
+              errorWithSource(
+                  "ALF-INVALID-FORMAT",
+                  vPtr + "/kind",
+                  v,
+                  "RuleVersion requires 'kind' with value 'attribute', 'characteristic', or 'initialisation'"
+                      + (v.has("kind") ? " (found " + v.get("kind") + ")." : " (missing).")));
+        }
+        if (v.has("presentation")) {
+          JsonNode presNode = v.get("presentation");
+          if (!presNode.isTextual()
+              || !VALID_RULE_VERSION_PRESENTATIONS.contains(presNode.asText())) {
+            findings.add(
+                errorWithSource(
+                    "ALF-INVALID-FORMAT",
+                    vPtr + "/presentation",
+                    v,
+                    "RuleVersion field 'presentation' must be 'equation' or 'calculation' when present (found "
+                        + presNode
+                        + ")."));
+          } else if (vKind != null
+              && VALID_RULE_VERSION_KINDS.contains(vKind)
+              && !"attribute".equals(vKind)) {
+            findings.add(
+                errorWithSource(
+                    "ALF-INVALID-FORMAT",
+                    vPtr + "/presentation",
+                    v,
+                    "RuleVersion field 'presentation' is only permitted when kind='attribute' (not on kind='"
+                        + vKind
+                        + "')."));
+          }
+        }
         JsonNode target = v.path("target");
         String targetNode = target.path("node").asText("");
         if ("DimensionCellRead".equals(targetNode)) {
+          if ("characteristic".equals(vKind)) {
+            findings.add(
+                errorWithSource(
+                    "ALF-INVALID-FORMAT",
+                    vPtr + "/kind",
+                    target,
+                    "RuleVersion with kind='characteristic' cannot target a DimensionCellRead (WF-022)."));
+          }
           JsonNode innerAttr = target.path("attribute");
           if (!"AttributeReference".equals(innerAttr.path("node").asText(""))) {
             findings.add(
@@ -1309,6 +1406,35 @@ public final class PreflightChecker {
                     "Form anchor on rule target is outside this translator slice."));
           }
           String tKey = memberKey(target.path("subjectType").asText(""), target.path("attribute").asText(""));
+          if ("characteristic".equals(vKind)
+              && meta.attributeKeys.contains(tKey)
+              && !meta.characteristicKeys.contains(tKey)) {
+            findings.add(
+                errorWithSource(
+                    "ALF-INVALID-FORMAT",
+                    vPtr + "/kind",
+                    target,
+                    "RuleVersion with kind='characteristic' targets declared attribute '"
+                        + target.path("subjectType").asText("")
+                        + "."
+                        + target.path("attribute").asText("")
+                        + "' instead of a characteristic (WF-022)."));
+          } else if (("attribute".equals(vKind) || "initialisation".equals(vKind))
+              && meta.characteristicKeys.contains(tKey)
+              && !meta.attributeKeys.contains(tKey)) {
+            findings.add(
+                errorWithSource(
+                    "ALF-INVALID-FORMAT",
+                    vPtr + "/kind",
+                    target,
+                    "RuleVersion with kind='"
+                        + vKind
+                        + "' targets declared characteristic '"
+                        + target.path("subjectType").asText("")
+                        + "."
+                        + target.path("attribute").asText("")
+                        + "' instead of an attribute (WF-022)."));
+          }
           if (meta.attrDimensions.containsKey(tKey)) {
             findings.add(
                 errorWithSource(
