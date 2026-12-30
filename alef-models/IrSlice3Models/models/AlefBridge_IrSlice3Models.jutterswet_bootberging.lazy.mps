@@ -44,12 +44,12 @@
       <concept id="1024280404772184160" name="regelspraak.structure.OnderwerpRef" flags="ng" index="3yS1BT">
         <reference id="1024280404772185483" name="ref" index="3yS1Ki" />
       </concept>
-      <concept id="6774523643279607820" name="regelspraak.structure.RolSelector" flags="ng" index="ean_g" />
       <concept id="6747529342323205923" name="regelspraak.structure.Aggregatie" flags="ng" index="255MOc">
         <property id="6747529342323205935" name="initLeeg" index="255MO0" />
-        <property id="6747529342323205932" name="functie" index="255MO3" />
         <child id="2497851063083011247" name="lijst" index="3AjMFx" />
+        <property id="6747529342323205932" name="functie" index="255MO3" />
       </concept>
+      <concept id="6774523643279607820" name="regelspraak.structure.RolSelector" flags="ng" index="ean_g" />
     </language>
     <language id="8bc962c0-cb3c-49f0-aa03-23c3bc0304b0" name="testspraak">
       <concept id="1132091078824234268" name="testspraak.structure.TestGeval" flags="ng" index="210ffa" />
@@ -124,12 +124,6 @@
       <concept id="1788186806698835283" name="gegevensspraak.structure.Eenheid" flags="ng" index="PwxsY">
         <child id="1788186806698835695" name="numerator" index="Pwxi2" />
       </concept>
-      <concept id="6527873696160320768" name="gegevensspraak.structure.ObjectListLiteral" flags="ng" index="4PMua">
-        <child id="6527873696160320772" name="objects" index="4PMue" />
-      </concept>
-      <concept id="6527873696160320769" name="gegevensspraak.structure.ObjectReference" flags="ng" index="4PMub">
-        <reference id="6527873696160320825" name="object" index="4PMuN" />
-      </concept>
       <concept id="5491658850346352811" name="gegevensspraak.structure.FeitType" flags="ng" index="2mG0Cb">
         <child id="5491658850346352829" name="rollen" index="2mG0Ct" />
       </concept>
@@ -140,14 +134,20 @@
       <concept id="5970487230362917627" name="gegevensspraak.structure.EnumeratieType" flags="ng" index="2n4JhV">
         <child id="4145085948684469801" name="waarde" index="1niOIs" />
       </concept>
-      <concept id="37217438344640896" name="gegevensspraak.structure.Omrekenfactor" flags="ng" index="vvO2g">
-        <property id="37217438344640897" name="factor" index="vvO2h" />
-        <reference id="37217438344640899" name="basis" index="vvO2j" />
-      </concept>
       <concept id="1788186806698835724" name="gegevensspraak.structure.EenheidSysteem" flags="ng" index="Pwxlx" />
       <concept id="1788186806698835305" name="gegevensspraak.structure.BasisEenheid" flags="ng" index="Pwxs4">
         <property id="1788186806698835697" name="afkorting" index="Pwxis" />
         <child id="37217438344644908" name="omreken" index="vvV0W" />
+      </concept>
+      <concept id="6527873696160320768" name="gegevensspraak.structure.ObjectListLiteral" flags="ng" index="4PMua">
+        <child id="6527873696160320772" name="objects" index="4PMue" />
+      </concept>
+      <concept id="6527873696160320769" name="gegevensspraak.structure.ObjectReference" flags="ng" index="4PMub">
+        <reference id="6527873696160320825" name="object" index="4PMuN" />
+      </concept>
+      <concept id="37217438344640896" name="gegevensspraak.structure.Omrekenfactor" flags="ng" index="vvO2g">
+        <property id="37217438344640897" name="factor" index="vvO2h" />
+        <reference id="37217438344640899" name="basis" index="vvO2j" />
       </concept>
     </language>
     <language id="ceab5195-25ea-4f22-9b92-103b95ca8c0c" name="jetbrains.mps.lang.core">

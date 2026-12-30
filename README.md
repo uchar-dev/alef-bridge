@@ -99,7 +99,7 @@ ALEF is geen tekstparser, maar een **JetBrains MPS-projectional workbench**:
 
 | | |
 |---|---|
-| ALEF | commit `872b859537c55b4b324ee6f495bbbddc7ed2175c` (2026-07-02, "Remove unused old stuff"), in `ALEF_COMMIT` |
+| ALEF | commit `caccc990fded8ecd0b02a980485875f333f030f9` (v14.10.2, 2026-12-22, "#229: Use Dutch locale explicitly."), in `ALEF_COMMIT` |
 | MPS | 2025.1 (build 251.23774.423), `versionMPS.txt` van ALEF; het generieke zip van ALEF's Maven-repository (itemis) |
 | JBR | 21.0.6-b631.39, de versie uit ALEF's `alef-plugin-pom.xml`, voor linux-aarch64 of linux-x64 naar de architectuur |
 | itemis MPS-extensions | 2025.1.3226.9d3d593, via ALEF's Maven-build |

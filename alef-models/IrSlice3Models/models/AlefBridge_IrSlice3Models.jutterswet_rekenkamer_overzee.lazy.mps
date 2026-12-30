@@ -56,13 +56,13 @@
         <reference id="6747529342263116998" name="rolOfKenmerk" index="28I$VD" />
       </concept>
       <concept id="6774523643279607820" name="regelspraak.structure.RolSelector" flags="ng" index="ean_g" />
+      <concept id="1690542669507072390" name="regelspraak.structure.PlusExpressie" flags="ng" index="3aUx8v" />
       <concept id="7676270149288280326" name="regelspraak.structure.Ontkenbaar" flags="ngI" index="3iLdo1">
         <property id="7676270149288280327" name="ontkenning" index="3iLdo0" />
       </concept>
       <concept id="993564824856485635" name="regelspraak.structure.ObjectCreatie" flags="ng" index="2zbgrM">
         <child id="993564824857570148" name="init" index="2zfbal" />
       </concept>
-      <concept id="1690542669507072390" name="regelspraak.structure.PlusExpressie" flags="ng" index="3aUx8v" />
       <concept id="3534427357911017256" name="regelspraak.structure.EigenschapInitialisatie" flags="ng" index="21IqBs">
         <reference id="3534427357911017257" name="eigenschap" index="21IqBt" />
         <child id="3534427357911017259" name="waarde" index="21IqBv" />

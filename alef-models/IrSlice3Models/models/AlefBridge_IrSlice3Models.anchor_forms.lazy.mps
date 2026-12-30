@@ -65,32 +65,32 @@
       <concept id="6747529342263111880" name="regelspraak.structure.RolOfKenmerkCheck" flags="ng" index="28IzFB">
         <reference id="6747529342263116998" name="rolOfKenmerk" index="28I$VD" />
       </concept>
+      <concept id="6747529342323205923" name="regelspraak.structure.Aggregatie" flags="ng" index="255MOc">
+        <property id="6747529342323205935" name="initLeeg" index="255MO0" />
+        <child id="2497851063083011247" name="lijst" index="3AjMFx" />
+        <property id="6747529342323205932" name="functie" index="255MO3" />
+      </concept>
       <concept id="6774523643279607820" name="regelspraak.structure.RolSelector" flags="ng" index="ean_g" />
-      <concept id="7676270149288280326" name="regelspraak.structure.Ontkenbaar" flags="ngI" index="3iLdo1">
-        <property id="7676270149288280327" name="ontkenning" index="3iLdo0" />
-      </concept>
-      <concept id="1760893194706269227" name="regelspraak.structure.SubSelectie" flags="ng" index="3PGksG">
-        <child id="1760893194706278472" name="predicaat" index="3PGiHf" />
-        <child id="1760893194706275566" name="onderwerp" index="3PGjZD" />
-      </concept>
       <concept id="6747529342265147481" name="regelspraak.structure.SamengesteldPredicaat" flags="ng" index="28AkDQ">
         <child id="6747529342265147484" name="subconditie" index="28AkDN" />
         <child id="6747529342265147483" name="quant" index="28AkDO" />
+      </concept>
+      <concept id="7676270149288280326" name="regelspraak.structure.Ontkenbaar" flags="ngI" index="3iLdo1">
+        <property id="7676270149288280327" name="ontkenning" index="3iLdo0" />
       </concept>
       <concept id="1480463129961380548" name="regelspraak.structure.Subconditie" flags="ng" index="1wSDer">
         <child id="1480463129961380549" name="conditie" index="1wSDeq" />
       </concept>
       <concept id="1480463129962641080" name="regelspraak.structure.Alle" flags="ng" index="1wXXZB" />
-      <concept id="6747529342323205923" name="regelspraak.structure.Aggregatie" flags="ng" index="255MOc">
-        <property id="6747529342323205935" name="initLeeg" index="255MO0" />
-        <property id="6747529342323205932" name="functie" index="255MO3" />
-        <child id="2497851063083011247" name="lijst" index="3AjMFx" />
-      </concept>
+      <concept id="5128603206711845672" name="regelspraak.structure.DelenExpressie" flags="ng" index="3IOlpp" />
+      <concept id="6747529342263092400" name="regelspraak.structure.IsLeeg" flags="ng" index="28IuUv" />
       <concept id="1480463129962641110" name="regelspraak.structure.AantalQuantificatie" flags="ng" index="1wXXY9">
         <property id="1480463129962641111" name="aantal" index="1wXXY8" />
       </concept>
-      <concept id="5128603206711845672" name="regelspraak.structure.DelenExpressie" flags="ng" index="3IOlpp" />
-      <concept id="6747529342263092400" name="regelspraak.structure.IsLeeg" flags="ng" index="28IuUv" />
+      <concept id="1760893194706269227" name="regelspraak.structure.SubSelectie" flags="ng" index="3PGksG">
+        <child id="1760893194706278472" name="predicaat" index="3PGiHf" />
+        <child id="1760893194706275566" name="onderwerp" index="3PGjZD" />
+      </concept>
     </language>
     <language id="8bc962c0-cb3c-49f0-aa03-23c3bc0304b0" name="testspraak">
       <concept id="1132091078824234268" name="testspraak.structure.TestGeval" flags="ng" index="210ffa" />
@@ -165,18 +165,18 @@
       <concept id="5917060184181247365" name="gegevensspraak.structure.DatumTijdType" flags="ng" index="1EDDdA">
         <property id="5917060184181247410" name="granulariteit" index="1EDDdh" />
       </concept>
-      <concept id="6527873696160320768" name="gegevensspraak.structure.ObjectListLiteral" flags="ng" index="4PMua">
-        <child id="6527873696160320772" name="objects" index="4PMue" />
-      </concept>
-      <concept id="6527873696160320769" name="gegevensspraak.structure.ObjectReference" flags="ng" index="4PMub">
-        <reference id="6527873696160320825" name="object" index="4PMuN" />
-      </concept>
       <concept id="5491658850346352811" name="gegevensspraak.structure.FeitType" flags="ng" index="2mG0Cb">
         <child id="5491658850346352829" name="rollen" index="2mG0Ct" />
       </concept>
       <concept id="5491658850346352820" name="gegevensspraak.structure.Rol" flags="ng" index="2mG0Ck">
         <property id="6528193855467705353" name="single" index="u$DAK" />
         <reference id="4170820228911721549" name="objectType" index="1fE_qF" />
+      </concept>
+      <concept id="6527873696160320768" name="gegevensspraak.structure.ObjectListLiteral" flags="ng" index="4PMua">
+        <child id="6527873696160320772" name="objects" index="4PMue" />
+      </concept>
+      <concept id="6527873696160320769" name="gegevensspraak.structure.ObjectReference" flags="ng" index="4PMub">
+        <reference id="6527873696160320825" name="object" index="4PMuN" />
       </concept>
     </language>
     <language id="ceab5195-25ea-4f22-9b92-103b95ca8c0c" name="jetbrains.mps.lang.core">

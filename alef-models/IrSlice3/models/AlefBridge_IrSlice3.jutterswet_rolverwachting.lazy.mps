@@ -60,14 +60,14 @@
       <concept id="6747529342263111880" name="regelspraak.structure.RolOfKenmerkCheck" flags="ng" index="28IzFB">
         <reference id="6747529342263116998" name="rolOfKenmerk" index="28I$VD" />
       </concept>
+      <concept id="6747529342323205923" name="regelspraak.structure.Aggregatie" flags="ng" index="255MOc">
+        <property id="6747529342323205935" name="initLeeg" index="255MO0" />
+        <child id="2497851063083011247" name="lijst" index="3AjMFx" />
+        <property id="6747529342323205932" name="functie" index="255MO3" />
+      </concept>
       <concept id="6774523643279607820" name="regelspraak.structure.RolSelector" flags="ng" index="ean_g" />
       <concept id="993564824856485635" name="regelspraak.structure.ObjectCreatie" flags="ng" index="2zbgrM">
         <child id="993564824857570148" name="init" index="2zfbal" />
-      </concept>
-      <concept id="6747529342323205923" name="regelspraak.structure.Aggregatie" flags="ng" index="255MOc">
-        <property id="6747529342323205935" name="initLeeg" index="255MO0" />
-        <property id="6747529342323205932" name="functie" index="255MO3" />
-        <child id="2497851063083011247" name="lijst" index="3AjMFx" />
       </concept>
       <concept id="993564824857576101" name="regelspraak.structure.FeitCreatie" flags="ng" index="2zf5Hk">
         <child id="993564824857589749" name="ander" index="2zf6S4" />
@@ -148,12 +148,6 @@
         <property id="4697074533531324626" name="waarde" index="2Jx4MO" />
       </concept>
       <concept id="5917060184181965945" name="gegevensspraak.structure.NumeriekeLiteral" flags="ng" index="1EQTEq" />
-      <concept id="6527873696160320768" name="gegevensspraak.structure.ObjectListLiteral" flags="ng" index="4PMua">
-        <child id="6527873696160320772" name="objects" index="4PMue" />
-      </concept>
-      <concept id="6527873696160320769" name="gegevensspraak.structure.ObjectReference" flags="ng" index="4PMub">
-        <reference id="6527873696160320825" name="object" index="4PMuN" />
-      </concept>
       <concept id="5491658850346352811" name="gegevensspraak.structure.FeitType" flags="ng" index="2mG0Cb">
         <child id="5491658850346352829" name="rollen" index="2mG0Ct" />
         <property id="6784335645459404561" name="wederkerig" index="16xxD2" />
@@ -162,9 +156,15 @@
         <property id="6528193855467705353" name="single" index="u$DAK" />
         <reference id="4170820228911721549" name="objectType" index="1fE_qF" />
       </concept>
-      <concept id="8878823228840241647" name="gegevensspraak.structure.TekstType" flags="ng" index="THod0" />
       <concept id="4697074533531412717" name="gegevensspraak.structure.TekstLiteral" flags="ng" index="2JwNib">
         <property id="4697074533531412721" name="waarde" index="2JwNin" />
+      </concept>
+      <concept id="8878823228840241647" name="gegevensspraak.structure.TekstType" flags="ng" index="THod0" />
+      <concept id="6527873696160320768" name="gegevensspraak.structure.ObjectListLiteral" flags="ng" index="4PMua">
+        <child id="6527873696160320772" name="objects" index="4PMue" />
+      </concept>
+      <concept id="6527873696160320769" name="gegevensspraak.structure.ObjectReference" flags="ng" index="4PMub">
+        <reference id="6527873696160320825" name="object" index="4PMuN" />
       </concept>
     </language>
     <language id="ceab5195-25ea-4f22-9b92-103b95ca8c0c" name="jetbrains.mps.lang.core">

@@ -56,18 +56,18 @@
         <child id="6747529342265147484" name="subconditie" index="28AkDN" />
         <child id="6747529342265147483" name="quant" index="28AkDO" />
       </concept>
-      <concept id="1480463129961380548" name="regelspraak.structure.Subconditie" flags="ng" index="1wSDer">
-        <child id="1480463129961380549" name="conditie" index="1wSDeq" />
-      </concept>
-      <concept id="6747529342261866296" name="regelspraak.structure.ConsistentieRegel" flags="ng" index="28FMkn">
-        <child id="6747529342261867287" name="criterium" index="28FN$S" />
-      </concept>
       <concept id="5696347358796946095" name="regelspraak.structure.SamengesteldeVoorwaarde" flags="ng" index="19nIsh">
         <child id="5696347358796946096" name="predicaat" index="19nIse" />
       </concept>
+      <concept id="1480463129961380548" name="regelspraak.structure.Subconditie" flags="ng" index="1wSDer">
+        <child id="1480463129961380549" name="conditie" index="1wSDeq" />
+      </concept>
       <concept id="1480463129962641110" name="regelspraak.structure.AantalQuantificatie" flags="ng" index="1wXXY9">
-        <property id="1788741318545595813" name="conditie" index="2uaVX_" />
         <property id="1480463129962641111" name="aantal" index="1wXXY8" />
+        <property id="1788741318545595813" name="conditie" index="2uaVX_" />
+      </concept>
+      <concept id="6747529342261866296" name="regelspraak.structure.ConsistentieRegel" flags="ng" index="28FMkn">
+        <child id="6747529342261867287" name="criterium" index="28FN$S" />
       </concept>
       <concept id="2978867917518443727" name="regelspraak.structure.Geen" flags="ng" index="2Laohp" />
     </language>
@@ -77,9 +77,9 @@
         <reference id="6527873696160725158" name="type" index="4Oh8G" />
         <reference id="1509793566137291853" name="instantie" index="3teO_M" />
         <child id="6527873696160725081" name="uitvoer" index="4Ohbj" />
-        <property id="6744974776274785194" name="isGeneriekConsistent" index="3bjIlS" />
         <property id="6744974776274785192" name="generiekeConsistentieCheck" index="3bjIlU" />
         <child id="2317534982087919137" name="consistent" index="2LNsZC" />
+        <property id="6744974776274785194" name="isGeneriekConsistent" index="3bjIlS" />
         <child id="5800943020117820044" name="inconsistent" index="1WTDhX" />
       </concept>
       <concept id="6527873696160724962" name="testspraak.structure.Instantie" flags="ng" index="4OhPC">

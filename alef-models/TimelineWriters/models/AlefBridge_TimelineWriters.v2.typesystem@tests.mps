@@ -4,7 +4,7 @@
   <languages>
     <use id="8585453e-6bfb-4d80-98de-b16074f1d86c" name="jetbrains.mps.lang.test" version="6" />
     <use id="f61473f9-130f-42f6-b98d-6c438812c2f6" name="jetbrains.mps.baseLanguage.unitTest" version="1" />
-    <use id="7bbaf860-5f96-44b4-9731-6e00ae137ece" name="regelspraak" version="29" />
+    <use id="7bbaf860-5f96-44b4-9731-6e00ae137ece" name="regelspraak" version="30" />
     <use id="299845ab-8a41-470d-b76f-9736f9b49925" name="regelspraak.tijd" version="7" />
     <use id="471364db-8078-4933-b2ef-88232bfa34fc" name="gegevensspraak" version="19" />
     <use id="c40e126b-a0e9-42bb-b903-9b5fd0b050d2" name="gegevensspraak.tijd" version="4" />
@@ -12,7 +12,7 @@
     <use id="c7fb639f-be78-4307-89b0-b5959c3fa8c8" name="jetbrains.mps.lang.text" version="0" />
     <use id="7b05b09e-3ac1-4a27-83e2-e4e1a5f17cf3" name="beslistabelspraak" version="2" />
     <use id="75b1dcc9-4d65-4537-bd22-03b6cf247f5f" name="testspraak.tijd" version="0" />
-    <use id="8bc962c0-cb3c-49f0-aa03-23c3bc0304b0" name="testspraak" version="23" />
+    <use id="8bc962c0-cb3c-49f0-aa03-23c3bc0304b0" name="testspraak" version="24" />
   </languages>
   <imports>
     <import index="ykqi" ref="r:c71b9efb-c880-476d-a07a-2493b4c1967f(gegevensspraak.base)" implicit="true" />
@@ -68,9 +68,12 @@
         <child id="6395925451733748127" name="aandeel" index="3CIERg" />
       </concept>
       <concept id="462670810444409441" name="regelspraak.structure.Verdeling" flags="ng" index="2u49r7">
-        <child id="462670810444409444" name="rest" index="2u49r2" />
         <child id="462670810444409445" name="ontvanger" index="2u49r3" />
-        <child id="462670810444409442" name="verdeelBedrag" index="2u49r4" />
+        <child id="4737161987634769871" name="verdeler" index="3HMuxP" />
+      </concept>
+      <concept id="4737161987634667387" name="regelspraak.structure.Verdeler" flags="ng" index="3HNPz1">
+        <child id="4737161987634667417" name="teVerdelen" index="3HNPwz" />
+        <child id="2967131778623975555" name="rest" index="3VyISy" />
       </concept>
     </language>
     <language id="471364db-8078-4933-b2ef-88232bfa34fc" name="gegevensspraak">
@@ -193,56 +196,58 @@
       </node>
     </node>
   </node>
-  <node concept="1lH9Xt" id="eheIXI40J">
+  <node concept="1lH9Xt" id="eheIXI40K">
     <property role="TrG5h" value="typesystem_v2" />
     <property role="3DII0k" value="2hh8MJdVwqX/command" />
-    <node concept="1qefOq" id="eheIXI40I" role="1SKRRt">
-      <node concept="2bQVlO" id="eheIXI40H" role="1qenE9">
+    <node concept="1qefOq" id="eheIXI40J" role="1SKRRt">
+      <node concept="2bQVlO" id="eheIXI40I" role="1qenE9">
         <property role="TrG5h" value="v2 typesystem" />
-        <node concept="1HSql3" id="eheIXI40E" role="1HSqhF">
+        <node concept="1HSql3" id="eheIXI40F" role="1HSqhF">
           <property role="TrG5h" value="verdeel de vangst" />
-          <node concept="1wO7pt" id="eheIXI40D" role="kiesI">
-            <node concept="2boe1W" id="eheIXI40B" role="1wO7pp">
-              <node concept="2u49r7" id="eheIXI40A" role="1wO7i6">
-                <node concept="3_mHL5" id="eheIXI40p" role="2u49r4">
-                  <node concept="c2t0s" id="eheIXI40o" role="eaaoM">
-                    <ref role="Qu8KH" node="eheIXI406" resolve="vangst" />
+          <node concept="1wO7pt" id="eheIXI40E" role="kiesI">
+            <node concept="2boe1W" id="eheIXI40C" role="1wO7pp">
+              <node concept="2u49r7" id="eheIXI40B" role="1wO7i6">
+                <node concept="3HNPz1" id="eheIXI40t" role="3HMuxP">
+                  <node concept="3_mHL5" id="eheIXI40p" role="3HNPwz">
+                    <node concept="c2t0s" id="eheIXI40o" role="eaaoM">
+                      <ref role="Qu8KH" node="eheIXI406" resolve="vangst" />
+                    </node>
+                    <node concept="3_kdyS" id="eheIXI40n" role="pQQuc">
+                      <ref role="Qu8KH" node="eheIXI40c" resolve="Jutter" />
+                    </node>
                   </node>
-                  <node concept="3_kdyS" id="eheIXI40n" role="pQQuc">
-                    <ref role="Qu8KH" node="eheIXI40c" resolve="Jutter" />
+                  <node concept="3_mHL5" id="eheIXI40s" role="3VyISy">
+                    <node concept="c2t0s" id="eheIXI40r" role="eaaoM">
+                      <ref role="Qu8KH" node="eheIXI40b" resolve="restant" />
+                    </node>
+                    <node concept="3yS1BT" id="eheIXI40q" role="pQQuc">
+                      <ref role="3yS1Ki" node="eheIXI40n" resolve="Jutter" />
+                    </node>
                   </node>
                 </node>
-                <node concept="3_mHL5" id="eheIXI40s" role="2u49r2">
-                  <node concept="c2t0s" id="eheIXI40r" role="eaaoM">
-                    <ref role="Qu8KH" node="eheIXI40b" resolve="restant" />
-                  </node>
-                  <node concept="3yS1BT" id="eheIXI40q" role="pQQuc">
-                    <ref role="3yS1Ki" node="eheIXI40n" resolve="Jutter" />
-                  </node>
-                </node>
-                <node concept="2u49r1" id="eheIXI40z" role="2u49r3">
-                  <node concept="3_mHL5" id="eheIXI40x" role="3CIERg">
-                    <node concept="c2t0s" id="eheIXI40w" role="eaaoM">
+                <node concept="2u49r1" id="eheIXI40A" role="2u49r3">
+                  <node concept="3_mHL5" id="eheIXI40y" role="3CIERg">
+                    <node concept="c2t0s" id="eheIXI40x" role="eaaoM">
                       <ref role="Qu8KH" node="eheIXI40h" resolve="aandeel" />
                     </node>
-                    <node concept="3_mHL5" id="eheIXI40v" role="pQQuc">
-                      <node concept="ean_g" id="eheIXI40t" role="eaaoM">
+                    <node concept="3_mHL5" id="eheIXI40w" role="pQQuc">
+                      <node concept="ean_g" id="eheIXI40u" role="eaaoM">
                         <ref role="Qu8KH" node="eheIXI40k" resolve="berger" />
                       </node>
-                      <node concept="3yS1BT" id="eheIXI40u" role="pQQuc">
+                      <node concept="3yS1BT" id="eheIXI40v" role="pQQuc">
                         <ref role="3yS1Ki" node="eheIXI40n" resolve="Jutter" />
                       </node>
                     </node>
                   </node>
-                  <node concept="23ogZD" id="eheIXI40y" role="23ogZ$" />
+                  <node concept="23ogZD" id="eheIXI40z" role="23ogZ$" />
                 </node>
               </node>
             </node>
-            <node concept="2ljwA5" id="eheIXI40C" role="1nvPAL" />
+            <node concept="2ljwA5" id="eheIXI40D" role="1nvPAL" />
           </node>
         </node>
-        <node concept="7CXmI" id="eheIXI40G" role="lGtFl">
-          <node concept="7OXhh" id="eheIXI40F" role="7EUXB">
+        <node concept="7CXmI" id="eheIXI40H" role="lGtFl">
+          <node concept="7OXhh" id="eheIXI40G" role="7EUXB">
             <property role="GvXf4" value="true" />
           </node>
         </node>

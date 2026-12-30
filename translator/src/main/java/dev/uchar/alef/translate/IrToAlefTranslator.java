@@ -813,7 +813,7 @@ public final class IrToAlefTranslator {
       }
 
       // Synthetic write-only remainder sink attributes for Allocations omitting remainderAttribute
-      // (ALEF's Verdeling.rest child has mandatory cardinality 1)
+      // (ALEF's Verdeler.rest child has mandatory cardinality 1)
       for (AllocRestSinkKey sk : allocRestSinks) {
         if (!normIdent(otName).equals(normIdent(sk.sourceOt()))) {
           continue;
@@ -2345,7 +2345,7 @@ public final class IrToAlefTranslator {
         m.node(
             vKey + "/stmt/act/bedrag",
             "Selectie",
-            "Verdeling.verdeelBedrag",
+            "Verdeler.teVerdelen",
             null,
             null,
             null,
@@ -2360,18 +2360,15 @@ public final class IrToAlefTranslator {
                     null),
                 univ));
 
-    List<MpsNode> verdelingChildren = new ArrayList<>();
-    verdelingChildren.add(verdeelBedrag);
-
     MpsNode remAttr =
         v.hasNonNull("remainderAttribute")
             ? idx.attributes.get(memberKey(srcOt, v.get("remainderAttribute").asText()))
             : idx.allocRestSinkAttrs.get(new AllocRestSinkKey(rawSrcOt, srcAttrName, allocName));
-    verdelingChildren.add(
+    MpsNode restNode =
         m.node(
             vKey + "/stmt/act/rest",
             "Selectie",
-            "Verdeling.rest",
+            "Verdeler.rest",
             null,
             null,
             null,
@@ -2391,7 +2388,18 @@ public final class IrToAlefTranslator {
                     null,
                     Map.of("OnderwerpRef.ref", univ),
                     null,
-                    null))));
+                    null)));
+
+    List<MpsNode> verdelingChildren = new ArrayList<>();
+    verdelingChildren.add(
+        m.node(
+            vKey + "/stmt/act/verdeler",
+            "Verdeler",
+            "Verdeling.verdeler",
+            null,
+            null,
+            null,
+            List.of(verdeelBedrag, restNode)));
 
     String decStr =
         v.hasNonNull("roundingDecimals") ? String.valueOf(v.get("roundingDecimals").asInt()) : "-1";

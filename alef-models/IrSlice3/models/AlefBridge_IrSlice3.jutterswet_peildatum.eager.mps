@@ -44,8 +44,8 @@
       </concept>
       <concept id="6747529342323205923" name="regelspraak.structure.Aggregatie" flags="ng" index="255MOc">
         <property id="6747529342323205935" name="initLeeg" index="255MO0" />
-        <property id="6747529342323205932" name="functie" index="255MO3" />
         <child id="2497851063083011247" name="lijst" index="3AjMFx" />
+        <property id="6747529342323205932" name="functie" index="255MO3" />
       </concept>
     </language>
     <language id="8bc962c0-cb3c-49f0-aa03-23c3bc0304b0" name="testspraak">

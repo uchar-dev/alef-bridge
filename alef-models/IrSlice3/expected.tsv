@@ -609,9 +609,9 @@ jutterswet-rangdeling	case	J4	toegewezen capaciteit		lazy	interpreter	fout	0
 jutterswet-rangdeling	case	J4	toegewezen capaciteit		lazy	generated	fout	0
 jutterswet-rangdeling	case	K1	restcapaciteit		lazy	interpreter	fout	0
 jutterswet-rangdeling	case	K1	restcapaciteit		lazy	generated	fout	0
-jutterswet-rangdeling	case2-lege-pot	J1	toegewezen capaciteit		lazy	interpreter	fout	leeg
-jutterswet-rangdeling	case2-lege-pot	J1	toegewezen capaciteit		lazy	generated	leeg	leeg
-jutterswet-rangdeling	case2-lege-pot	K1	restcapaciteit		lazy	interpreter	fout	leeg
+jutterswet-rangdeling	case2-lege-pot	J1	toegewezen capaciteit		lazy	interpreter	0	leeg
+jutterswet-rangdeling	case2-lege-pot	J1	toegewezen capaciteit		lazy	generated	0	leeg
+jutterswet-rangdeling	case2-lege-pot	K1	restcapaciteit		lazy	interpreter	leeg	leeg
 jutterswet-rangdeling	case2-lege-pot	K1	restcapaciteit		lazy	generated	leeg	leeg
 jutterswet-rangdeling	case2-lege-pot	J5	toegewezen capaciteit		lazy	interpreter	30	30
 jutterswet-rangdeling	case2-lege-pot	J5	toegewezen capaciteit		lazy	generated	30	30
@@ -619,12 +619,12 @@ jutterswet-rangdeling	case2-lege-pot	J6	toegewezen capaciteit		lazy	interpreter	
 jutterswet-rangdeling	case2-lege-pot	J6	toegewezen capaciteit		lazy	generated	30	30
 jutterswet-rangdeling	case2-lege-pot	K2	restcapaciteit		lazy	interpreter	0	0
 jutterswet-rangdeling	case2-lege-pot	K2	restcapaciteit		lazy	generated	0	0
-jutterswet-rangdeling	case3-negatieve-pot	J1	toegewezen capaciteit		lazy	interpreter	fout	0
-jutterswet-rangdeling	case3-negatieve-pot	J1	toegewezen capaciteit		lazy	generated	fout	0
-jutterswet-rangdeling	case3-negatieve-pot	J2	toegewezen capaciteit		lazy	interpreter	fout	0
-jutterswet-rangdeling	case3-negatieve-pot	J2	toegewezen capaciteit		lazy	generated	fout	0
-jutterswet-rangdeling	case3-negatieve-pot	K1	restcapaciteit		lazy	interpreter	fout	-50
-jutterswet-rangdeling	case3-negatieve-pot	K1	restcapaciteit		lazy	generated	0	-50
+jutterswet-rangdeling	case3-negatieve-pot	J1	toegewezen capaciteit		lazy	interpreter	0	0
+jutterswet-rangdeling	case3-negatieve-pot	J1	toegewezen capaciteit		lazy	generated	0	0
+jutterswet-rangdeling	case3-negatieve-pot	J2	toegewezen capaciteit		lazy	interpreter	0	0
+jutterswet-rangdeling	case3-negatieve-pot	J2	toegewezen capaciteit		lazy	generated	0	0
+jutterswet-rangdeling	case3-negatieve-pot	K1	restcapaciteit		lazy	interpreter	-50	-50
+jutterswet-rangdeling	case3-negatieve-pot	K1	restcapaciteit		lazy	generated	-50	-50
 jutterswet-rangdeling	case	J1	toegewezen capaciteit		eager	interpreter	fout	50
 jutterswet-rangdeling	case	J1	toegewezen capaciteit		eager	generated	fout	50
 jutterswet-rangdeling	case	J2	toegewezen capaciteit		eager	interpreter	fout	50
@@ -635,22 +635,22 @@ jutterswet-rangdeling	case	J4	toegewezen capaciteit		eager	interpreter	fout	0
 jutterswet-rangdeling	case	J4	toegewezen capaciteit		eager	generated	fout	0
 jutterswet-rangdeling	case	K1	restcapaciteit		eager	interpreter	fout	0
 jutterswet-rangdeling	case	K1	restcapaciteit		eager	generated	fout	0
-jutterswet-rangdeling	case2-lege-pot	J1	toegewezen capaciteit		eager	interpreter	fout	leeg
-jutterswet-rangdeling	case2-lege-pot	J1	toegewezen capaciteit		eager	generated	leeg	leeg
-jutterswet-rangdeling	case2-lege-pot	K1	restcapaciteit		eager	interpreter	fout	leeg
+jutterswet-rangdeling	case2-lege-pot	J1	toegewezen capaciteit		eager	interpreter	0	leeg
+jutterswet-rangdeling	case2-lege-pot	J1	toegewezen capaciteit		eager	generated	0	leeg
+jutterswet-rangdeling	case2-lege-pot	K1	restcapaciteit		eager	interpreter	leeg	leeg
 jutterswet-rangdeling	case2-lege-pot	K1	restcapaciteit		eager	generated	leeg	leeg
-jutterswet-rangdeling	case2-lege-pot	J5	toegewezen capaciteit		eager	interpreter	fout	30
+jutterswet-rangdeling	case2-lege-pot	J5	toegewezen capaciteit		eager	interpreter	30	30
 jutterswet-rangdeling	case2-lege-pot	J5	toegewezen capaciteit		eager	generated	30	30
-jutterswet-rangdeling	case2-lege-pot	J6	toegewezen capaciteit		eager	interpreter	fout	30
+jutterswet-rangdeling	case2-lege-pot	J6	toegewezen capaciteit		eager	interpreter	30	30
 jutterswet-rangdeling	case2-lege-pot	J6	toegewezen capaciteit		eager	generated	30	30
-jutterswet-rangdeling	case2-lege-pot	K2	restcapaciteit		eager	interpreter	fout	0
+jutterswet-rangdeling	case2-lege-pot	K2	restcapaciteit		eager	interpreter	0	0
 jutterswet-rangdeling	case2-lege-pot	K2	restcapaciteit		eager	generated	0	0
-jutterswet-rangdeling	case3-negatieve-pot	J1	toegewezen capaciteit		eager	interpreter	fout	0
-jutterswet-rangdeling	case3-negatieve-pot	J1	toegewezen capaciteit		eager	generated	fout	0
-jutterswet-rangdeling	case3-negatieve-pot	J2	toegewezen capaciteit		eager	interpreter	fout	0
-jutterswet-rangdeling	case3-negatieve-pot	J2	toegewezen capaciteit		eager	generated	fout	0
-jutterswet-rangdeling	case3-negatieve-pot	K1	restcapaciteit		eager	interpreter	fout	-50
-jutterswet-rangdeling	case3-negatieve-pot	K1	restcapaciteit		eager	generated	0	-50
+jutterswet-rangdeling	case3-negatieve-pot	J1	toegewezen capaciteit		eager	interpreter	0	0
+jutterswet-rangdeling	case3-negatieve-pot	J1	toegewezen capaciteit		eager	generated	0	0
+jutterswet-rangdeling	case3-negatieve-pot	J2	toegewezen capaciteit		eager	interpreter	0	0
+jutterswet-rangdeling	case3-negatieve-pot	J2	toegewezen capaciteit		eager	generated	0	0
+jutterswet-rangdeling	case3-negatieve-pot	K1	restcapaciteit		eager	interpreter	-50	-50
+jutterswet-rangdeling	case3-negatieve-pot	K1	restcapaciteit		eager	generated	-50	-50
 jutterswet-mastsein	case	M1	seinaantal		lazy	interpreter	3	3
 jutterswet-mastsein	case	M1	seinaantal		lazy	generated	3	3
 jutterswet-mastsein	case	V1	vakseinaantal		lazy	interpreter	2	2

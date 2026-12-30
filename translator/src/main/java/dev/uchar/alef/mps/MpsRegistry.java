@@ -50,7 +50,7 @@ public final class MpsRegistry {
           "solutions/ALEF_Testen/models/ALEF_Testen.ALEF4624.mps",
           "solutions/ALEF_Testen/models/ALEF_Testen.RekenenEnVergelijkenMetLeeg.mps",
           "solutions/ALEF_Testen/models/ALEF_Testen.RegelsMetdagsoorten.mps",
-          "solutions/ALEF_Testen/models/ALEF_Testen.dagsoortdefinities.mps",
+          "solutions/ALEF_Testen/models/ALEF_Testen.dagsoortdefinities_ALEFS88.mps",
           "solutions/ALEF_Testen/models/ALEF_Testen.eenheden.mps",
           "solutions/ALEF_Testen/models/ALEF_Testen.eenheden@tests.mps",
           "solutions/ALEF_Testen/models/ALEF_Testen.gegevens.mps",

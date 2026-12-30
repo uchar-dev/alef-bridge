@@ -63,8 +63,8 @@
       </concept>
       <concept id="1480463129962641080" name="regelspraak.structure.Alle" flags="ng" index="1wXXZB" />
       <concept id="1480463129962641110" name="regelspraak.structure.AantalQuantificatie" flags="ng" index="1wXXY9">
-        <property id="1788741318545595813" name="conditie" index="2uaVX_" />
         <property id="1480463129962641111" name="aantal" index="1wXXY8" />
+        <property id="1788741318545595813" name="conditie" index="2uaVX_" />
       </concept>
     </language>
     <language id="8bc962c0-cb3c-49f0-aa03-23c3bc0304b0" name="testspraak">
@@ -138,18 +138,18 @@
         <property id="4697074533531324626" name="waarde" index="2Jx4MO" />
       </concept>
       <concept id="5917060184181965945" name="gegevensspraak.structure.NumeriekeLiteral" flags="ng" index="1EQTEq" />
-      <concept id="6527873696160320768" name="gegevensspraak.structure.ObjectListLiteral" flags="ng" index="4PMua">
-        <child id="6527873696160320772" name="objects" index="4PMue" />
-      </concept>
-      <concept id="6527873696160320769" name="gegevensspraak.structure.ObjectReference" flags="ng" index="4PMub">
-        <reference id="6527873696160320825" name="object" index="4PMuN" />
-      </concept>
       <concept id="5491658850346352811" name="gegevensspraak.structure.FeitType" flags="ng" index="2mG0Cb">
         <child id="5491658850346352829" name="rollen" index="2mG0Ct" />
       </concept>
       <concept id="5491658850346352820" name="gegevensspraak.structure.Rol" flags="ng" index="2mG0Ck">
         <property id="6528193855467705353" name="single" index="u$DAK" />
         <reference id="4170820228911721549" name="objectType" index="1fE_qF" />
+      </concept>
+      <concept id="6527873696160320768" name="gegevensspraak.structure.ObjectListLiteral" flags="ng" index="4PMua">
+        <child id="6527873696160320772" name="objects" index="4PMue" />
+      </concept>
+      <concept id="6527873696160320769" name="gegevensspraak.structure.ObjectReference" flags="ng" index="4PMub">
+        <reference id="6527873696160320825" name="object" index="4PMuN" />
       </concept>
     </language>
     <language id="ceab5195-25ea-4f22-9b92-103b95ca8c0c" name="jetbrains.mps.lang.core">

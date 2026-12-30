@@ -228,9 +228,10 @@ def rules(m, spec, ns):
                                  window(m, w[2])))
     elif kind == "allocation":
         univ = m.node("UnivOnderwerp", "ISelectie.object", refs={"Onderwerp.base": ns["Jutter"]})
-        amount = m.node("Selectie", "Verdeling.verdeelBedrag", children=[
+        amount = m.node("Selectie", "Verdeler.teVerdelen", children=[
             m.node("AttribuutSelector", "ISelectie.selector", refs={"Onderwerp.base": ns["vangst"]}), univ])
-        rest = wm.select(m, "Verdeling.rest", ns["restant"], subject_node=univ)[0]
+        rest = wm.select(m, "Verdeler.rest", ns["restant"], subject_node=univ)[0]
+        verdeler = m.node("Verdeler", "Verdeling.verdeler", children=[amount, rest])
         recipients = m.node("Selectie", "ISelectie.object", children=[
             m.node("RolSelector", "ISelectie.selector", refs={"Onderwerp.base": ns["berger"]}),
             m.node("OnderwerpRef", "ISelectie.object", refs={"OnderwerpRef.ref": univ})])
@@ -239,7 +240,7 @@ def rules(m, spec, ns):
         recipient = m.node("Ontvanger", "Verdeling.ontvanger", children=[
             share, m.node("Afronding", "Ontvanger.afronding")])
         out.append(regel_node(m, "verdeel de vangst", [
-            m.node("Verdeling", "ActieIndienVoorwaarde.actie", children=[amount, rest, recipient])]))
+            m.node("Verdeling", "ActieIndienVoorwaarde.actie", children=[verdeler, recipient])]))
     else:
         univ = m.node("UnivOnderwerp", "ISelectie.object", refs={"Onderwerp.base": ns["Jutter"]})
         if spec["value"] == "strandloon":

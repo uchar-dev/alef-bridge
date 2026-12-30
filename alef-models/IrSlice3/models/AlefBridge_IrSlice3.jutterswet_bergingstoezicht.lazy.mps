@@ -44,10 +44,14 @@
       <concept id="1024280404772184160" name="regelspraak.structure.OnderwerpRef" flags="ng" index="3yS1BT">
         <reference id="1024280404772185483" name="ref" index="3yS1Ki" />
       </concept>
+      <concept id="6747529342323205923" name="regelspraak.structure.Aggregatie" flags="ng" index="255MOc">
+        <property id="6747529342323205935" name="initLeeg" index="255MO0" />
+        <child id="2497851063083011247" name="lijst" index="3AjMFx" />
+      </concept>
+      <concept id="6774523643279607820" name="regelspraak.structure.RolSelector" flags="ng" index="ean_g" />
       <concept id="9068608409355101349" name="regelspraak.structure.Afronding" flags="ng" index="23ogZD">
         <property id="9068608409355101350" name="decimalen" index="23ogZE" />
       </concept>
-      <concept id="6774523643279607820" name="regelspraak.structure.RolSelector" flags="ng" index="ean_g" />
       <concept id="462670810444409447" name="regelspraak.structure.Ontvanger" flags="ng" index="2u49r1">
         <child id="9068608409355101352" name="afronding" index="23ogZ$" />
         <child id="6395925451733748127" name="aandeel" index="3CIERg" />
@@ -55,13 +59,12 @@
         <property id="6395925451719336204" name="decimalen" index="3RnCl3" />
       </concept>
       <concept id="462670810444409441" name="regelspraak.structure.Verdeling" flags="ng" index="2u49r7">
-        <child id="462670810444409444" name="rest" index="2u49r2" />
         <child id="462670810444409445" name="ontvanger" index="2u49r3" />
-        <child id="462670810444409442" name="verdeelBedrag" index="2u49r4" />
+        <child id="4737161987634769871" name="verdeler" index="3HMuxP" />
       </concept>
-      <concept id="6747529342323205923" name="regelspraak.structure.Aggregatie" flags="ng" index="255MOc">
-        <property id="6747529342323205935" name="initLeeg" index="255MO0" />
-        <child id="2497851063083011247" name="lijst" index="3AjMFx" />
+      <concept id="4737161987634667387" name="regelspraak.structure.Verdeler" flags="ng" index="3HNPz1">
+        <child id="4737161987634667417" name="teVerdelen" index="3HNPwz" />
+        <child id="2967131778623975555" name="rest" index="3VyISy" />
       </concept>
     </language>
     <language id="8bc962c0-cb3c-49f0-aa03-23c3bc0304b0" name="testspraak">
@@ -129,18 +132,18 @@
         <property id="3257175120318322318" name="decimalen" index="3GST$d" />
       </concept>
       <concept id="5917060184181965945" name="gegevensspraak.structure.NumeriekeLiteral" flags="ng" index="1EQTEq" />
-      <concept id="6527873696160320768" name="gegevensspraak.structure.ObjectListLiteral" flags="ng" index="4PMua">
-        <child id="6527873696160320772" name="objects" index="4PMue" />
-      </concept>
-      <concept id="6527873696160320769" name="gegevensspraak.structure.ObjectReference" flags="ng" index="4PMub">
-        <reference id="6527873696160320825" name="object" index="4PMuN" />
-      </concept>
       <concept id="5491658850346352811" name="gegevensspraak.structure.FeitType" flags="ng" index="2mG0Cb">
         <child id="5491658850346352829" name="rollen" index="2mG0Ct" />
       </concept>
       <concept id="5491658850346352820" name="gegevensspraak.structure.Rol" flags="ng" index="2mG0Ck">
         <property id="6528193855467705353" name="single" index="u$DAK" />
         <reference id="4170820228911721549" name="objectType" index="1fE_qF" />
+      </concept>
+      <concept id="6527873696160320768" name="gegevensspraak.structure.ObjectListLiteral" flags="ng" index="4PMua">
+        <child id="6527873696160320772" name="objects" index="4PMue" />
+      </concept>
+      <concept id="6527873696160320769" name="gegevensspraak.structure.ObjectReference" flags="ng" index="4PMub">
+        <reference id="6527873696160320825" name="object" index="4PMuN" />
       </concept>
     </language>
     <language id="ceab5195-25ea-4f22-9b92-103b95ca8c0c" name="jetbrains.mps.lang.core">
@@ -223,20 +226,22 @@
       <node concept="1wO7pt" id="OjjVABzO$5" role="kiesI">
         <node concept="2boe1W" id="2H82wzrp$$V" role="1wO7pp">
           <node concept="2u49r7" id="1TYwj66fb$z" role="1wO7i6">
-            <node concept="3_mHL5" id="2f7ITIBrQdZ" role="2u49r4">
-              <node concept="c2t0s" id="33V1KJdHYbM" role="eaaoM">
-                <ref role="Qu8KH" node="4fMYluwDTO" resolve="opbrengst" />
+            <node concept="3HNPz1" id="1iCV7j_Hgyx" role="3HMuxP">
+              <node concept="3_mHL5" id="2f7ITIBrQdZ" role="3HNPwz">
+                <node concept="c2t0s" id="33V1KJdHYbM" role="eaaoM">
+                  <ref role="Qu8KH" node="4fMYluwDTO" resolve="opbrengst" />
+                </node>
+                <node concept="3_kdyS" id="3IIuOOU0gcL" role="pQQuc">
+                  <ref role="Qu8KH" node="itIOvo7WE$" resolve="Berging" />
+                </node>
               </node>
-              <node concept="3_kdyS" id="3IIuOOU0gcL" role="pQQuc">
-                <ref role="Qu8KH" node="itIOvo7WE$" resolve="Berging" />
-              </node>
-            </node>
-            <node concept="3_mHL5" id="2UTfk0ZEJZv" role="2u49r2">
-              <node concept="c2t0s" id="1bb2YtBY$hZ" role="eaaoM">
-                <ref role="Qu8KH" node="KiX$oy3$6o" resolve="__alef_rest_verdeel_de_opbrengst_van_een_berging" />
-              </node>
-              <node concept="3yS1BT" id="pRXZcqHgZH" role="pQQuc">
-                <ref role="3yS1Ki" node="3IIuOOU0gcL" resolve="Berging" />
+              <node concept="3_mHL5" id="2UTfk0ZEJZv" role="3VyISy">
+                <node concept="c2t0s" id="1bb2YtBY$hZ" role="eaaoM">
+                  <ref role="Qu8KH" node="KiX$oy3$6o" resolve="__alef_rest_verdeel_de_opbrengst_van_een_berging" />
+                </node>
+                <node concept="3yS1BT" id="pRXZcqHgZH" role="pQQuc">
+                  <ref role="3yS1Ki" node="3IIuOOU0gcL" resolve="Berging" />
+                </node>
               </node>
             </node>
             <node concept="2u49r1" id="2Dw2N1o8Jre" role="2u49r3">

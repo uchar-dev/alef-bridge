@@ -58,26 +58,26 @@
       <concept id="1024280404772184160" name="regelspraak.structure.OnderwerpRef" flags="ng" index="3yS1BT">
         <reference id="1024280404772185483" name="ref" index="3yS1Ki" />
       </concept>
+      <concept id="6747529342323205923" name="regelspraak.structure.Aggregatie" flags="ng" index="255MOc">
+        <property id="6747529342323205935" name="initLeeg" index="255MO0" />
+        <child id="2497851063083011247" name="lijst" index="3AjMFx" />
+      </concept>
       <concept id="6774523643279607820" name="regelspraak.structure.RolSelector" flags="ng" index="ean_g" />
       <concept id="6747529342265147481" name="regelspraak.structure.SamengesteldPredicaat" flags="ng" index="28AkDQ">
         <child id="6747529342265147484" name="subconditie" index="28AkDN" />
         <child id="6747529342265147483" name="quant" index="28AkDO" />
       </concept>
-      <concept id="993564824856485635" name="regelspraak.structure.ObjectCreatie" flags="ng" index="2zbgrM">
-        <child id="993564824857570148" name="init" index="2zfbal" />
-      </concept>
+      <concept id="1690542669507072390" name="regelspraak.structure.PlusExpressie" flags="ng" index="3aUx8v" />
       <concept id="1480463129961380548" name="regelspraak.structure.Subconditie" flags="ng" index="1wSDer">
         <child id="1480463129961380549" name="conditie" index="1wSDeq" />
       </concept>
       <concept id="1480463129962641080" name="regelspraak.structure.Alle" flags="ng" index="1wXXZB" />
-      <concept id="6747529342323205923" name="regelspraak.structure.Aggregatie" flags="ng" index="255MOc">
-        <property id="6747529342323205935" name="initLeeg" index="255MO0" />
-        <child id="2497851063083011247" name="lijst" index="3AjMFx" />
-      </concept>
       <concept id="6747529342261866296" name="regelspraak.structure.ConsistentieRegel" flags="ng" index="28FMkn">
         <child id="6747529342261867287" name="criterium" index="28FN$S" />
       </concept>
-      <concept id="1690542669507072390" name="regelspraak.structure.PlusExpressie" flags="ng" index="3aUx8v" />
+      <concept id="993564824856485635" name="regelspraak.structure.ObjectCreatie" flags="ng" index="2zbgrM">
+        <child id="993564824857570148" name="init" index="2zfbal" />
+      </concept>
       <concept id="3534427357911017256" name="regelspraak.structure.EigenschapInitialisatie" flags="ng" index="21IqBs">
         <reference id="3534427357911017257" name="eigenschap" index="21IqBt" />
         <child id="3534427357911017259" name="waarde" index="21IqBv" />

@@ -1,9 +1,9 @@
 # Vloeren van make check voor ALEF's eigen tests: <rapport-glob>\t<minimum tests>\t<minimum geslaagd>.
-# Gemeten 2026-11-04 (build-alef-3, ALEF 872b859, MPS 2025.1, linux-aarch64). build-extensions: 3 van de 5
-# tests falen hier (checkproject: ModuleNotInProject_Test, ModelNotInProject_Test x2); oorzaak niet onderzocht.
-build/test-resultaten/alef/TEST-junit-*-alef-test.xml	3219	3219
+# Gemeten 2026-12-30 (ALEF v14.10.2, caccc990, MPS 2025.1, linux-aarch64; voorheen 3219 / 3273 / 3270 op ALEF 872b859).
+# build-extensions: 3 van de 5 tests falen hier (checkproject: ModuleNotInProject_Test, ModelNotInProject_Test x2).
+build/test-resultaten/alef/TEST-junit-*-alef-test.xml	3410	3410
 build/test-resultaten/plugins/json/TEST-*.xml	14	14
 build/test-resultaten/plugins/linguistics/TEST-*.xml	32	32
 build/test-resultaten/plugins/translator/TEST-*.xml	3	3
 plugins/build-extensions/TEST-*.xml	5	2
-*	3273	3270
+*	3464	3461

@@ -1,7 +1,7 @@
 # alef-models — van ALEF afgeleide modellen (EUPL-1.2)
 
 De bestanden in deze map zijn afgeleid van ALEF, de Agile Law Execution Factory van de Belastingdienst
-(<https://github.com/belastingdienst/ALEF>, commit `872b859537c55b4b324ee6f495bbbddc7ed2175c`):
+(<https://github.com/belastingdienst/ALEF>, commit `caccc990fded8ecd0b02a980485875f333f030f9`):
 
 - de MPS-modellen (`*/models/*.mps`) volgen de opbouw van ALEF's testmodellen
   (`solutions/test/Tijdspraak/models/Tijd_DubbeleToekenning.mps`, `Tijd_TVoorspellingen.mps`,
@@ -150,9 +150,11 @@ scalaire `ObjectCreatie` en `Verdeling` (`Ontvanger`, `SorteerCriterium`, `rato`
   `jutterswet-gelijkdeling`, `jutterswet-rangdeling`, `jutterswet-mastsein`, `jutterswet-rolverwachting`,
   `jutterswet-keurcriteria`, `jutterswet-uniciteit-drie-bronnen`, `jutterswet-saldotoezicht`,
   `anchor/jutterswet-erflijn`, `anchor/jutterswet-wachtersketen`). 4428 probes (`probes.tsv`) en 976
-  vastgelegde lezingen (`expected.tsv`, 837/976 gelijk aan uchar; 12 goldens zijn 100% gelijk op alle vier
+  vastgelegde lezingen (`expected.tsv`, 854/976 gelijk aan uchar op ALEF v14.10.2, voorheen 837/976 op
+  872b859 doordat een negatieve pot op volgorde en een tweede bron naast een lege pot nu in ALEF v14.10.2
+  slagen terwijl een lege pot zelf er elk aandeel op `0` zet; 12 goldens zijn 100% gelijk op alle vier
   de routes `lazy`/`eager` × `interpreter`/`generated`, 2 extra goldens zijn 100% gelijk op `lazy`, en alle
-  139 verschillen vallen in de gemeten ALEF-divergenties en `Flow`-beperkingen die in `translator/README.md`
+  122 verschillen vallen in de gemeten ALEF-divergenties en `Flow`-beperkingen die in `translator/README.md`
   en het `Result:` van de kaart zijn gedocumenteerd).
 - `IrSlice3Models` (`--profile model --mode lazy`): 21 schone, leesbare ALEF-modellen met directe
   `TestGeval`len (50 testgevallen, 50/50 geslaagd in zowel MPS `launchtests` als `RunJUnit`, zonder de

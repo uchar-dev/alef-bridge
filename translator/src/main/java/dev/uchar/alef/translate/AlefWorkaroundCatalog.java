@@ -23,7 +23,7 @@ import java.util.Set;
  */
 public final class AlefWorkaroundCatalog {
 
-  public static final String ALEF_COMMIT = "872b859537c55b4b324ee6f495bbbddc7ed2175c";
+  public static final String ALEF_COMMIT = "caccc990fded8ecd0b02a980485875f333f030f9";
 
   public enum Category {
     MPS_INVARIANT,
@@ -111,8 +111,8 @@ public final class AlefWorkaroundCatalog {
               3,
               "Synthesize write-only remainder sink __alef_rest_* for Verdeling without remainderAttribute",
               ALEF_COMMIT,
-              "regelspraak/structure.mps (Verdeling.rest mandatory cardinality 1)",
-              "Omitting Verdeling.rest aborts MPS generation with StaticFieldReference null.",
+              "regelspraak/structure.mps (Verdeler.rest under Verdeling.verdeler, mandatory cardinality 1)",
+              "Omitting Verdeler.rest aborts MPS generation with StaticFieldReference null.",
               "Synthesize a write-only sink attribute __alef_rest_<alloc> on the source ObjectType whenever IR Allocation.remainderAttribute is omitted.",
               "IrToAlefTranslator.buildAllocationVersion"),
           new Entry(
